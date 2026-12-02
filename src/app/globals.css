@@ -1,26 +1,344 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Charte Lyrtech
+   - night / forest : la scène et les surfaces sombres, issues du vert du logo
+   - lime : réservé à l'état « sous tension » (LED, câble alimenté, action principale)
+   - fort / faible / av / solaire : identifient un métier, jamais décoratifs */
+@theme {
+  --color-night: #072e23;
+  --color-night-2: #0a3a2d;
+  --color-forest: #0b4f3a;
+  --color-forest-2: #12614a;
+  --color-lime: #b5d334;
+  --color-lime-2: #c9e15f;
+  --color-sheet: #eef2ec;
+  --color-sheet-2: #e1e8e2;
+  --color-mist: #c9d8cf;
+  --color-moss: #3d6153;
+  --color-cloud: #e8f0eb;
+  --color-fort: #f5b83d;
+  --color-faible: #4cc3ff;
+  --color-av: #a98bff;
+  --color-solaire: #b5d334;
+
+  --ease-snap: cubic-bezier(0.3, 1.5, 0.6, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-sheet);
+    color: var(--color-forest);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-forest);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-lime);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Échelle typographique (base 17 px) */
+@utility text-display {
+  font-size: clamp(2.6rem, 1.45rem + 4.4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+@utility text-title {
+  font-size: clamp(2.1rem, 1.45rem + 2.5vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+  font-weight: 600;
+}
+
+@utility text-heading {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  font-weight: 600;
+}
+
+@utility text-lead {
+  font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.3125rem);
+  line-height: 1.55;
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+@layer components {
+  /* Lien souligné, sans flèche : le soulignement suffit à signaler le lien */
+  .link-line {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    transition: text-decoration-color 160ms ease;
+  }
+
+  .link-line:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Bouton disjoncteur : la manette bascule sur ON au survol */
+  .breaker-lever {
+    transform: translateY(3.5px);
+    transition: transform 200ms var(--ease-snap);
+  }
+
+  .breaker:hover .breaker-lever,
+  .breaker:focus-visible .breaker-lever {
+    transform: translateY(-3.5px);
+  }
+
+  .breaker:active .breaker-lever {
+    transform: translateY(-4.5px);
+  }
+
+  .breaker-led {
+    fill: var(--led-off);
+    transition: fill 120ms ease 90ms;
+  }
+
+  .breaker:hover .breaker-led,
+  .breaker:focus-visible .breaker-led {
+    fill: var(--led-on);
+  }
+
+  /* Prise qui se branche à l'arrivée de la carte */
+  .plug {
+    transform: translateY(-24px);
+    transition: transform 560ms var(--ease-out-soft);
+  }
+
+  [data-on="true"] .plug {
+    transform: translateY(0);
+  }
+
+  .plug-led {
+    fill: color-mix(in oklab, var(--color-forest) 20%, transparent);
+    transition: fill 180ms ease 460ms;
+  }
+
+  [data-on="true"] .plug-led {
+    fill: var(--trade);
+  }
+
+  .trade-card {
+    border-color: color-mix(in oklab, var(--color-forest) 14%, transparent);
+    transition: border-color 300ms ease 460ms;
+  }
+
+  .trade-card[data-on="true"] {
+    border-color: color-mix(in oklab, var(--trade) 70%, var(--color-forest));
+  }
+
+  /* Câble fil conducteur */
+  .cable-node {
+    background: var(--color-sheet);
+    border: 2px solid color-mix(in oklab, var(--color-forest) 40%, transparent);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .cable-node[data-live="true"] {
+    background: var(--color-lime);
+    border-color: var(--color-forest);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-lime) 35%, transparent);
+  }
+
+  .on-dark .cable-node {
+    background: var(--color-forest);
+    border-color: color-mix(in oklab, var(--color-mist) 45%, transparent);
+  }
+
+  .on-dark .cable-node[data-live="true"] {
+    background: var(--color-lime);
+    border-color: var(--color-lime);
+  }
+
+  /* Prise murale du bloc contact */
+  .socket-plug {
+    transform: translateX(-30px);
+    transition: transform 520ms var(--ease-out-soft);
+  }
+
+  [data-live="true"] .socket-plug {
+    transform: translateX(0);
+  }
+
+  .socket-led {
+    fill: #2a5143;
+    transition: fill 160ms ease 440ms;
+  }
+
+  [data-live="true"] .socket-led {
+    fill: var(--color-lime);
+  }
+
+  .socket-cable {
+    stroke: #3d6153;
+    transition: stroke 160ms ease 440ms;
+  }
+
+  [data-live="true"] .socket-cable {
+    stroke: var(--color-lime);
+  }
+
+  .socket-status-on {
+    display: none;
+  }
+
+  [data-live="true"] .socket-status-on {
+    display: inline;
+  }
+
+  [data-live="true"] .socket-status-off {
+    display: none;
+  }
+
+  /* Étapes de la séquence d'accueil */
+  .hero-step {
+    opacity: 0;
+    transform: translateY(18px);
+    visibility: hidden;
+    transition:
+      opacity 360ms ease,
+      transform 520ms var(--ease-out-soft),
+      visibility 0s linear 360ms;
+  }
+
+  .hero-step[data-active="true"] {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 360ms ease,
+      transform 520ms var(--ease-out-soft),
+      visibility 0s;
+  }
+
+  /* LED de baie */
+  .led-blink {
+    animation: led-blink 2.6s steps(1, end) infinite;
+  }
+
+  /* Égaliseur */
+  .eq-bar {
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+    animation: eq 1.15s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  [data-play="true"] .eq-bar {
+    animation-play-state: running;
+  }
+
+  /* Fiche débranchée (404, erreurs) */
+  .swing {
+    transform-box: view-box;
+    animation: swing 3.8s ease-in-out infinite;
+  }
+
+  .prose-legal h2 {
+    margin-top: 2.5rem;
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .prose-legal p,
+  .prose-legal ul {
+    margin-top: 0.75rem;
+    max-width: 68ch;
+  }
+
+  .prose-legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+}
+
+@keyframes led-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+  54% {
+    opacity: 1;
+  }
+}
+
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(3.5deg);
+  }
+  50% {
+    transform: rotate(-3.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }
