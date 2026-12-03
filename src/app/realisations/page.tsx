@@ -18,8 +18,8 @@ export default function RealisationsPage() {
         title="Réalisations"
         intro="Villas, bureaux et commerces : une sélection de chantiers menés par Lyrtech à Casablanca et dans sa région."
       />
-      <section aria-label="Liste des chantiers" className="bg-sheet">
-        <div className="container-site py-20 md:py-24">
+      <section aria-label="Liste des chantiers" className="bg-beton">
+        <div className="container-site py-20 md:py-28">
           <ProjectsGrid projects={projects} />
         </div>
       </section>

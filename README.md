@@ -20,16 +20,16 @@ Node.js 20.9 ou plus récent.
 
 | Route | Contenu |
 |---|---|
-| `/` | Séquence 3D épinglée (villa et bâtiment de bureaux mis sous tension couche par couche), engagements, métiers, méthode, réalisations, contact |
+| `/` | Maquette 3D réaliste épinglée (villa et immeuble de bureaux, de jour, mis sous tension couche par couche en vue rayons X), puis métiers, méthode, réalisations et contact reliés par le câble |
 | `/metiers/courant-fort` | Armoire électrique 3D : la porte s'ouvre, les disjoncteurs s'enclenchent, chacun est cliquable |
 | `/metiers/courant-faible` | Baie 19 pouces 3D : vue éclatée, équipements identifiés au survol |
 | `/metiers/audiovisuel` | Salle de réunion 3D : modes Présentation, Visio et Projection |
 | `/metiers/solaire-domotique` | Toiture solaire 3D : curseur d'heure, production, batterie, volets et éclairage automatiques |
 | `/realisations` | Chantiers filtrables par métier |
-| `/a-propos` | Le logo expliqué, Lyrtech en bref, méthode |
+| `/a-propos` | Lyrtech en bref, méthode, métiers |
 | `/contact` | Demande de devis (formulaire, téléphone, WhatsApp) ; `?metier=audiovisuel` précoche le métier |
 | `/mentions-legales` | Modèle à compléter |
-| page 404 | La fiche débranchée |
+| page 404 | Rendu 3D de la fiche débranchée |
 
 ## Modifier le contenu
 
@@ -37,7 +37,7 @@ Tous les textes sont dans `src/content/site.ts` : coordonnées, métiers, presta
 
 Éléments à compléter ou à valider avant la mise en ligne (repérés par des crochets `[ ... ]` sur le site) :
 
-- **Réalisations** : remplacer les six chantiers d'exemple par de vrais projets (`projects`). Tant qu'il n'y a pas de photo, chaque carte affiche une illustration générée selon le type de bâtiment et les métiers.
+- **Réalisations** : remplacer les six chantiers d'exemple par de vrais projets (`projects`), avec leurs photos (`image`, `imageAlt`). En attendant, chaque carte affiche un rendu 3D d'illustration de la maquette.
 - **À propos** : année de création, taille de l'équipe.
 - **Contact** : horaires (`company.hours`) et zone d'intervention (`company.serviceArea`).
 - **Mentions légales** : RC, ICE, IF, patente, capital, directeur de publication, durée de conservation des données, déclaration CNDP éventuelle.
@@ -65,49 +65,75 @@ src/
   app/                    routes, métadonnées, sitemap, robots, manifest, icônes, API contact
   content/site.ts         tout le contenu éditorial
   components/
-    brand/                logo vectorisé, symboles du logo, logo annoté
+    brand/                logo vectorisé
+    cable/                câble fil conducteur : tracé orthogonal, appareils à chaque arrêt
     layout/               en-tête (menu métiers, menu mobile) et pied de page
-    home/                 séquence 3D d'accueil, câble fil conducteur, sections
+    home/                 séquence 3D d'accueil, sections
     metier/               visuel 3D des pages métiers
-    three/                scène d'accueil, objets 3D des métiers, outils communs (kit.tsx)
-    ui/                   bouton disjoncteur, connecteurs, prise, égaliseur, fiche débranchée
+    three/
+      HeroScene.tsx       maquette d'accueil : ciel, soleil, post-traitement, caméra
+      hero/               bâtiments, abords, matériaux, réseaux des quatre métiers
+      devices/            appareils du câble modélisés en millimètres (rendus par le studio)
+      objects/            scènes 3D des pages métiers
+    studio/               studio de rendu (route /studio, développement uniquement)
+    ui/                   bouton, sections, cartes, en-têtes de page
     contact/, realisations/
   hooks/                  visibilité à l'écran, préférences (mouvement réduit, pointeur)
-scripts/gen_brand.py      régénère logo, icônes et image Open Graph depuis la police Outfit
+scripts/gen_textures.py   textures et environnement HDR de la maquette (public/3d)
+scripts/render_studio.py  capture les rendus du studio (public/renders)
+scripts/gen_brand.py      régénère logo, icônes et image Open Graph
 public/brand/             fichiers du logo (SVG) pour les autres supports
 ```
 
 ## Charte
 
+Sobre et architecturale : fonds béton clair et vert profond, filets fins, angles vifs (2 px), beaucoup d'air, images en rendu 3D réaliste.
+
 | Rôle | Couleur |
 |---|---|
-| Fond des scènes | `#072E23` |
-| Vert Lyrtech (texte sur fond clair, surfaces) | `#0B4F3A` |
-| Vert clair : réservé à l'état « sous tension » | `#B5D334` |
-| Fond clair | `#EEF2EC` |
-| Courant fort / courant faible / audiovisuel / solaire | `#F5B83D` / `#4CC3FF` / `#A98BFF` / `#B5D334` |
+| Fond béton clair (et ses deux nuances) | `#ECEDEA` · `#E1E3DF` · `#C9CCC6` |
+| Vert profond (sections sombres, pied de page) | `#0A2A21` |
+| Texte vert encre (et texte secondaire) | `#0E2A22` · `#4A5E56` |
+| Vert Lyrtech (boutons) | `#0B4F3A` |
+| Lime : uniquement les voyants et le câble sous tension | `#B5D334` |
+| Repères des réseaux dans la 3D : fort, faible, audiovisuel, solaire | `#E8A23A` · `#3FA3E0` · `#8F7CF0` · `#9CBF2A` |
 
-Les couleurs des métiers servent uniquement à les repérer (câbles 3D, connecteurs, puces). Police : Outfit, auto-hébergée et réduite aux caractères latins et français (`src/app/fonts`).
+Police : Archivo (variable, chasse 75 à 100 %), auto-hébergée et réduite aux caractères latins et français (`src/app/fonts`). Titres semi-condensés, texte courant en chasse normale. Boutons rectangulaires, vert plein ou blanc, sans pictogramme.
 
 ## 3D et performances
 
+- La maquette d'accueil est rendue en temps réel : matériaux réalistes (textures en mètres réels), environnement HDR, soleil avec ombres douces, occlusion ambiante (N8AO), halo, rendu AgX. Sur les appareils tactiles, la qualité est réduite (pas d'occlusion, ombres plus légères).
 - Three.js n'est chargé qu'après l'affichage de la page (import dynamique, sans rendu serveur) : le titre et les textes s'affichent immédiatement.
 - Les scènes ne calculent aucune image lorsqu'elles sont hors de l'écran.
-- La résolution est plafonnée (1,75 sur ordinateur, 1,5 sur mobile) ; pas de post-traitement, les halos sont des sprites.
-- Les objets sont modélisés dans le code : aucun fichier `.glb` à télécharger.
+- Les bâtiments et les appareils sont modélisés dans le code : aucun fichier `.glb` à télécharger.
 - Si WebGL est indisponible, la scène est masquée et la page reste complète.
 - Avec « réduire les animations » activé : pas de séquence épinglée, scènes fixes et entièrement allumées, animations CSS coupées.
 
 Réglages utiles :
 
 - Points de vue de la caméra d'accueil : `KEYFRAMES` dans `src/components/three/HeroScene.tsx`.
-- Tracés des câbles de la maquette : constantes en tête du même fichier (coordonnées en mètres).
+- Bâtiments et abords : `src/components/three/hero/Site.tsx` ; tracés des réseaux : `hero/Networks.tsx` (coordonnées en mètres).
 - Durée de la séquence d'accueil : hauteur `560svh` dans `src/components/home/HeroSequence.tsx`.
 
-## Animations de l'interface
+## Rendus 3D fixes (studio)
 
-- **Câble fil conducteur** (accueil, à partir de la tablette) : il se dessine au défilement, allume chaque section au passage et se branche dans la prise du bloc contact ; il se débranche quand on remonte.
-- **Prises** : la fiche de chaque carte métier se branche à son arrivée à l'écran (fiche de puissance, RJ45, HDMI, MC4).
-- **Bouton disjoncteur** : la manette passe sur ON au survol ou au focus clavier.
-- **Égaliseur** : page audiovisuel, animé seulement quand il est visible.
-- **Fiche débranchée** : page 404 et erreur d'envoi du formulaire.
+Les images de `public/renders` (cartes métiers, rendus des domaines et des réalisations, appareils du câble, page 404) sont produites par la route `/studio`, disponible uniquement avec `npm run dev`, puis capturées par `scripts/render_studio.py` (Playwright).
+
+```bash
+npm run dev -- -p 3100
+python3 scripts/render_studio.py http://localhost:3100 /tmp/apercu.png 1200 750 "mode=hero&p=1.5"
+python3 scripts/render_studio.py http://localhost:3100 --batch rendus.json
+```
+
+Modes : `mode=hero&p=…` (maquette à une progression donnée), `mode=shot&name=…` (prises de vue de `src/components/studio/shots.ts`), `mode=device&name=…&state=on|off&layer=all|base|slide` (appareils du câble, fond transparent), `mode=object&name=…` (scènes des pages métiers). Pour les appareils, le script affiche les points d'entrée et de sortie du câble à reporter dans `src/content/stops.ts`.
+
+## Le câble fil conducteur
+
+Sur l'accueil (à partir de 1024 px), le câble descend dans une gouttière, traverse la page dans l'espace entre deux sections, puis repart de l'autre côté. Il se dessine au défilement ; son âme passe au lime quand il est sous tension. À chaque arrêt, un appareil rendu en 3D agit au passage du câble :
+
+1. **Connecteur à levier** (métiers) : les leviers se ferment.
+2. **Disjoncteur** (méthode) : la manette passe sur I, le témoin vire au rouge.
+3. **Prolongateur** (réalisations) : le socle remonte et se raccorde à la fiche ; le câble continue.
+4. **Prise** (contact) : la fiche entre dans la prise, puis le voyant s'allume.
+
+Le tracé est calculé à partir des points d'ancrage `[data-cable]` posés dans les sections (`src/components/cable`). Sur mobile et sur les pages intérieures, seule la prise du bloc contact s'anime, à son arrivée à l'écran.

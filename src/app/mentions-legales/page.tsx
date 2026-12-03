@@ -12,9 +12,9 @@ export default function LegalPage() {
   return (
     <>
       <PageHero crumb="Mentions légales" title="Mentions légales" />
-      <section className="bg-sheet">
+      <section className="bg-beton">
         <div className="container-site prose-legal py-20 md:py-24">
-          <p className="rounded-md bg-white px-4 py-3 text-moss ring-1 ring-forest/15">
+          <p className="border-l-2 border-vert bg-white px-5 py-4 text-encre-2">
             Les éléments entre crochets sont à compléter par Lyrtech, et l&apos;ensemble de la page est à faire valider avant la mise en ligne.
           </p>
 

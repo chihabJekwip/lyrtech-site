@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { BreakerLink } from "@/components/ui/Breaker";
-import { UnpluggedArt } from "@/components/ui/UnpluggedArt";
+import { ButtonLink } from "@/components/ui/Button";
 import { metiers } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -11,20 +11,21 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="bg-night text-cloud">
-      <div className="container-site grid min-h-[100svh] items-center gap-12 pb-16 pt-28 lg:grid-cols-12">
+    <section className="bg-beton">
+      <div className="container-site grid min-h-[100svh] items-center gap-x-16 gap-y-12 pb-20 pt-32 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="font-medium text-lime">Erreur 404</p>
-          <h1 className="text-display mt-4 text-white">Cette page n&apos;est plus sous tension.</h1>
-          <p className="text-lead mt-6 max-w-xl text-mist">Le lien est peut-être ancien, ou la page a été déplacée. Reprenez depuis l&apos;accueil ou l&apos;un de nos métiers.</p>
-          <div className="mt-9">
-            <BreakerLink href="/">Revenir à l&apos;accueil</BreakerLink>
+          <p className="text-encre-2">Erreur 404</p>
+          <h1 className="text-display mt-5">Cette page n&apos;est plus sous tension.</h1>
+          <p className="text-lead mt-7 max-w-xl text-encre-2">
+            Le lien est peut-être ancien, ou la page a été déplacée. Reprenez depuis l&apos;accueil ou l&apos;un de nos métiers.
+          </p>
+          <div className="mt-10">
+            <ButtonLink href="/">Revenir à l&apos;accueil</ButtonLink>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+          <ul className="mt-12 grid max-w-md border-t border-beton-3">
             {metiers.map((m) => (
-              <li key={m.slug}>
-                <Link href={`/metiers/${m.slug}`} className="link-line inline-flex items-center gap-2 text-white">
-                  <span className="size-2 rounded-full" style={{ backgroundColor: m.color }} aria-hidden="true" />
+              <li key={m.slug} className="border-b border-beton-3">
+                <Link href={`/metiers/${m.slug}`} className="block py-3.5 font-medium hover:text-vert">
                   {m.name}
                 </Link>
               </li>
@@ -32,7 +33,15 @@ export default function NotFound() {
           </ul>
         </div>
         <div className="lg:col-span-6">
-          <UnpluggedArt className="mx-auto w-full max-w-md" />
+          <Image
+            src="/renders/debranche.webp"
+            alt="Fiche électrique débranchée de sa prise murale"
+            width={940}
+            height={750}
+            priority
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="mx-auto h-auto w-full max-w-xl"
+          />
         </div>
       </div>
     </section>

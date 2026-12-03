@@ -7,11 +7,12 @@ import { company } from "@/content/site";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const outfit = localFont({
-  src: "./fonts/Outfit-var-latin.woff2",
-  variable: "--font-outfit",
-  weight: "100 900",
+const archivo = localFont({
+  src: "./fonts/Archivo-var-latin.woff2",
+  variable: "--font-archivo",
+  weight: "300 700",
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "75% 100%" }],
 });
 
 const siteUrl = getSiteUrl();
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#072e23",
+  themeColor: "#ecedea",
 };
 
 const jsonLd = {
@@ -65,7 +66,7 @@ function HeaderFallback() {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={outfit.variable}>
+    <html lang="fr" className={archivo.variable}>
       <body className="flex min-h-svh flex-col">
         <Suspense fallback={<HeaderFallback />}>
           <Header />

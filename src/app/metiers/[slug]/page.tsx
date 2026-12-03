@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
 import { ContactCta } from "@/components/home/ContactCta";
-import { MethodeSection } from "@/components/home/Sections";
+import { MethodeSection, MetiersSection } from "@/components/home/Sections";
 import { MetierVisual } from "@/components/metier/MetierVisual";
-import { ProjectArt } from "@/components/realisations/ProjectArt";
-import { BreakerLink } from "@/components/ui/Breaker";
-import { Equalizer } from "@/components/ui/Equalizer";
-import { Icon } from "@/components/ui/Icon";
+import { ButtonLink } from "@/components/ui/Button";
+import { Breadcrumb } from "@/components/ui/PageHero";
 import { SectionHead } from "@/components/ui/Section";
-import { TradeCard } from "@/components/ui/TradeCard";
 import { company, getMetier, metiers } from "@/content/site";
 
 export function generateStaticParams() {
@@ -33,110 +29,76 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
   const { slug } = await params;
   const metier = getMetier(slug);
   if (!metier) notFound();
-  const others = metiers.filter((m) => m.slug !== metier.slug);
   const quoteHref = `/contact?metier=${metier.slug}`;
+  const domains = [
+    { key: "villa", title: "Villas et résidences", text: metier.domains.villa, alt: `Rendu 3D d'une villa, réseau ${metier.name.toLowerCase()} en surbrillance` },
+    { key: "pro", title: "Bureaux et commerces", text: metier.domains.pro, alt: `Rendu 3D d'un immeuble de bureaux, réseau ${metier.name.toLowerCase()} en surbrillance` },
+  ] as const;
 
   return (
     <>
-      <section className="bg-night pb-20 pt-28 text-cloud md:pb-28 md:pt-32" style={{ "--trade": metier.color } as CSSProperties}>
-        <div className="container-site grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
-            <nav aria-label="Fil d'Ariane" className="text-sm text-mist">
-              <ol className="flex flex-wrap items-center gap-2">
-                <li>
-                  <Link href="/" className="hover:text-white">
-                    Accueil
-                  </Link>
-                </li>
-                <li aria-hidden="true">/</li>
-                <li>
-                  <Link href="/#metiers" className="hover:text-white">
-                    Métiers
-                  </Link>
-                </li>
-                <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-white">
-                  {metier.name}
-                </li>
-              </ol>
-            </nav>
-            <p className="mt-10 flex items-center gap-3 font-medium text-white">
-              <span className="h-[3px] w-9 rounded-full bg-[var(--trade)]" aria-hidden="true" />
+      <section className="border-b border-beton-3 bg-beton pb-20 pt-32 md:pb-28 md:pt-36">
+        <div className="container-site grid items-center gap-x-14 gap-y-14 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Breadcrumb items={[{ label: "Métiers", href: "/#metiers" }, { label: metier.name }]} />
+            <p className="mt-10 flex items-center gap-3 font-medium">
+              <span className="h-[2px] w-7" style={{ backgroundColor: metier.color }} aria-hidden="true" />
               {metier.name}
-              {metier.slug === "audiovisuel" ? <Equalizer className="ml-2" /> : null}
             </p>
-            <h1 className="text-display mt-5 text-white">{metier.title}</h1>
-            <p className="text-lead mt-6 text-mist">{metier.intro}</p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <BreakerLink href={quoteHref}>Demander un devis</BreakerLink>
-              <a href={company.phoneHref} className="inline-flex items-center gap-2 font-medium text-white hover:text-lime">
-                <Icon name="call" className="size-5" />
-                {company.phoneDisplay}
-              </a>
+            <h1 className="text-title mt-5">{metier.title}</h1>
+            <p className="text-lead mt-7 text-encre-2">{metier.intro}</p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <ButtonLink href={quoteHref}>Demander un devis</ButtonLink>
+              <ButtonLink href={company.phoneHref} variant="outline">
+                Appeler le {company.phoneDisplay}
+              </ButtonLink>
             </div>
           </div>
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <MetierVisual slug={metier.slug} />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="prestations-titre" className="bg-sheet">
-        <div className="container-site py-24 md:py-32">
+      <section aria-labelledby="prestations-titre" className="bg-beton">
+        <div className="container-site py-28 md:py-36">
           <SectionHead id="prestations-titre" title="Ce que nous installons" />
-          <ul className="mt-14 grid gap-x-12 gap-y-12 md:grid-cols-2">
+          <ul className="mt-16 grid gap-x-16 md:grid-cols-2">
             {metier.prestations.map((p) => (
-              <li key={p.title} className="flex gap-5">
-                <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-forest text-lime" aria-hidden="true">
-                  <Icon name={p.icon} className="size-6" />
-                </span>
-                <div>
-                  <h3 className="text-heading">{p.title}</h3>
-                  <p className="mt-2 max-w-md text-moss">{p.text}</p>
-                </div>
+              <li key={p.title} className="border-t border-beton-3 py-8">
+                <h3 className="text-heading">{p.title}</h3>
+                <p className="mt-3 max-w-md text-encre-2">{p.text}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section aria-labelledby="domaines-titre" className="bg-sheet-2">
-        <div className="container-site py-24 md:py-32">
+      <section aria-labelledby="domaines-titre" className="bg-beton-2">
+        <div className="container-site py-28 md:py-36">
           <SectionHead id="domaines-titre" title="En villa comme en bureaux" />
-          <div className="mt-14 grid gap-10 md:grid-cols-2">
-            <article>
-              <ProjectArt building="villa" metiers={[metier.slug]} className="aspect-[16/9] w-full rounded-lg" />
-              <h3 className="text-heading mt-6">Villas et résidences</h3>
-              <p className="mt-2 max-w-lg text-moss">{metier.domains.villa}</p>
-            </article>
-            <article>
-              <ProjectArt building="pro" metiers={[metier.slug]} className="aspect-[16/9] w-full rounded-lg" />
-              <h3 className="text-heading mt-6">Bureaux et commerces</h3>
-              <p className="mt-2 max-w-lg text-moss">{metier.domains.pro}</p>
-            </article>
+          <div className="mt-16 grid gap-x-10 gap-y-16 md:grid-cols-2">
+            {domains.map((d) => (
+              <article key={d.key}>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[2px] bg-beton-3">
+                  <Image
+                    src={`/renders/domaine-${metier.slug}-${d.key}.webp`}
+                    alt={d.alt}
+                    fill
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-heading mt-6">{d.title}</h3>
+                <p className="mt-2 max-w-lg text-encre-2">{d.text}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
       <MethodeSection />
-
-      <section aria-labelledby="autres-titre" className="bg-sheet">
-        <div className="container-site py-24 md:py-32">
-          <SectionHead
-            id="autres-titre"
-            title="Les autres métiers de Lyrtech"
-            intro="Un même interlocuteur coordonne toutes les installations de votre bâtiment."
-          />
-          <ul className="mt-14 grid gap-6 md:grid-cols-3">
-            {others.map((m) => (
-              <li key={m.slug}>
-                <TradeCard metier={m} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
+      <MetiersSection exclude={metier.slug} />
       <ContactCta quoteHref={quoteHref} />
     </>
   );

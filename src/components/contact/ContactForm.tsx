@@ -2,8 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
-import { BreakerButton } from "@/components/ui/Breaker";
-import { Icon } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
 import { company, metiers, whatsappLink, type MetierSlug } from "@/content/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -30,7 +29,7 @@ function validate(form: FormData): Field[] {
 }
 
 const inputBase =
-  "mt-2 block w-full rounded-md border-0 bg-white px-4 py-3 text-forest ring-1 ring-forest/25 placeholder:text-moss/70 focus:outline-none focus:ring-2 focus:ring-forest aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#b42318]";
+  "mt-2 block w-full rounded-[2px] border-0 bg-white px-4 py-3 text-encre ring-1 ring-inset ring-beton-3 placeholder:text-encre-2/70 hover:ring-encre/40 focus:outline-none focus:ring-2 focus:ring-vert aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#b42318]";
 
 export function ContactFormWithParams() {
   const params = useSearchParams();
@@ -85,12 +84,13 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
 
   if (status === "sent") {
     return (
-      <div role="status" className="rounded-lg bg-white p-8 ring-1 ring-forest/15">
-        <span className="grid size-12 place-items-center rounded-full bg-lime text-forest" aria-hidden="true">
-          <Icon name="shield" className="size-6" />
-        </span>
-        <h2 className="text-heading mt-5">Demande envoyée.</h2>
-        <p className="mt-2 text-moss">Nous revenons vers vous au numéro indiqué pour préciser votre besoin et organiser une visite.</p>
+      <div role="status" className="border-l-2 border-vert bg-white px-8 py-7">
+        <p className="flex items-center gap-2.5 text-encre-2">
+          <span className="inline-block size-1.5 rounded-full bg-lime shadow-[0_0_10px_#b5d334]" aria-hidden="true" />
+          Demande reçue
+        </p>
+        <h2 className="text-heading mt-3">Demande envoyée.</h2>
+        <p className="mt-2 text-encre-2">Nous revenons vers vous au numéro indiqué pour préciser votre besoin et organiser une visite.</p>
       </div>
     );
   }
@@ -145,7 +145,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor={id("email")} className="font-medium">
-            E-mail <span className="font-normal text-moss">(facultatif)</span>
+            E-mail <span className="font-normal text-encre-2">(facultatif)</span>
           </label>
           <input
             id={id("email")}
@@ -164,7 +164,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
         </div>
         <div>
           <label htmlFor={id("city")} className="font-medium">
-            Ville ou quartier <span className="font-normal text-moss">(facultatif)</span>
+            Ville ou quartier <span className="font-normal text-encre-2">(facultatif)</span>
           </label>
           <input id={id("city")} name="city" autoComplete="address-level2" className={inputBase} />
         </div>
@@ -180,7 +180,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           ].map(([value, label]) => (
             <label
               key={value}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-white px-4 py-2.5 ring-1 ring-forest/20 has-[:checked]:bg-forest has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-forest"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-white px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-vert has-[:checked]:text-white has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
             >
               <input type="radio" name="building" value={value} className="sr-only" />
               {label}
@@ -195,16 +195,15 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           {metiers.map((m) => (
             <label
               key={m.slug}
-              className="inline-flex cursor-pointer items-center gap-2.5 rounded-md bg-white px-4 py-2.5 ring-1 ring-forest/20 has-[:checked]:ring-2 has-[:checked]:ring-forest has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-forest"
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] bg-white px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:ring-2 has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
             >
               <input
                 type="checkbox"
                 name="metiers"
                 value={m.slug}
                 defaultChecked={m.slug === initialMetier}
-                className="size-4 accent-[#0b4f3a]"
+                className="size-4 accent-vert"
               />
-              <span className="size-2 rounded-full" style={{ backgroundColor: m.color }} aria-hidden="true" />
               {m.name}
             </label>
           ))}
@@ -215,7 +214,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
         <label htmlFor={id("message")} className="font-medium">
           Votre projet
         </label>
-        <p id={id("message-hint")} className="mt-1 text-sm text-moss">
+        <p id={id("message-hint")} className="mt-1 text-sm text-encre-2">
           Construction ou rénovation, surface, étapes du chantier, délais : tout ce qui nous aide à préparer la visite.
         </p>
         <textarea
@@ -243,22 +242,16 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       </div>
 
       {status === "error" ? (
-        <div role="alert" className="flex gap-4 rounded-lg bg-white p-5 ring-1 ring-[#b42318]/40">
-          <svg viewBox="0 0 40 40" className="size-10 shrink-0" aria-hidden="true">
-            <path d="M14 2v12" stroke="#0B4F3A" strokeWidth="4" strokeLinecap="round" />
-            <rect x="8" y="14" width="12" height="12" rx="3" fill="#0B4F3A" />
-            <path d="M11 26v6M17 26v6" stroke="#0B4F3A" strokeWidth="2.4" strokeLinecap="round" />
-            <rect x="26" y="22" width="12" height="16" rx="3" fill="none" stroke="#b42318" strokeWidth="2" />
-          </svg>
+        <div role="alert" className="border-l-2 border-[#b42318] bg-white px-6 py-5">
           <div>
             <p className="font-medium">La demande n&apos;est pas partie : le service d&apos;envoi ne répond pas.</p>
-            <p className="mt-1 text-moss">
+            <p className="mt-1 text-encre-2">
               Réessayez dans un instant, ou contactez-nous directement au{" "}
-              <a href={company.phoneHref} className="link-line font-medium text-forest">
+              <a href={company.phoneHref} className="link-line font-medium text-vert">
                 {company.phoneDisplay}
               </a>{" "}
               ou sur{" "}
-              <a href={whatsappLink()} className="link-line font-medium text-forest">
+              <a href={whatsappLink()} className="link-line font-medium text-vert">
                 WhatsApp
               </a>
               .
@@ -268,10 +261,10 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <BreakerButton type="submit" variant="forest" disabled={status === "sending"}>
+        <Button type="submit" disabled={status === "sending"}>
           {status === "sending" ? "Envoi en cours…" : "Envoyer la demande"}
-        </BreakerButton>
-        <p className="text-sm text-moss">Vos coordonnées servent uniquement à répondre à votre demande.</p>
+        </Button>
+        <p className="text-sm text-encre-2">Vos coordonnées servent uniquement à répondre à votre demande.</p>
       </div>
     </form>
   );

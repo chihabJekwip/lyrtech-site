@@ -3,7 +3,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { BOX, FlowTube, Halo, type TimeUniform, type V3 } from "../kit";
+import { BOX, FlowTube, type TimeUniform, type V3 } from "../kit";
 import { DragRotate, ObjectCanvas, setPointer, type StageProps } from "./common";
 
 const AMBER = "#F5B83D";
@@ -17,7 +17,7 @@ const MOD = 0.105;
 const BZ = -D / 2 + 0.16; // centre des disjoncteurs en profondeur
 const FRONT = BZ + 0.08;
 
-const OFF = new THREE.Color("#3d4a45");
+const OFF = new THREE.Color("#3a403e");
 const ON = new THREE.Color("#b5d334");
 
 interface Breaker {
@@ -38,11 +38,11 @@ const ROW_CABLES: V3[][] = ROWS.map((y, row) => {
     [xEnd, y + 0.08, BZ],
     [x, y + 0.08, BZ],
     [x, 1.1, BZ],
-    [x, 2.8, BZ],
+    [x, 1.32, BZ],
   ];
 });
 const FEED: V3[] = [
-  [-0.66, -2.6, BZ],
+  [-0.66, -1.3, BZ],
   [-0.66, ROWS[0] - 0.08, BZ],
   [-((COUNTS[0] - 1) / 2) * MOD - 0.07, ROWS[0] - 0.08, BZ],
 ];
@@ -59,7 +59,6 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
   const door = useRef<THREE.Group>(null);
   const levers = useRef<(THREE.Mesh | null)[]>([]);
   const leds = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
-  const glow = useRef<THREE.PointLight>(null);
 
   const rowFraction = useMemo(
     () =>
@@ -84,17 +83,14 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
     s.t += dt;
     s.door = still ? 1 : THREE.MathUtils.damp(s.door, s.t > 0.5 ? 1 : 0, 2.6, dt);
     if (door.current) door.current.rotation.y = -1.95 * s.door;
-    let total = 0;
     BREAKERS.forEach((b, i) => {
       if (!s.manual[i] && !still) s.target[i] = s.t > 1.5 + i * 0.05 ? 1 : 0;
       s.on[i] = still ? s.target[i] : THREE.MathUtils.damp(s.on[i], s.target[i], 16, dt);
-      total += s.on[i];
       const lever = levers.current[i];
       if (lever) lever.position.y = b.y - 0.04 + 0.08 * s.on[i];
       const led = leds.current[i];
       if (led) led.color.copy(OFF).lerp(ON, s.on[i]);
     });
-    if (glow.current) glow.current.intensity = 2.2 * (total / BREAKERS.length);
   });
 
   const toggle = (i: number) => (e: ThreeEvent<MouseEvent>) => {
@@ -106,42 +102,42 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
     invalidate();
   };
 
-  const metal = "#24453a";
+  const metal = "#d6d9d5";
   return (
     <group>
       {/* Caisson ouvert en façade */}
       <mesh geometry={BOX} position={[0, 0, -D / 2 + T / 2]} scale={[W, H, T]}>
-        <meshStandardMaterial color={metal} roughness={0.55} metalness={0.35} />
+        <meshStandardMaterial color={metal} roughness={0.42} metalness={0.3} />
       </mesh>
       <mesh geometry={BOX} position={[-W / 2 + T / 2, 0, 0]} scale={[T, H, D]}>
-        <meshStandardMaterial color={metal} roughness={0.55} metalness={0.35} />
+        <meshStandardMaterial color={metal} roughness={0.42} metalness={0.3} />
       </mesh>
       <mesh geometry={BOX} position={[W / 2 - T / 2, 0, 0]} scale={[T, H, D]}>
-        <meshStandardMaterial color={metal} roughness={0.55} metalness={0.35} />
+        <meshStandardMaterial color={metal} roughness={0.42} metalness={0.3} />
       </mesh>
       <mesh geometry={BOX} position={[0, H / 2 - T / 2, 0]} scale={[W, T, D]}>
-        <meshStandardMaterial color={metal} roughness={0.55} metalness={0.35} />
+        <meshStandardMaterial color={metal} roughness={0.42} metalness={0.3} />
       </mesh>
       <mesh geometry={BOX} position={[0, -H / 2 + T / 2, 0]} scale={[W, T, D]}>
-        <meshStandardMaterial color={metal} roughness={0.55} metalness={0.35} />
+        <meshStandardMaterial color={metal} roughness={0.42} metalness={0.3} />
       </mesh>
       {/* Plaque de fond */}
       <mesh geometry={BOX} position={[0, 0, -D / 2 + T + 0.01]} scale={[W - 0.12, H - 0.12, 0.02]}>
-        <meshStandardMaterial color="#e3e9e5" roughness={0.8} />
+        <meshStandardMaterial color="#c4c8c5" roughness={0.5} metalness={0.55} />
       </mesh>
       {/* Rails DIN et goulottes */}
       {ROWS.map((y) => (
         <group key={y}>
           <mesh geometry={BOX} position={[0, y, BZ - 0.08]} scale={[1.3, 0.035, 0.02]}>
-            <meshStandardMaterial color="#9aa9a2" metalness={0.8} roughness={0.3} />
+            <meshStandardMaterial color="#d7dad8" metalness={0.7} roughness={0.35} />
           </mesh>
           <mesh geometry={BOX} position={[0, y + 0.22, BZ - 0.04]} scale={[1.3, 0.06, 0.07]}>
-            <meshStandardMaterial color="#c9d2cd" roughness={0.9} />
+            <meshStandardMaterial color="#9fa4a1" roughness={0.75} />
           </mesh>
         </group>
       ))}
       <mesh geometry={BOX} position={[0.66, 0.1, BZ - 0.04]} scale={[0.12, 1.9, 0.07]}>
-        <meshStandardMaterial color="#c9d2cd" roughness={0.9} />
+        <meshStandardMaterial color="#9fa4a1" roughness={0.75} />
       </mesh>
 
       {/* Disjoncteurs : cliquables */}
@@ -156,7 +152,7 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
           onPointerOut={() => setPointer(false)}
         >
           <mesh geometry={BOX} position={[b.x, b.y, BZ]} scale={[MOD - 0.008, 0.3, 0.16]}>
-            <meshStandardMaterial color="#eef1ec" roughness={0.6} />
+            <meshPhysicalMaterial color="#f6f5f1" roughness={0.4} clearcoat={0.25} />
           </mesh>
           <mesh
             ref={(m) => {
@@ -166,7 +162,7 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
             position={[b.x, b.y - 0.04, FRONT + 0.015]}
             scale={[0.04, 0.07, 0.04]}
           >
-            <meshStandardMaterial color="#1c2b25" roughness={0.5} />
+            <meshStandardMaterial color="#2a2d2c" roughness={0.45} />
           </mesh>
           <mesh geometry={BOX} position={[b.x, b.y + 0.105, FRONT + 0.003]} scale={[0.05, 0.022, 0.006]}>
             <meshBasicMaterial
@@ -186,16 +182,14 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
         <FlowTube key={row} points={pts} color={AMBER} time={time} getReveal={rowFraction[row]} radius={0.022} corner={0.06} />
       ))}
 
-      <pointLight ref={glow} position={[0, 0.1, 0.6]} color={AMBER} intensity={0} distance={3.2} decay={1.6} />
-      <Halo position={[0, 0, BZ + 0.2]} color={AMBER} scale={2.6} getOpacity={() => rowFraction[0]() * 0.12} />
 
       {/* Porte, articulée sur le bord gauche */}
       <group ref={door} position={[-W / 2, 0, D / 2]}>
         <mesh geometry={BOX} position={[W / 2, 0, 0.015]} scale={[W, H, 0.03]}>
-          <meshStandardMaterial color="#2b5143" roughness={0.5} metalness={0.3} />
+          <meshStandardMaterial color="#d6d9d5" roughness={0.42} metalness={0.3} />
         </mesh>
         <mesh geometry={BOX} position={[W - 0.12, 0, 0.05]} scale={[0.04, 0.32, 0.05]}>
-          <meshStandardMaterial color="#c9d2cd" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color="#3a3e3d" metalness={0.4} roughness={0.4} />
         </mesh>
         <mesh geometry={BOX} position={[W / 2, 0.82, 0.034]} scale={[0.5, 0.16, 0.005]}>
           <meshStandardMaterial color="#f5b83d" roughness={0.6} />
@@ -204,7 +198,7 @@ function Cabinet({ still, time }: { still: boolean; time: TimeUniform }) {
 
       {/* Socle */}
       <mesh geometry={BOX} position={[0, -H / 2 - 0.06, 0]} scale={[W + 0.04, 0.12, D + 0.04]}>
-        <meshStandardMaterial color="#173b30" roughness={0.8} />
+        <meshStandardMaterial color="#3b3e3d" roughness={0.7} />
       </mesh>
     </group>
   );
@@ -224,7 +218,7 @@ function Scene({ still }: { still: boolean }) {
 
 export default function ArmoireScene(props: StageProps) {
   return (
-    <ObjectCanvas {...props} position={[1.3, 0.55, 5.6]} target={[0, -0.05, 0]} fov={34}>
+    <ObjectCanvas {...props} position={[1.3, 0.55, 5.6]} target={[0, -0.05, 0]} fov={34} floorY={-1.27}>
       <Scene still={props.still} />
     </ObjectCanvas>
   );

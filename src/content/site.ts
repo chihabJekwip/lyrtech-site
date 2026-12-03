@@ -33,38 +33,17 @@ export function whatsappLink(message = "Bonjour Lyrtech, je souhaite un devis po
 }
 
 export type MetierSlug = "courant-fort" | "courant-faible" | "audiovisuel" | "solaire-domotique";
-export type ConnectorKind = "power" | "rj45" | "hdmi" | "mc4";
-export type IconName =
-  | "panel"
-  | "cable"
-  | "bulb"
-  | "shield"
-  | "network"
-  | "camera"
-  | "badge"
-  | "alarm"
-  | "meeting"
-  | "speaker"
-  | "screen"
-  | "cinema"
-  | "solar"
-  | "battery"
-  | "home"
-  | "phone";
 
 export interface Prestation {
   title: string;
   text: string;
-  icon: IconName;
 }
 
 export interface Metier {
   slug: MetierSlug;
   name: string;
-  /** Couleur du flux dans la scène 3D et des repères du métier */
+  /** Couleur du réseau dans la maquette 3D et de son repère */
   color: string;
-  connector: ConnectorKind;
-  connectorLabel: string;
   title: string;
   intro: string;
   summary: string;
@@ -79,9 +58,7 @@ export const metiers: Metier[] = [
   {
     slug: "courant-fort",
     name: "Courant fort",
-    color: "#F5B83D",
-    connector: "power",
-    connectorLabel: "Fiche de puissance",
+    color: "#E8A23A",
     title: "L'énergie distribuée, du compteur au dernier point lumineux.",
     intro:
       "Nous dimensionnons, câblons et mettons en service les installations électriques des villas, bureaux et commerces : tableaux, distribution, éclairage et circuits spécialisés.",
@@ -95,22 +72,18 @@ export const metiers: Metier[] = [
       {
         title: "Tableaux électriques et TGBT",
         text: "Du coffret de villa au tableau général basse tension : conception, câblage et repérage de chaque circuit.",
-        icon: "panel",
       },
       {
         title: "Distribution et câblage",
         text: "Chemins de câbles, gaines et circuits dimensionnés selon vos usages et vos puissances.",
-        icon: "cable",
       },
       {
         title: "Éclairage intérieur et extérieur",
         text: "Éclairage d'ambiance et technique, façades, jardins et abords de piscine.",
-        icon: "bulb",
       },
       {
         title: "Mise en conformité",
         text: "Diagnostic de l'installation existante et remise aux normes, pièce par pièce ou en une fois.",
-        icon: "shield",
       },
     ],
     domains: {
@@ -130,9 +103,7 @@ export const metiers: Metier[] = [
   {
     slug: "courant-faible",
     name: "Courant faible",
-    color: "#4CC3FF",
-    connector: "rj45",
-    connectorLabel: "Connecteur RJ45",
+    color: "#3FA3E0",
     title: "Les réseaux qui relient, surveillent et protègent.",
     intro:
       "Réseau informatique, Wi-Fi, vidéosurveillance, contrôle d'accès et alarme : nous concevons et installons les réseaux de communication et de sécurité de vos bâtiments.",
@@ -146,22 +117,18 @@ export const metiers: Metier[] = [
       {
         title: "Réseau informatique et Wi-Fi",
         text: "Câblage structuré, baies de brassage et couverture Wi-Fi de chaque espace.",
-        icon: "network",
       },
       {
         title: "Vidéosurveillance",
         text: "Caméras intérieures et extérieures, enregistrement et consultation à distance.",
-        icon: "camera",
       },
       {
         title: "Contrôle d'accès et interphonie",
         text: "Badges, digicodes, visiophones et gestion des entrées.",
-        icon: "badge",
       },
       {
         title: "Systèmes d'alarme",
         text: "Détection d'intrusion, sirènes et alertes envoyées sur votre téléphone.",
-        icon: "alarm",
       },
     ],
     domains: {
@@ -181,9 +148,7 @@ export const metiers: Metier[] = [
   {
     slug: "audiovisuel",
     name: "Audiovisuel",
-    color: "#A98BFF",
-    connector: "hdmi",
-    connectorLabel: "Connecteur HDMI",
+    color: "#8F7CF0",
     title: "Le son et l'image, intégrés à vos espaces.",
     intro:
       "Salles de réunion, sonorisation, écrans et home cinéma : nous installons et intégrons les équipements audiovisuels pour qu'ils se fondent dans vos espaces et se pilotent simplement.",
@@ -197,22 +162,18 @@ export const metiers: Metier[] = [
       {
         title: "Salles de réunion et visioconférence",
         text: "Écran, caméra, micros et partage d'écran réunis dans un système simple à utiliser.",
-        icon: "meeting",
       },
       {
         title: "Sonorisation",
         text: "Diffusion du son dans les bureaux, commerces, restaurants et espaces extérieurs.",
-        icon: "speaker",
       },
       {
         title: "Écrans et affichage dynamique",
         text: "Écrans d'accueil, murs d'images et diffusion de vos contenus.",
-        icon: "screen",
       },
       {
         title: "Home cinéma et multiroom",
         text: "Projection, enceintes encastrées et musique dans chaque pièce de la maison.",
-        icon: "cinema",
       },
     ],
     domains: {
@@ -232,9 +193,7 @@ export const metiers: Metier[] = [
   {
     slug: "solaire-domotique",
     name: "Solaire et domotique",
-    color: "#B5D334",
-    connector: "mc4",
-    connectorLabel: "Connecteur solaire MC4",
+    color: "#9CBF2A",
     title: "Un bâtiment qui produit son énergie et la pilote.",
     intro:
       "Panneaux photovoltaïques, onduleurs et stockage d'un côté, pilotage de l'éclairage, des volets et de la climatisation de l'autre : nous rendons votre bâtiment plus autonome et plus simple à vivre.",
@@ -253,22 +212,18 @@ export const metiers: Metier[] = [
       {
         title: "Panneaux photovoltaïques",
         text: "Étude du toit, dimensionnement et pose des panneaux, sur villa comme sur bâtiment professionnel.",
-        icon: "solar",
       },
       {
         title: "Onduleurs et stockage",
         text: "Conversion de l'énergie produite et batteries pour l'utiliser une fois le soleil couché.",
-        icon: "battery",
       },
       {
         title: "Pilotage de la maison",
         text: "Éclairage, volets, climatisation et prises commandés depuis un interrupteur ou une application.",
-        icon: "home",
       },
       {
         title: "Scénarios et contrôle à distance",
         text: "Départ, retour, nuit, vacances : la maison suit vos habitudes, même quand vous êtes loin.",
-        icon: "phone",
       },
     ],
     domains: {
@@ -299,28 +254,6 @@ export function getMetier(slug: string) {
   return metiers.find((m) => m.slug === slug);
 }
 
-/** Les trois symboles du logo, tels que Lyrtech les définit */
-export const engagements = [
-  {
-    key: "brain",
-    symbol: "Le cerveau",
-    title: "L'ingénierie",
-    text: "Chaque projet commence par une étude : relevés, dimensionnement, plans et choix du matériel.",
-  },
-  {
-    key: "bulb",
-    symbol: "L'ampoule",
-    title: "Le métier",
-    text: "Nos équipes installent et raccordent, avec le soin qu'exige une installation faite pour durer.",
-  },
-  {
-    key: "hands",
-    symbol: "Les mains",
-    title: "Le service",
-    text: "Mise en service, prise en main et un interlocuteur qui reste joignable après la livraison.",
-  },
-] as const;
-
 export const methode = [
   { title: "Visite et étude", text: "Nous venons sur place, écoutons votre besoin et relevons l'existant." },
   { title: "Conception et devis", text: "Plans, dimensionnement, choix du matériel et devis détaillé." },
@@ -339,9 +272,12 @@ export interface Project {
   building: BuildingKind;
   metiers: MetierSlug[];
   summary: string;
+  /** Photo du chantier. En attendant les vraies photos : rendus 3D d'illustration. */
+  image: string;
+  imageAlt: string;
 }
 
-/** Remplacer par les vrais chantiers (et ajouter des photos dans /public/realisations). */
+/** Remplacer par les vrais chantiers, avec leurs photos dans /public/realisations. */
 export const projects: Project[] = [
   {
     slug: "projet-1",
@@ -351,6 +287,8 @@ export const projects: Project[] = [
     building: "villa",
     metiers: ["courant-fort", "solaire-domotique"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-1.webp",
+    imageAlt: "Rendu 3D d'illustration d'une villa",
   },
   {
     slug: "projet-2",
@@ -360,6 +298,8 @@ export const projects: Project[] = [
     building: "pro",
     metiers: ["courant-faible", "audiovisuel"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-2.webp",
+    imageAlt: "Rendu 3D d'illustration d'un immeuble de bureaux",
   },
   {
     slug: "projet-3",
@@ -369,6 +309,8 @@ export const projects: Project[] = [
     building: "villa",
     metiers: ["courant-fort", "courant-faible", "audiovisuel"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-3.webp",
+    imageAlt: "Rendu 3D d'illustration d'une villa",
   },
   {
     slug: "projet-4",
@@ -378,6 +320,8 @@ export const projects: Project[] = [
     building: "pro",
     metiers: ["courant-fort", "courant-faible"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-4.webp",
+    imageAlt: "Rendu 3D d'illustration d'un immeuble de bureaux",
   },
   {
     slug: "projet-5",
@@ -387,6 +331,8 @@ export const projects: Project[] = [
     building: "villa",
     metiers: ["solaire-domotique"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-5.webp",
+    imageAlt: "Rendu 3D d'illustration d'une villa",
   },
   {
     slug: "projet-6",
@@ -396,6 +342,8 @@ export const projects: Project[] = [
     building: "pro",
     metiers: ["audiovisuel"],
     summary: "[En deux lignes : le bâtiment, le besoin du client et ce que Lyrtech a installé.]",
+    image: "/renders/projet-6.webp",
+    imageAlt: "Rendu 3D d'illustration d'un immeuble de bureaux",
   },
 ];
 

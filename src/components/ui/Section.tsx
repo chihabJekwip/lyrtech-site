@@ -1,35 +1,29 @@
 import type { ReactNode } from "react";
 
-/** Colonne de contenu, décalée pour laisser passer le câble (à partir de md) quand il est présent. */
-export function RailColumn({ children, rail = false, className = "" }: { children: ReactNode; rail?: boolean; className?: string }) {
-  return <div className={`relative ${rail ? "md:pl-16" : ""} ${className}`}>{children}</div>;
+export type RailSide = "left" | "right";
+
+/** Colonne de contenu. Avec `rail`, une gouttière est réservée (à partir de lg) pour le passage du câble. */
+export function RailColumn({ children, rail, className = "" }: { children: ReactNode; rail?: RailSide; className?: string }) {
+  const pad = rail === "left" ? "lg:pl-36" : rail === "right" ? "lg:pr-36" : "";
+  return <div className={`relative ${pad} ${className}`}>{children}</div>;
 }
 
 interface HeadProps {
   id?: string;
   title: string;
   intro?: string;
-  /** Point de passage du câble fil conducteur */
-  node?: boolean;
   dark?: boolean;
   as?: "h1" | "h2";
   className?: string;
 }
 
-export function SectionHead({ id, title, intro, node = false, dark = false, as: Heading = "h2", className = "" }: HeadProps) {
+export function SectionHead({ id, title, intro, dark = false, as: Heading = "h2", className = "" }: HeadProps) {
   return (
     <div className={`max-w-3xl ${className}`}>
-      <Heading id={id} className={`text-title relative ${dark ? "text-white" : ""}`}>
-        {node ? (
-          <span
-            data-cable-node=""
-            className="cable-node absolute -left-16 top-[calc(0.53em-0.5rem)] hidden size-4 rounded-full md:block"
-            aria-hidden="true"
-          />
-        ) : null}
+      <Heading id={id} className={`text-title ${dark ? "text-white" : ""}`}>
         {title}
       </Heading>
-      {intro ? <p className={`text-lead mt-5 ${dark ? "text-mist" : "text-moss"}`}>{intro}</p> : null}
+      {intro ? <p className={`text-lead mt-6 max-w-2xl ${dark ? "text-brume" : "text-encre-2"}`}>{intro}</p> : null}
     </div>
   );
 }

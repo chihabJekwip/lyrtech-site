@@ -10,7 +10,7 @@ import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
 
 function Loading() {
   return (
-    <div className="absolute inset-0 grid place-items-center text-sm text-mist" aria-hidden="true">
+    <div className="absolute inset-0 grid place-items-center text-sm text-encre-2" aria-hidden="true">
       Mise sous tension…
     </div>
   );
@@ -33,10 +33,10 @@ export function MetierVisual({ slug }: { slug: MetierSlug }) {
 
   return (
     <figure ref={ref} className="w-full">
-      <div className="relative h-[min(72svh,620px)] min-h-[420px] w-full overflow-hidden rounded-xl bg-night-2 ring-1 ring-white/10">
+      <div className="relative h-[min(72svh,620px)] min-h-[420px] w-full overflow-hidden rounded-[2px] bg-beton-2">
         <SceneBoundary
           fallback={
-            <div className="absolute inset-0 grid place-items-center p-8 text-center text-mist">
+            <div className="absolute inset-0 grid place-items-center p-8 text-center text-encre-2">
               {metier.visual.label} : l&apos;animation 3D n&apos;est pas disponible sur cet appareil.
             </div>
           }
@@ -44,8 +44,8 @@ export function MetierVisual({ slug }: { slug: MetierSlug }) {
           <Scene active={active} still={still} maxDpr={coarse ? 1.5 : 1.75} />
         </SceneBoundary>
       </div>
-      <figcaption className="mt-3 text-sm text-mist">
-        <span className="font-medium text-white">{metier.visual.label}.</span> {metier.visual.hint}
+      <figcaption className="mt-4 text-sm text-encre-2">
+        <span className="font-medium text-encre">{metier.visual.label}.</span> {metier.visual.hint}
       </figcaption>
     </figure>
   );

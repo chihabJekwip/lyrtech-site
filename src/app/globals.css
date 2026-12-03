@@ -1,32 +1,32 @@
 @import "tailwindcss";
 
-/* Charte Lyrtech
-   - night / forest : la scène et les surfaces sombres, issues du vert du logo
-   - lime : réservé à l'état « sous tension » (LED, câble alimenté, action principale)
-   - fort / faible / av / solaire : identifient un métier, jamais décoratifs */
+/* Charte Lyrtech : sobre et architecturale
+   - béton clair / vert profond en alternance
+   - vert encre pour le texte, vert Lyrtech pour l'action principale
+   - lime réservé aux voyants et au câble sous tension
+   - couleurs d'énergie (fort, faible, av, solaire) : uniquement dans la 3D et ses repères */
 @theme {
-  --color-night: #072e23;
-  --color-night-2: #0a3a2d;
-  --color-forest: #0b4f3a;
-  --color-forest-2: #12614a;
+  --color-beton: #ecedea;
+  --color-beton-2: #e1e3df;
+  --color-beton-3: #c9ccc6;
+  --color-encre: #0e2a22;
+  --color-encre-2: #4a5e56;
+  --color-profond: #0a2a21;
+  --color-profond-2: #0f3a2e;
+  --color-brume: #a9bdb4;
+  --color-vert: #0b4f3a;
+  --color-vert-2: #0a3f2f;
   --color-lime: #b5d334;
-  --color-lime-2: #c9e15f;
-  --color-sheet: #eef2ec;
-  --color-sheet-2: #e1e8e2;
-  --color-mist: #c9d8cf;
-  --color-moss: #3d6153;
-  --color-cloud: #e8f0eb;
-  --color-fort: #f5b83d;
-  --color-faible: #4cc3ff;
-  --color-av: #a98bff;
-  --color-solaire: #b5d334;
+  --color-fort: #e8a23a;
+  --color-faible: #3fa3e0;
+  --color-av: #8f7cf0;
+  --color-solaire: #9cbf2a;
 
-  --ease-snap: cubic-bezier(0.3, 1.5, 0.6, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -35,24 +35,24 @@
   }
 
   body {
-    background-color: var(--color-sheet);
-    color: var(--color-forest);
+    background-color: var(--color-beton);
+    color: var(--color-encre);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.65;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background: var(--color-lime);
-    color: var(--color-forest);
+    background: var(--color-vert);
+    color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-forest);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px var(--color-lime);
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
   }
 
   h1,
@@ -66,31 +66,41 @@
   }
 }
 
-/* Échelle typographique (base 17 px) */
+/* Échelle typographique : titres semi-condensés, texte en largeur normale */
 @utility text-display {
-  font-size: clamp(2.6rem, 1.45rem + 4.4vw, 4.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  font-size: clamp(2.75rem, 1.45rem + 4.9vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.028em;
+  font-weight: 560;
+  font-stretch: 80%;
 }
 
 @utility text-title {
-  font-size: clamp(2.1rem, 1.45rem + 2.5vw, 3.5rem);
-  line-height: 1.06;
-  letter-spacing: -0.024em;
-  font-weight: 600;
+  font-size: clamp(2.125rem, 1.35rem + 2.7vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+  font-weight: 560;
+  font-stretch: 82%;
 }
 
 @utility text-heading {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   letter-spacing: -0.012em;
   font-weight: 600;
+  font-stretch: 88%;
 }
 
 @utility text-lead {
-  font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.3125rem);
+  font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
   line-height: 1.55;
+}
+
+@utility text-label {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.005em;
 }
 
 @utility container-site {
@@ -101,12 +111,11 @@
 }
 
 @layer components {
-  /* Lien souligné, sans flèche : le soulignement suffit à signaler le lien */
   .link-line {
     text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.28em;
-    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
     transition: text-decoration-color 160ms ease;
   }
 
@@ -114,129 +123,10 @@
     text-decoration-color: currentColor;
   }
 
-  /* Bouton disjoncteur : la manette bascule sur ON au survol */
-  .breaker-lever {
-    transform: translateY(3.5px);
-    transition: transform 200ms var(--ease-snap);
-  }
-
-  .breaker:hover .breaker-lever,
-  .breaker:focus-visible .breaker-lever {
-    transform: translateY(-3.5px);
-  }
-
-  .breaker:active .breaker-lever {
-    transform: translateY(-4.5px);
-  }
-
-  .breaker-led {
-    fill: var(--led-off);
-    transition: fill 120ms ease 90ms;
-  }
-
-  .breaker:hover .breaker-led,
-  .breaker:focus-visible .breaker-led {
-    fill: var(--led-on);
-  }
-
-  /* Prise qui se branche à l'arrivée de la carte */
-  .plug {
-    transform: translateY(-24px);
-    transition: transform 560ms var(--ease-out-soft);
-  }
-
-  [data-on="true"] .plug {
-    transform: translateY(0);
-  }
-
-  .plug-led {
-    fill: color-mix(in oklab, var(--color-forest) 20%, transparent);
-    transition: fill 180ms ease 460ms;
-  }
-
-  [data-on="true"] .plug-led {
-    fill: var(--trade);
-  }
-
-  .trade-card {
-    border-color: color-mix(in oklab, var(--color-forest) 14%, transparent);
-    transition: border-color 300ms ease 460ms;
-  }
-
-  .trade-card[data-on="true"] {
-    border-color: color-mix(in oklab, var(--trade) 70%, var(--color-forest));
-  }
-
-  /* Câble fil conducteur */
-  .cable-node {
-    background: var(--color-sheet);
-    border: 2px solid color-mix(in oklab, var(--color-forest) 40%, transparent);
-    transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      box-shadow 200ms ease;
-  }
-
-  .cable-node[data-live="true"] {
-    background: var(--color-lime);
-    border-color: var(--color-forest);
-    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-lime) 35%, transparent);
-  }
-
-  .on-dark .cable-node {
-    background: var(--color-forest);
-    border-color: color-mix(in oklab, var(--color-mist) 45%, transparent);
-  }
-
-  .on-dark .cable-node[data-live="true"] {
-    background: var(--color-lime);
-    border-color: var(--color-lime);
-  }
-
-  /* Prise murale du bloc contact */
-  .socket-plug {
-    transform: translateX(-30px);
-    transition: transform 520ms var(--ease-out-soft);
-  }
-
-  [data-live="true"] .socket-plug {
-    transform: translateX(0);
-  }
-
-  .socket-led {
-    fill: #2a5143;
-    transition: fill 160ms ease 440ms;
-  }
-
-  [data-live="true"] .socket-led {
-    fill: var(--color-lime);
-  }
-
-  .socket-cable {
-    stroke: #3d6153;
-    transition: stroke 160ms ease 440ms;
-  }
-
-  [data-live="true"] .socket-cable {
-    stroke: var(--color-lime);
-  }
-
-  .socket-status-on {
-    display: none;
-  }
-
-  [data-live="true"] .socket-status-on {
-    display: inline;
-  }
-
-  [data-live="true"] .socket-status-off {
-    display: none;
-  }
-
   /* Étapes de la séquence d'accueil */
   .hero-step {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
     visibility: hidden;
     transition:
       opacity 360ms ease,
@@ -254,27 +144,79 @@
       visibility 0s;
   }
 
-  /* LED de baie */
-  .led-blink {
-    animation: led-blink 2.6s steps(1, end) infinite;
+  /* Arrêts du câble : chaque composant agit quand le câble l'atteint */
+  /* Câble : gaine dessinée au fil du défilement, âme sous tension */
+  .cable .cable-shadow {
+    stroke: rgb(14 42 34 / 0.14);
   }
 
-  /* Égaliseur */
-  .eq-bar {
-    transform-origin: 50% 100%;
-    transform-box: fill-box;
-    animation: eq 1.15s ease-in-out infinite;
-    animation-play-state: paused;
+  .cable .cable-edge {
+    stroke: #1d2e27;
   }
 
-  [data-play="true"] .eq-bar {
-    animation-play-state: running;
+  .cable .cable-sheath {
+    stroke: #4b6559;
   }
 
-  /* Fiche débranchée (404, erreurs) */
-  .swing {
-    transform-box: view-box;
-    animation: swing 3.8s ease-in-out infinite;
+  .cable .cable-core {
+    stroke: var(--color-lime);
+  }
+
+  /* Amorce de câble dessinée en CSS (pages sans rail) */
+  .cable-tail {
+    border-radius: 0 4.5px 4.5px 0;
+    background: linear-gradient(to bottom, #1d2e27 0, #4b6559 20%, #607a6e 50%, #4b6559 80%, #1d2e27 100%);
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+
+  /* L'état « sous tension » apparaît par-dessus, puis l'état « hors tension » s'efface */
+  .stop-on {
+    opacity: 0;
+    transition: opacity 160ms ease var(--on-delay, 80ms);
+  }
+
+  [data-live="true"] .stop-on {
+    opacity: 1;
+  }
+
+  [data-live="true"] .stop-off {
+    opacity: 0;
+    transition: opacity 0ms linear calc(var(--on-delay, 80ms) + 240ms);
+  }
+
+  .stop-slide {
+    transform: translate(var(--slide-x, 0px), var(--slide-y, 0px));
+    transition: transform 620ms var(--ease-out-soft);
+  }
+
+  [data-live="true"] .stop-slide {
+    transform: none;
+  }
+
+  .stop-led {
+    background: #3b4a44;
+    transition:
+      background-color 180ms ease 420ms,
+      box-shadow 180ms ease 420ms;
+  }
+
+  [data-live="true"] .stop-led {
+    background: var(--color-lime);
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--color-lime) 25%, transparent),
+      0 0 14px color-mix(in oklab, var(--color-lime) 70%, transparent);
+  }
+
+  .stop-status-on {
+    display: none;
+  }
+
+  [data-live="true"] .stop-status-on {
+    display: inline;
+  }
+
+  [data-live="true"] .stop-status-off {
+    display: none;
   }
 
   .prose-legal h2 {
@@ -282,53 +224,13 @@
     font-size: 1.3125rem;
     font-weight: 600;
     line-height: 1.3;
+    font-stretch: 88%;
   }
 
   .prose-legal p,
   .prose-legal ul {
     margin-top: 0.75rem;
     max-width: 68ch;
-  }
-
-  .prose-legal ul {
-    list-style: disc;
-    padding-left: 1.25rem;
-  }
-}
-
-@keyframes led-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  46% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-  54% {
-    opacity: 1;
-  }
-}
-
-@keyframes eq {
-  0%,
-  100% {
-    transform: scaleY(0.28);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes swing {
-  0%,
-  100% {
-    transform: rotate(3.5deg);
-  }
-  50% {
-    transform: rotate(-3.5deg);
   }
 }
 

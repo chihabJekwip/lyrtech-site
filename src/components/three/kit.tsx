@@ -21,7 +21,6 @@ export const sub = (v: number, a: number, b: number) => clamp01((v - a) / (b - a
 
 export const SPHERE = new THREE.SphereGeometry(1, 14, 10);
 export const BOX = new THREE.BoxGeometry(1, 1, 1);
-export const OCTA = new THREE.OctahedronGeometry(1, 0);
 
 let glow: THREE.Texture | null = null;
 /** Halo radial blanc, teinté par la couleur du sprite */
@@ -39,33 +38,6 @@ export function glowTexture() {
   glow = new THREE.CanvasTexture(c);
   glow.colorSpace = THREE.SRGBColorSpace;
   return glow;
-}
-
-let panel: THREE.Texture | null = null;
-/** Cellules d'un panneau photovoltaïque */
-export function panelTexture() {
-  if (panel) return panel;
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 88;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#6f8a99";
-  g.fillRect(0, 0, 128, 88);
-  const cols = 6;
-  const rows = 4;
-  const pad = 3;
-  const cw = (128 - pad * 2) / cols;
-  const ch = (88 - pad * 2) / rows;
-  for (let i = 0; i < cols; i++) {
-    for (let j = 0; j < rows; j++) {
-      g.fillStyle = (i + j) % 2 ? "#10263a" : "#132c43";
-      g.fillRect(pad + i * cw + 1, pad + j * ch + 1, cw - 2, ch - 2);
-    }
-  }
-  panel = new THREE.CanvasTexture(c);
-  panel.colorSpace = THREE.SRGBColorSpace;
-  panel.anisotropy = 4;
-  return panel;
 }
 
 /* ------------------------------------------------------------------ */
@@ -116,6 +88,7 @@ const flowFragment = /* glsl */ `
   uniform float uLength;
   uniform float uSpeed;
   uniform float uIntensity;
+  uniform float uGain;
   varying vec2 vUv;
   void main() {
     float x = vUv.x;
@@ -123,14 +96,14 @@ const flowFragment = /* glsl */ `
     float d = x * uLength;
     float pulse = pow(0.5 + 0.5 * sin(d * 2.4 - uTime * uSpeed), 14.0);
     float head = (1.0 - smoothstep(0.0, 0.6 / uLength, uReveal - x)) * step(uReveal, 0.999);
-    vec3 col = uColor * (0.5 + 0.85 * pulse * uIntensity + 1.4 * head);
+    vec3 col = uColor * (0.5 + 0.85 * pulse + 1.4 * head) * uGain * uIntensity;
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
-export function createFlowMaterial(color: string, length: number, time: TimeUniform, speed = 5) {
+export function createFlowMaterial(color: string, length: number, time: TimeUniform, speed = 5, gain = 1) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(color) },
@@ -139,6 +112,7 @@ export function createFlowMaterial(color: string, length: number, time: TimeUnif
       uLength: { value: length },
       uSpeed: { value: speed },
       uIntensity: { value: 1 },
+      uGain: { value: gain },
     },
     vertexShader: flowVertex,
     fragmentShader: flowFragment,
@@ -154,16 +128,18 @@ interface FlowTubeProps {
   getSpeed?: Getter;
   radius?: number;
   corner?: number;
+  /** Intensité lumineuse (au-delà de 1, le flux déclenche le halo de post-traitement) */
+  gain?: number;
 }
 
-export function FlowTube({ points, color, time, getReveal, getIntensity, getSpeed, radius = 0.045, corner = 0.22 }: FlowTubeProps) {
+export function FlowTube({ points, color, time, getReveal, getIntensity, getSpeed, radius = 0.055, corner = 0.22, gain = 1 }: FlowTubeProps) {
   const { geometry, length } = useMemo(() => {
     const path = roundedPath(points, corner);
     const len = path.getLength();
     const geo = new THREE.TubeGeometry(path, Math.max(12, Math.ceil(len * 12)), radius, 6, false);
     return { geometry: geo, length: len };
   }, [points, radius, corner]);
-  const material = useMemo(() => createFlowMaterial(color, length, time), [color, length, time]);
+  const material = useMemo(() => createFlowMaterial(color, length, time, 5, gain), [color, length, time, gain]);
 
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
@@ -202,7 +178,7 @@ export function Halo({ position = [0, 0, 0], color, scale = 1, getOpacity }: { p
   );
 }
 
-const DIM = new THREE.Color("#24493c");
+const DIM = new THREE.Color("#3a403e");
 
 /** Point lumineux qui passe de l'éteint à la couleur du flux */
 export function Lamp({ position, color, getOn, size = 0.075, halo = 0.9 }: { position: V3; color: string; getOn: Getter; size?: number; halo?: number }) {
@@ -219,95 +195,4 @@ export function Lamp({ position, color, getOn, size = 0.075, halo = 0.9 }: { pos
       <Halo color={color} scale={halo} getOpacity={() => getOn() * 0.8} />
     </group>
   );
-}
-
-/** Boîtier technique (tableau, baie, onduleur…) qui s'illumine quand il est alimenté */
-export function Device({
-  position,
-  size,
-  color,
-  getOn,
-  base = "#1a4a3b",
-  rotation,
-  pulse,
-}: {
-  position: V3;
-  size: V3;
-  color: string;
-  getOn: Getter;
-  base?: string;
-  rotation?: V3;
-  pulse?: Getter;
-}) {
-  const mat = useRef<THREE.MeshStandardMaterial>(null);
-  useFrame(() => {
-    if (mat.current) mat.current.emissiveIntensity = getOn() * (pulse ? pulse() : 1) * 1.05;
-  });
-  return (
-    <mesh position={position} rotation={rotation} geometry={BOX} scale={size}>
-      <meshStandardMaterial ref={mat} color={base} emissive={color} emissiveIntensity={0} roughness={0.6} metalness={0.1} />
-    </mesh>
-  );
-}
-
-/** Volume vitré d'un bâtiment : faces translucides et arêtes lumineuses */
-export function Shell({
-  size,
-  position,
-  opacity = 0.06,
-  edgeOpacity = 0.62,
-}: {
-  size: V3;
-  position: V3;
-  opacity?: number;
-  edgeOpacity?: number;
-}) {
-  const [w, h, d] = size;
-  const geo = useMemo(() => new THREE.BoxGeometry(w, h, d), [w, h, d]);
-  const edges = useMemo(() => new THREE.EdgesGeometry(geo), [geo]);
-  useEffect(
-    () => () => {
-      geo.dispose();
-      edges.dispose();
-    },
-    [geo, edges],
-  );
-  return (
-    <group position={position}>
-      <mesh geometry={geo} renderOrder={2}>
-        <meshStandardMaterial color="#2b8a68" transparent opacity={opacity} depthWrite={false} side={THREE.DoubleSide} roughness={0.25} />
-      </mesh>
-      <lineSegments geometry={edges}>
-        <lineBasicMaterial color="#9ad0b5" transparent opacity={edgeOpacity} />
-      </lineSegments>
-    </group>
-  );
-}
-
-export function Slab({ size, position, color = "#0e4436" }: { size: V3; position: V3; color?: string }) {
-  return (
-    <mesh position={position} geometry={BOX} scale={size}>
-      <meshStandardMaterial color={color} roughness={0.85} />
-    </mesh>
-  );
-}
-
-/** Segments de lignes fixes (meneaux, fenêtres, limites de parcelle) */
-export function Lines({ segments, color = "#86c0a5", opacity = 0.45 }: { segments: number[]; color?: string; opacity?: number }) {
-  const geo = useMemo(() => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(segments, 3));
-    return g;
-  }, [segments]);
-  useEffect(() => () => geo.dispose(), [geo]);
-  return (
-    <lineSegments geometry={geo}>
-      <lineBasicMaterial color={color} transparent opacity={opacity} />
-    </lineSegments>
-  );
-}
-
-/** Rectangle vertical (fenêtre) dans le plan z donné, en segments */
-export function rectXY(x1: number, y1: number, x2: number, y2: number, z: number) {
-  return [x1, y1, z, x2, y1, z, x2, y1, z, x2, y2, z, x2, y2, z, x1, y2, z, x1, y2, z, x1, y1, z];
 }

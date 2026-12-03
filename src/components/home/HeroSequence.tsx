@@ -2,10 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HeroSignals } from "@/components/three/HeroScene";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
-import { BreakerLink } from "@/components/ui/Breaker";
+import { ButtonLink } from "@/components/ui/Button";
 import { metierLinkLabel, metiers, type Metier } from "@/content/site";
 import { useInView } from "@/hooks/useInView";
 import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
@@ -18,14 +18,14 @@ const STEPS = 5;
 function Intro() {
   return (
     <div className="max-w-[40rem]">
-      <h1 className="text-display text-white">Votre bâtiment entre les mains d&apos;une équipe d&apos;experts.</h1>
-      <p className="text-lead mt-6 max-w-[34rem] text-mist">
+      <h1 className="text-display">Votre bâtiment entre les mains d&apos;une équipe d&apos;experts.</h1>
+      <p className="text-lead mt-7 max-w-[34rem] text-encre-2">
         Courant fort, courant faible, audiovisuel, solaire et domotique : Lyrtech conçoit et installe les réseaux des villas,
         bureaux et commerces, de l&apos;étude à la mise en service.
       </p>
-      <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-        <BreakerLink href="/contact">Demander un devis</BreakerLink>
-        <a href="#metiers" className="link-line font-medium text-white">
+      <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <ButtonLink href="/contact">Demander un devis</ButtonLink>
+        <a href="#metiers" className="link-line font-medium">
           Découvrir nos métiers
         </a>
       </div>
@@ -33,27 +33,24 @@ function Intro() {
   );
 }
 
-function StepContent({ metier, index, headingId }: { metier: Metier; index: number; headingId?: string }) {
+function StepContent({ metier, index }: { metier: Metier; index: number }) {
   return (
-    <div className="max-w-[31rem]" style={{ "--trade": metier.color } as CSSProperties}>
-      <p className="flex items-center gap-3 font-medium text-white">
-        <span className="h-[3px] w-9 rounded-full bg-[var(--trade)]" aria-hidden="true" />
+    <div className="max-w-[31rem]">
+      <p className="flex items-center gap-3 font-medium">
+        <span className="h-[2px] w-7" style={{ backgroundColor: metier.color }} aria-hidden="true" />
         {metier.name}
         <span className="sr-only">, étape {index} sur 4</span>
       </p>
-      <h2 id={headingId} className="text-title mt-4 text-white">
-        {metier.step.title}
-      </h2>
-      <p className="mt-4 max-w-md text-mist">{metier.step.text}</p>
-      <ul className="mt-6 grid gap-2 text-cloud max-sm:hidden">
+      <h2 className="text-title mt-5">{metier.step.title}</h2>
+      <p className="mt-5 max-w-md text-encre-2">{metier.step.text}</p>
+      <ul className="mt-6 grid border-t border-encre/15 max-sm:hidden">
         {metier.step.items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span className="mt-[0.62em] size-1.5 shrink-0 rounded-full bg-[var(--trade)]" aria-hidden="true" />
+          <li key={item} className="border-b border-encre/15 py-2.5 text-[0.975rem]">
             {item}
           </li>
         ))}
       </ul>
-      <Link href={`/metiers/${metier.slug}`} className="link-line mt-7 inline-block font-medium text-white">
+      <Link href={`/metiers/${metier.slug}`} className="link-line mt-7 inline-block font-medium">
         {metierLinkLabel[metier.slug]}
       </Link>
     </div>
@@ -68,7 +65,7 @@ export function HeroSequence() {
   const coarse = useMediaQuery("(pointer: coarse)");
   const visible = useInView(sectionRef, { rootMargin: "160px" });
 
-  // Le scroll pilote la progression : écrite dans une ref (lue par la scène) et une variable CSS
+  // Le défilement pilote la progression : écrite dans une ref, lue par la scène à chaque image
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -84,7 +81,6 @@ export function HeroSequence() {
       const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
       const p = progress * STEPS;
       signals.current.target = p;
-      el.style.setProperty("--hero-p", p.toFixed(3));
       const index = p < 0.55 ? 0 : Math.min(4, Math.max(1, Math.round(p)));
       setActive((prev) => (prev === index ? prev : index));
     };
@@ -123,19 +119,20 @@ export function HeroSequence() {
   const scene = (
     <div className="absolute inset-0" aria-hidden="true">
       <SceneBoundary>
-        <HeroScene signals={signals} active={visible} still={reduced} maxDpr={coarse ? 1.5 : 1.75} />
+        <HeroScene signals={signals} active={visible} still={reduced} quality={coarse ? "low" : "high"} />
       </SceneBoundary>
     </div>
   );
 
+  // Voiles clairs derrière le texte, pour garder le contraste sur la maquette
   const scrims = (
     <>
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-linear-to-r from-night via-night/75 to-transparent lg:block"
+        className="pointer-events-none absolute inset-y-0 left-0 hidden w-[58%] bg-linear-to-r from-beton/90 via-beton/55 to-transparent lg:block"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-night via-night/85 to-transparent lg:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-linear-to-t from-beton via-beton/90 to-transparent lg:hidden"
         aria-hidden="true"
       />
     </>
@@ -144,7 +141,7 @@ export function HeroSequence() {
   if (reduced) {
     return (
       <>
-        <section ref={sectionRef} className="relative h-svh min-h-[40rem] overflow-hidden bg-night text-cloud" aria-label="Présentation">
+        <section ref={sectionRef} className="relative h-svh min-h-[40rem] overflow-hidden bg-beton" aria-label="Présentation">
           {scene}
           {scrims}
           <div className="absolute inset-x-0 bottom-0 pb-14 lg:inset-y-0 lg:flex lg:items-center lg:pb-0 lg:pt-18">
@@ -153,7 +150,7 @@ export function HeroSequence() {
             </div>
           </div>
         </section>
-        <section className="bg-night pb-24 text-cloud" aria-label="Nos métiers en bref">
+        <section className="bg-beton pb-24" aria-label="Nos métiers en bref">
           <div className="container-site grid gap-16 pt-8 md:grid-cols-2">
             {metiers.map((m, i) => (
               <StepContent key={m.slug} metier={m} index={i + 1} />
@@ -165,12 +162,7 @@ export function HeroSequence() {
   }
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative bg-night text-cloud"
-      style={{ height: "560svh" }}
-      aria-label="Présentation de Lyrtech et de ses quatre métiers"
-    >
+    <section ref={sectionRef} className="relative bg-beton" style={{ height: "560svh" }} aria-label="Présentation de Lyrtech et de ses quatre métiers">
       <div className="sticky top-0 h-svh min-h-[34rem] overflow-hidden">
         {scene}
         {scrims}
@@ -185,13 +177,12 @@ export function HeroSequence() {
             <Intro />
           </div>
         </div>
-        <p
-          className="hero-step pointer-events-none absolute inset-x-0 bottom-6 hidden text-center text-sm text-mist lg:block"
-          data-active={active === 0}
-          aria-hidden="true"
-        >
-          Faites défiler pour mettre le bâtiment sous tension
-        </p>
+        <div className="hero-step pointer-events-none absolute inset-x-0 bottom-8 hidden lg:block" data-active={active === 0} aria-hidden="true">
+          <p className="container-site flex items-center gap-3 text-sm text-encre-2">
+            <span className="h-px w-8 bg-encre/40" />
+            Faites défiler pour mettre le bâtiment sous tension
+          </p>
+        </div>
 
         {/* Étapes 1 à 4 : un métier chacune */}
         {metiers.map((m, i) => (
@@ -207,7 +198,7 @@ export function HeroSequence() {
           </div>
         ))}
 
-        {/* Avancement : un nœud par métier, cliquable */}
+        {/* Avancement : un repère par métier, cliquable */}
         <nav
           aria-label="Étapes de la présentation"
           className={`absolute inset-x-0 bottom-8 hidden transition-opacity duration-300 lg:block ${
@@ -216,30 +207,26 @@ export function HeroSequence() {
           inert={active === 0}
         >
           <div className="container-site">
-            <ol className="flex items-center">
+            <ol className="flex gap-8">
               {metiers.map((m, i) => {
                 const reached = active >= i + 1;
                 return (
-                  <li key={m.slug} className="flex items-center">
-                    {i > 0 ? (
-                      <span
-                        className="mx-3 h-[2px] w-10 rounded-full transition-colors duration-300"
-                        style={{ backgroundColor: reached ? m.color : "rgba(201,216,207,0.22)" }}
-                        aria-hidden="true"
-                      />
-                    ) : null}
+                  <li key={m.slug}>
                     <button
                       type="button"
                       onClick={() => goTo(i + 1)}
                       aria-current={active === i + 1 ? "step" : undefined}
-                      className="group flex items-center gap-2.5 rounded-sm py-1 text-sm"
+                      className={`block w-40 pb-2.5 text-left text-sm transition-colors ${
+                        active === i + 1 ? "text-encre" : "text-encre-2 hover:text-encre"
+                      }`}
                     >
-                      <span
-                        className="size-3.5 rounded-full border-2 transition-colors duration-300"
-                        style={{ borderColor: m.color, backgroundColor: reached ? m.color : "transparent" }}
-                        aria-hidden="true"
-                      />
-                      <span className={active === i + 1 ? "text-white" : "text-mist/80 group-hover:text-white"}>{m.name}</span>
+                      {m.name}
+                      <span className="mt-2.5 block h-[2px] bg-encre/15" aria-hidden="true">
+                        <span
+                          className="block h-full origin-left transition-transform duration-500"
+                          style={{ backgroundColor: m.color, transform: `scaleX(${reached ? 1 : 0})` }}
+                        />
+                      </span>
                     </button>
                   </li>
                 );
@@ -249,14 +236,15 @@ export function HeroSequence() {
         </nav>
 
         {/* Avancement sur mobile */}
-        <div className="absolute inset-x-0 top-20 lg:hidden" aria-hidden="true">
+        <div className={`absolute inset-x-0 top-20 transition-opacity duration-300 lg:hidden ${active >= 1 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
           <div className="container-site flex gap-1.5">
             {metiers.map((m, i) => (
-              <span
-                key={m.slug}
-                className="h-[3px] flex-1 rounded-full transition-colors"
-                style={{ backgroundColor: active >= i + 1 ? m.color : "rgba(201,216,207,0.2)" }}
-              />
+              <span key={m.slug} className="h-[2px] flex-1 bg-encre/15">
+                <span
+                  className="block h-full origin-left transition-transform duration-500"
+                  style={{ backgroundColor: m.color, transform: `scaleX(${active >= i + 1 ? 1 : 0})` }}
+                />
+              </span>
             ))}
           </div>
         </div>

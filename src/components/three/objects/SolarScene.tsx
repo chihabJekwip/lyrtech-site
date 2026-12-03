@@ -3,7 +3,8 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
-import { BOX, FlowTube, Halo, Lamp, SPHERE, panelTexture, type TimeUniform, type V3 } from "../kit";
+import { pvTexture } from "../hero/textures";
+import { BOX, FlowTube, Halo, Lamp, SPHERE, type TimeUniform, type V3 } from "../kit";
 import { DragRotate, ObjectCanvas, type StageProps } from "./common";
 
 const LIME = "#B5D334";
@@ -87,21 +88,22 @@ function House({ hour, still, value }: { hour: RefObject<number>; still: boolean
   }, [value, invalidate]);
   const live = useRef<Live>({ prod: 0, lights: 0, shutter: 0, charge: 0.35, battery: 0 });
   const sun = useRef<THREE.Group>(null);
+  const sunLight = useRef<THREE.DirectionalLight>(null);
   const shutter = useRef<THREE.Mesh>(null);
   const bars = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const panelMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        map: panelTexture(),
-        emissive: new THREE.Color(LIME),
+        map: pvTexture(),
+        emissive: new THREE.Color("#9fb8d6"),
         emissiveIntensity: 0,
-        roughness: 0.35,
-        metalness: 0.3,
+        roughness: 0.16,
+        metalness: 0.4,
       }),
     [],
   );
   useEffect(() => () => panelMat.dispose(), [panelMat]);
-  const OFF = useMemo(() => new THREE.Color("#22322c"), []);
+  const OFF = useMemo(() => new THREE.Color("#3a403e"), []);
   const ON = useMemo(() => new THREE.Color(LIME), []);
 
   useFrame((_, delta) => {
@@ -123,7 +125,11 @@ function House({ hour, still, value }: { hour: RefObject<number>; still: boolean
       sun.current.position.set(-Math.cos(angle) * 4.2, 0.3 + Math.sin(angle) * 2.3, -3.4);
       sun.current.visible = angle > -0.15 && angle < Math.PI + 0.15;
     }
-    panelMat.emissiveIntensity = l.prod * 0.38;
+    panelMat.emissiveIntensity = l.prod * 0.08;
+    if (sunLight.current) {
+      sunLight.current.intensity = 0.25 + sunHeight(h) * 1.6;
+      sunLight.current.position.set(-Math.cos(angle) * 6, 1 + Math.sin(angle) * 6, 3);
+    }
     if (shutter.current) {
       shutter.current.scale.y = Math.max(0.02, l.shutter) * 0.9;
       shutter.current.position.y = -0.75 - (Math.max(0.02, l.shutter) * 0.9) / 2;
@@ -134,58 +140,59 @@ function House({ hour, still, value }: { hour: RefObject<number>; still: boolean
     });
   });
 
-  const wall = "#14483a";
+  const wall = "#ebe7df";
   return (
     <group position={[0, 0.55, 0]}>
-      {/* Soleil */}
+      {/* Soleil : sa course règle la lumière et les ombres */}
+      <directionalLight ref={sunLight} color="#fff1dc" intensity={1} castShadow shadow-mapSize={[1024, 1024]} shadow-radius={4} shadow-bias={-0.0005} />
       <group ref={sun}>
-        <mesh geometry={SPHERE} scale={0.24}>
-          <meshBasicMaterial color="#ffd27a" toneMapped={false} />
+        <mesh geometry={SPHERE} scale={0.16}>
+          <meshBasicMaterial color="#ffe2a8" toneMapped={false} />
         </mesh>
-        <Halo color="#ffd27a" scale={2.6} getOpacity={() => 0.55} />
+        <Halo color="#ffe2a8" scale={1.6} getOpacity={() => 0.4} />
       </group>
 
       {/* Toiture et panneaux */}
       <mesh geometry={BOX} position={[0, 0, 0]} scale={[4.6, 0.16, 3.4]}>
-        <meshStandardMaterial color="#104a3a" roughness={0.85} />
+        <meshStandardMaterial color="#cfc9bb" roughness={0.9} />
       </mesh>
       {PANELS.map((p) => (
         <group key={`${p[0]}:${p[2]}`} position={p}>
           <mesh geometry={BOX} rotation={[0.4, 0, 0]} scale={[0.95, 0.04, 0.66]} material={panelMat} />
           <mesh geometry={BOX} position={[0, -0.16, -0.18]} scale={[0.04, 0.28, 0.04]}>
-            <meshStandardMaterial color="#577367" />
+            <meshStandardMaterial color="#a3a8a5" metalness={0.6} roughness={0.4} />
           </mesh>
         </group>
       ))}
 
       {/* Maison en coupe */}
       <mesh geometry={BOX} position={[0, -2.45, 0]} scale={[4.6, 0.1, 3.4]}>
-        <meshStandardMaterial color="#0f3f31" roughness={0.9} />
+        <meshStandardMaterial color="#efece6" roughness={0.9} />
       </mesh>
       <mesh geometry={BOX} position={[0, -1.22, -1.66]} scale={[4.4, 2.36, 0.08]}>
         <meshStandardMaterial color={wall} roughness={0.85} />
       </mesh>
       <mesh geometry={BOX} position={[-2.26, -1.22, 0]} scale={[0.08, 2.36, 3.3]}>
-        <meshStandardMaterial color="#123f33" roughness={0.85} />
+        <meshStandardMaterial color="#e6e1d7" roughness={0.9} />
       </mesh>
       {/* Fenêtre et volet roulant */}
       <mesh position={[0.9, -1.2, -1.615]}>
         <planeGeometry args={[1.0, 0.9]} />
-        <meshStandardMaterial color="#5f8fa8" roughness={0.2} metalness={0.2} />
+        <meshStandardMaterial color="#3f5560" roughness={0.06} metalness={0.7} />
       </mesh>
       <mesh ref={shutter} geometry={BOX} position={[0.9, -0.76, -1.59]} scale={[1.04, 0.02, 0.03]}>
-        <meshStandardMaterial color="#d7dfda" roughness={0.6} />
+        <meshStandardMaterial color="#f1efea" roughness={0.6} />
       </mesh>
       <mesh geometry={BOX} position={[0.9, -0.7, -1.58]} scale={[1.1, 0.1, 0.08]}>
-        <meshStandardMaterial color="#c9d2cd" roughness={0.6} />
+        <meshStandardMaterial color="#dad6cd" roughness={0.6} />
       </mesh>
 
       {/* Onduleur, batterie, box domotique */}
       <mesh geometry={BOX} position={[-1.4, -0.9, -1.55]} scale={[0.42, 0.55, 0.14]}>
-        <meshStandardMaterial color="#e3e9e5" roughness={0.5} emissive={LIME} emissiveIntensity={0.05} />
+        <meshPhysicalMaterial color="#f2f1ec" roughness={0.4} clearcoat={0.2} />
       </mesh>
       <mesh geometry={BOX} position={[-0.55, -1.96, -1.43]} scale={[0.6, 0.86, 0.32]}>
-        <meshStandardMaterial color="#e3e9e5" roughness={0.5} />
+        <meshPhysicalMaterial color="#f2f1ec" roughness={0.4} clearcoat={0.2} />
       </mesh>
       {[0, 1, 2, 3, 4].map((i) => (
         <mesh key={i} geometry={BOX} position={[-0.55, -2.25 + i * 0.12, -1.265]} scale={[0.32, 0.07, 0.01]}>
@@ -193,13 +200,13 @@ function House({ hour, still, value }: { hour: RefObject<number>; still: boolean
             ref={(m) => {
               bars.current[i] = m;
             }}
-            color="#22322c"
+            color="#3a403e"
             toneMapped={false}
           />
         </mesh>
       ))}
       <mesh geometry={BOX} position={[-2.19, -1.2, 0.2]} scale={[0.05, 0.22, 0.16]}>
-        <meshStandardMaterial color="#e3e9e5" roughness={0.5} emissive={LIME} emissiveIntensity={0.4} />
+        <meshPhysicalMaterial color="#f2f1ec" roughness={0.4} clearcoat={0.2} />
       </mesh>
 
       {/* Flux */}
@@ -279,25 +286,25 @@ export default function SolarScene(props: StageProps) {
   }, [active, still]);
 
   const day = sunHeight(hour);
-  const bg = `color-mix(in oklab, #0f5a44 ${Math.round(day * 100)}%, #03211a)`;
+  const bg = `color-mix(in oklab, #dfe6e9 ${Math.round(day * 100)}%, #1f2a33)`;
 
   return (
     <>
       <div className="absolute inset-0 rounded-[inherit] transition-colors duration-500" style={{ backgroundColor: bg }} aria-hidden="true" />
       <div className="absolute inset-0">
-        <ObjectCanvas {...props} position={[5.6, 1.5, 7.4]} target={[0, -0.75, -0.4]} fov={40}>
+        <ObjectCanvas {...props} position={[5.6, 1.5, 7.4]} target={[0, -0.75, -0.4]} fov={40} floorY={-1.95}>
           <DragRotate still={still} limit={0.7} sway={0.1} initial={-0.2}>
             <House hour={hourRef} still={still} value={hour} />
           </DragRotate>
         </ObjectCanvas>
       </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-2 p-4">
-        <div className="pointer-events-auto rounded-lg bg-night/85 px-4 py-3 ring-1 ring-white/15">
+      <div data-scene-ui="" className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-2 p-4">
+        <div className="pointer-events-auto rounded-[2px] bg-white/95 px-4 py-3 ring-1 ring-beton-3">
           <div className="flex items-center justify-between gap-4 text-sm">
-            <label htmlFor={id} className="font-medium text-white">
+            <label htmlFor={id} className="font-medium text-encre">
               Heure de la journée
             </label>
-            <output htmlFor={id} aria-live="off" className="tabular-nums text-lime">
+            <output htmlFor={id} aria-live="off" className="tabular-nums text-encre">
               {formatHour(hour)}
             </output>
           </div>
@@ -314,9 +321,9 @@ export default function SolarScene(props: StageProps) {
               hourRef.current = v;
               setHour(v);
             }}
-            className="mt-2 w-full accent-[#b5d334]"
+            className="mt-2 w-full accent-vert"
           />
-          <p aria-live="polite" className="mt-1 text-sm text-mist">
+          <p aria-live="polite" className="mt-1 text-sm text-encre-2">
             {statusText(hour)}
           </p>
         </div>

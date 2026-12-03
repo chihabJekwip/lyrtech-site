@@ -121,13 +121,13 @@ function Chair({ p, r }: { p: V3; r: number }) {
   return (
     <group position={p} rotation={[0, r, 0]}>
       <mesh geometry={BOX} position={[0, 0.46, 0]} scale={[0.42, 0.06, 0.42]}>
-        <meshStandardMaterial color="#2a6b55" roughness={0.7} />
+        <meshStandardMaterial color="#45494a" roughness={0.9} />
       </mesh>
       <mesh geometry={BOX} position={[0, 0.72, -0.19]} scale={[0.42, 0.46, 0.05]}>
-        <meshStandardMaterial color="#2a6b55" roughness={0.7} />
+        <meshStandardMaterial color="#45494a" roughness={0.9} />
       </mesh>
       <mesh geometry={BOX} position={[0, 0.22, 0]} scale={[0.05, 0.44, 0.05]}>
-        <meshStandardMaterial color="#173b30" />
+        <meshStandardMaterial color="#2b2e2d" metalness={0.5} roughness={0.4} />
       </mesh>
     </group>
   );
@@ -158,7 +158,7 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
   const camLed = useRef<THREE.MeshBasicMaterial>(null);
   const screenGlow = useRef(0);
 
-  const OFF = useMemo(() => new THREE.Color("#22322c"), []);
+  const OFF = useMemo(() => new THREE.Color("#3a403e"), []);
   const LIME_C = useMemo(() => new THREE.Color(LIME), []);
   const RED_C = useMemo(() => new THREE.Color("#ff5a4f"), []);
 
@@ -202,31 +202,31 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
     if (camLed.current) camLed.current.color.copy(OFF).lerp(RED_C, mode === "visio" ? s.bright : 0);
   });
 
-  const wall = "#14483a";
+  const wall = "#e7e5e0";
   return (
     <group>
-      <ambientLight ref={ambient} intensity={0.9} color="#d6e8de" />
+      <ambientLight ref={ambient} intensity={0.9} color="#ffffff" />
       <directionalLight ref={key} position={[3, 5, 4]} intensity={1.5} />
       <pointLight position={[0, 1.4, -1.2]} color={VIOLET} intensity={1.2} distance={4} decay={1.5} />
 
       {/* Sol et murs (salle en coupe) */}
       <mesh geometry={BOX} position={[0, -0.04, 0]} scale={[5, 0.08, 4]}>
-        <meshStandardMaterial color="#0f3f31" roughness={0.9} />
+        <meshStandardMaterial color="#a9a8a2" roughness={0.95} />
       </mesh>
       <mesh geometry={BOX} position={[0, 1.3, -2.04]} scale={[5, 2.68, 0.08]}>
         <meshStandardMaterial color={wall} roughness={0.85} />
       </mesh>
       <mesh geometry={BOX} position={[-2.54, 1.3, 0]} scale={[0.08, 2.68, 4]}>
-        <meshStandardMaterial color="#123f33" roughness={0.85} />
+        <meshStandardMaterial color="#dedbd5" roughness={0.9} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0.2, 2.62, -0.2]}>
         <planeGeometry args={[2.2, 1.0]} />
-        <meshBasicMaterial ref={ceiling} color="#e8f0eb" toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial ref={ceiling} color="#fff6e8" toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
 
       {/* Écran, caméra, enceintes */}
       <mesh geometry={BOX} position={[SCREEN_POS[0], SCREEN_POS[1], SCREEN_POS[2] - 0.03]} scale={[2.7, 1.56, 0.05]}>
-        <meshStandardMaterial color="#0b1411" roughness={0.4} />
+        <meshStandardMaterial color="#111313" roughness={0.35} />
       </mesh>
       <mesh position={SCREEN_POS}>
         <planeGeometry args={[2.6, 1.46]} />
@@ -234,15 +234,15 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
       </mesh>
       <Halo position={[0, 1.45, -1.85]} color={VIOLET} scale={4.2} getOpacity={() => screenGlow.current * 0.28} />
       <mesh geometry={BOX} position={[0, 0.6, -1.9]} scale={[0.62, 0.07, 0.08]}>
-        <meshStandardMaterial color="#1c2b25" />
+        <meshStandardMaterial color="#2a2d2c" />
       </mesh>
       <mesh geometry={SPHERE} position={[0.24, 0.6, -1.855]} scale={0.012}>
-        <meshBasicMaterial ref={camLed} color="#22322c" toneMapped={false} />
+        <meshBasicMaterial ref={camLed} color="#3a403e" toneMapped={false} />
       </mesh>
       {[-1.75, 1.75].map((x, i) => (
         <group key={x} position={[x, 1.05, -1.85]}>
           <mesh geometry={BOX} scale={[0.24, 0.92, 0.2]}>
-            <meshStandardMaterial color="#1c2b25" roughness={0.6} />
+            <meshStandardMaterial color="#232626" roughness={0.55} />
           </mesh>
           {[0.22, -0.12].map((y) => (
             <mesh key={y} position={[0, y, 0.102]}>
@@ -251,7 +251,7 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
                 ref={(m) => {
                   if (y > 0) spk.current[i] = m;
                 }}
-                color="#2a3a34"
+                color="#3a3e3d"
                 emissive={VIOLET}
                 emissiveIntensity={0}
               />
@@ -262,10 +262,10 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
 
       {/* Table, chaises, micros suspendus */}
       <mesh geometry={BOX} position={[0.2, 0.75, -0.18]} scale={[2.6, 0.06, 1.1]}>
-        <meshStandardMaterial color="#2f7a61" roughness={0.5} />
+        <meshStandardMaterial color="#c3a585" roughness={0.45} />
       </mesh>
       <mesh geometry={BOX} position={[0.2, 0.37, -0.18]} scale={[0.6, 0.72, 0.4]}>
-        <meshStandardMaterial color="#1d5847" roughness={0.8} />
+        <meshStandardMaterial color="#2f3231" roughness={0.6} metalness={0.3} />
       </mesh>
       {CHAIRS.map((c, i) => (
         <Chair key={i} p={c.p} r={c.r} />
@@ -273,11 +273,11 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
       {[-0.35, 0.75].map((x, i) => (
         <group key={x} position={[x, 2.15, -0.18]}>
           <mesh geometry={BOX} position={[0, 0.24, 0]} scale={[0.008, 0.48, 0.008]}>
-            <meshStandardMaterial color="#56665f" />
+            <meshStandardMaterial color="#6b706e" />
           </mesh>
           <mesh>
             <cylinderGeometry args={[0.16, 0.16, 0.04, 28]} />
-            <meshStandardMaterial color="#dfe7e2" roughness={0.5} />
+            <meshStandardMaterial color="#efeee9" roughness={0.45} />
           </mesh>
           <mesh position={[0, -0.022, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[0.12, 0.15, 28]} />
@@ -285,7 +285,7 @@ function Room({ mode, still }: { mode: Mode; still: boolean }) {
               ref={(m) => {
                 micLeds.current[i] = m;
               }}
-              color="#22322c"
+              color="#3a403e"
               toneMapped={false}
             />
           </mesh>
@@ -300,19 +300,19 @@ export default function MeetingScene(props: StageProps) {
   const current = MODES.find((m) => m.id === mode)!;
   return (
     <>
-      <ObjectCanvas {...props} lights={false} position={[3.7, 2.55, 4.4]} target={[0.1, 1.0, -0.5]} fov={38}>
+      <ObjectCanvas {...props} lights={false} position={[3.7, 2.55, 4.4]} target={[0.1, 1.0, -0.5]} fov={38} floorY={0}>
         <DragRotate still={props.still} limit={0.55} sway={0.12}>
           <Room mode={mode} still={props.still} />
         </DragRotate>
       </ObjectCanvas>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-3 p-4">
-        <fieldset className="pointer-events-auto flex w-fit flex-wrap gap-1 rounded-lg bg-night/85 p-1 ring-1 ring-white/15">
+      <div data-scene-ui="" className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-3 p-4">
+        <fieldset className="pointer-events-auto flex w-fit flex-wrap gap-1 rounded-[2px] bg-white/95 p-1 ring-1 ring-beton-3">
           <legend className="sr-only">Mode de la salle</legend>
           {MODES.map((m) => (
             <label
               key={m.id}
               className={`cursor-pointer rounded-md px-3 py-2 text-sm font-medium transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime ${
-                mode === m.id ? "bg-av text-night" : "text-white hover:bg-white/10"
+                mode === m.id ? "bg-vert text-white" : "text-encre hover:bg-beton"
               }`}
             >
               <input type="radio" name="mode-salle" value={m.id} checked={mode === m.id} onChange={() => setMode(m.id)} className="sr-only" />
@@ -320,7 +320,7 @@ export default function MeetingScene(props: StageProps) {
             </label>
           ))}
         </fieldset>
-        <p aria-live="polite" className="max-w-[24rem] rounded-md bg-night/85 px-3 py-2 text-sm text-white">
+        <p aria-live="polite" className="max-w-[24rem] rounded-[2px] bg-white/95 px-3 py-2 text-sm text-encre ring-1 ring-beton-3">
           {current.text}
         </p>
       </div>

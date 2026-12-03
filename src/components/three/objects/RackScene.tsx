@@ -62,12 +62,12 @@ function Ports({ y, z, count = 24 }: { y: number; z: number; count?: number }) {
   }, [y, z, count]);
   return (
     <instancedMesh ref={ref} args={[BOX, undefined, count]}>
-      <meshStandardMaterial color="#0b1411" roughness={0.7} />
+      <meshStandardMaterial color="#151717" roughness={0.7} />
     </instancedMesh>
   );
 }
 
-const LED_OFF = new THREE.Color("#1d2a25");
+const LED_OFF = new THREE.Color("#2a2f2d");
 const LED_A = new THREE.Color(BLUE);
 const LED_B = new THREE.Color(LIME);
 
@@ -127,11 +127,11 @@ function Details({ kind, h, getBoot, still }: { kind: Kind; h: number; getBoot: 
       return (
         <>
           <mesh geometry={BOX} position={[0, 0, z]} scale={[0.68, 0.016, 0.01]}>
-            <meshStandardMaterial color="#0b1411" />
+            <meshStandardMaterial color="#151717" />
           </mesh>
           {[-0.3, -0.15, 0, 0.15, 0.3].map((x) => (
             <mesh key={x} geometry={BOX} position={[x, 0, z + 0.012]} scale={[0.03, 0.05, 0.03]}>
-              <meshStandardMaterial color="#56665f" />
+              <meshStandardMaterial color="#6b706e" />
             </mesh>
           ))}
         </>
@@ -149,7 +149,7 @@ function Details({ kind, h, getBoot, still }: { kind: Kind; h: number; getBoot: 
         <>
           {[-0.27, -0.13, 0.01, 0.15].map((x) => (
             <mesh key={x} geometry={BOX} position={[x, -0.01, z]} scale={[0.12, h * 0.6, 0.012]}>
-              <meshStandardMaterial color="#1a2621" />
+              <meshStandardMaterial color="#202323" />
             </mesh>
           ))}
           <Indicator position={[0.29, 0.02, z]} getOn={getBoot} color={BLUE} size={[0.08, 0.012, 0.004]} />
@@ -161,7 +161,7 @@ function Details({ kind, h, getBoot, still }: { kind: Kind; h: number; getBoot: 
           <Indicator position={[-0.22, 0.03, z]} getOn={getBoot} color={LIME} size={[0.12, 0.06, 0.004]} />
           {[-0.04, 0.02, 0.08, 0.14, 0.2, 0.26].map((x) => (
             <mesh key={x} geometry={BOX} position={[x, 0, z]} scale={[0.025, h * 0.6, 0.006]}>
-              <meshStandardMaterial color="#1a2621" />
+              <meshStandardMaterial color="#202323" />
             </mesh>
           ))}
         </>
@@ -248,7 +248,7 @@ function RackUnit({
     >
       <group position={[0, unit.y, 0]}>
         <mesh geometry={BOX} position={[0, 0, FRONT - unit.depth / 2]} scale={[FACE - 0.04, unit.h - 0.006, unit.depth]}>
-          <meshStandardMaterial color="#33443d" roughness={0.6} metalness={0.3} />
+          <meshStandardMaterial color="#3a3e3d" roughness={0.5} metalness={0.35} />
         </mesh>
         <mesh geometry={BOX} position={[0, 0, FRONT + 0.004]} scale={[FACE, unit.h - 0.004, 0.012]}>
           <meshStandardMaterial ref={plate} color={color} emissive={BLUE} emissiveIntensity={0} roughness={0.55} metalness={0.25} />
@@ -295,25 +295,24 @@ function Rack({ exploded, onHover, still }: { exploded: boolean; onHover: (i: nu
 
   const post = (x: number, z: number) => (
     <mesh key={`${x}${z}`} geometry={BOX} position={[x, 0, z]} scale={[0.05, 1.9, 0.05]}>
-      <meshStandardMaterial color="#1a2b25" roughness={0.6} metalness={0.4} />
+      <meshStandardMaterial color="#1e2121" roughness={0.6} metalness={0.4} />
     </mesh>
   );
 
   return (
     <group position={[0, -0.05, 0]}>
-      <pointLight position={[1.2, 1.4, 1.6]} intensity={2.2} distance={6} color="#cfe9ff" />
       {post(-0.44, 0.44)}
       {post(0.44, 0.44)}
       {post(-0.44, -0.44)}
       {post(0.44, -0.44)}
       <mesh geometry={BOX} position={[0, 0.97, 0]} scale={[0.95, 0.05, 0.95]}>
-        <meshStandardMaterial color="#1a2b25" roughness={0.6} metalness={0.4} />
+        <meshStandardMaterial color="#1e2121" roughness={0.6} metalness={0.4} />
       </mesh>
       <mesh geometry={BOX} position={[0, -0.97, 0]} scale={[0.95, 0.06, 0.95]}>
-        <meshStandardMaterial color="#14231e" roughness={0.7} />
+        <meshStandardMaterial color="#181b1b" roughness={0.7} />
       </mesh>
       <mesh geometry={BOX} position={[0, 0, -0.46]} scale={[0.9, 1.88, 0.02]}>
-        <meshStandardMaterial color="#0f1d18" roughness={0.9} />
+        <meshStandardMaterial color="#121414" roughness={0.9} />
       </mesh>
       {LAYOUT.map((_, i) => (
         <RackUnit key={i} index={i} rig={rig} exploded={exploded} onHover={onHover} still={still} />
@@ -335,20 +334,20 @@ export default function RackScene(props: StageProps) {
 
   return (
     <>
-      <ObjectCanvas {...props} position={[2.1, 0.6, 3.9]} target={[0, -0.05, 0]} fov={34}>
+      <ObjectCanvas {...props} position={[2.1, 0.6, 3.9]} target={[0, -0.05, 0]} fov={34} floorY={-1.05}>
         <DragRotate still={props.still} initial={-0.45}>
           <Rack exploded={exploded} onHover={setHovered} still={props.still} />
         </DragRotate>
       </ObjectCanvas>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4">
-        <p aria-live="polite" className={`max-w-[22rem] rounded-md bg-night/85 px-3 py-2 text-sm text-white ${caption ? "" : "invisible"}`}>
+      <div data-scene-ui="" className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-4">
+        <p aria-live="polite" className={`max-w-[22rem] rounded-[2px] bg-white/95 px-3 py-2 text-sm text-encre ring-1 ring-beton-3 ${caption ? "" : "invisible"}`}>
           {caption ?? ""}
         </p>
         <button
           type="button"
           aria-pressed={exploded}
           onClick={() => setExploded((v) => !v)}
-          className="pointer-events-auto rounded-md bg-night/85 px-3 py-2 text-sm font-medium text-white ring-1 ring-white/25 transition-colors hover:bg-night"
+          className="pointer-events-auto rounded-[2px] bg-white px-4 py-2.5 text-sm font-medium text-encre ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/50"
         >
           {exploded ? "Remettre en place" : "Vue éclatée"}
         </button>

@@ -1,107 +1,90 @@
 import Link from "next/link";
-import { LogoPart } from "@/components/brand/LogoPart";
+import { CableStop, CableVia } from "@/components/cable/CableStop";
 import { ProjectCard } from "@/components/realisations/ProjectCard";
 import { RailColumn, SectionHead } from "@/components/ui/Section";
 import { TradeCard } from "@/components/ui/TradeCard";
-import { engagements, methode, metiers, projects } from "@/content/site";
+import { methode, metiers, projects, type MetierSlug } from "@/content/site";
 
-export function EngagementsSection({ node = false }: { node?: boolean }) {
-  return (
-    <section aria-labelledby="engagements-titre" className="bg-sheet">
-      <div className="container-site py-24 md:py-32">
-        <RailColumn rail={node}>
-          <SectionHead
-            id="engagements-titre"
-            node={node}
-            title="L'ingénierie, le métier et le service."
-            intro="Le cerveau, l'ampoule et les mains de notre logo résument notre façon de travailler : un seul interlocuteur, de l'étude jusqu'après le chantier."
-          />
-          <ul className="mt-16 grid gap-12 md:grid-cols-3 md:gap-10">
-            {engagements.map((e) => (
-              <li key={e.key}>
-                <div className="flex h-20 items-end text-forest">
-                  <LogoPart part={e.key} className="h-full w-auto" />
-                </div>
-                <h3 className="text-heading mt-6">{e.title}</h3>
-                <p className="mt-3 max-w-sm text-moss">{e.text}</p>
-              </li>
-            ))}
-          </ul>
-        </RailColumn>
-      </div>
-    </section>
-  );
-}
+/*
+ * Sections partagées. Avec `cable`, chaque section accueille un arrêt du câble dans sa gouttière
+ * et une rangée de passage dans son espace bas, où le câble change de côté.
+ */
 
-export function MetiersSection({ node = false }: { node?: boolean }) {
+export function MetiersSection({ cable = false, exclude }: { cable?: boolean; exclude?: MetierSlug }) {
+  const list = exclude ? metiers.filter((m) => m.slug !== exclude) : metiers;
   return (
-    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-18 bg-sheet-2">
-      <div className="container-site py-24 md:py-32">
-        <RailColumn rail={node}>
+    <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-18 bg-beton">
+      <div className="container-site py-28 md:py-36">
+        <RailColumn rail={cable ? "left" : undefined}>
+          {cable ? <CableStop kind="connecteur" side="left" /> : null}
           <SectionHead
             id="metiers-titre"
-            node={node}
-            title="Quatre métiers, une seule installation."
-            intro="Un même interlocuteur pour l'électricité, les réseaux, l'audiovisuel et l'énergie solaire : les études se coordonnent, les chantiers aussi."
+            title={exclude ? "Les autres métiers de Lyrtech" : "Quatre métiers, une seule installation."}
+            intro={
+              exclude
+                ? undefined
+                : "Une seule équipe pour l'énergie, les réseaux, le son et l'image, le solaire et la domotique. Les corps d'état se parlent dès la conception, et vous n'avez qu'un interlocuteur."
+            }
           />
-          <ul className="mt-14 grid gap-6 sm:grid-cols-2">
-            {metiers.map((m) => (
+          <ul className={`mt-16 grid gap-x-10 gap-y-16 sm:grid-cols-2 ${list.length === 3 ? "lg:grid-cols-3" : ""}`}>
+            {list.map((m) => (
               <li key={m.slug}>
-                <TradeCard metier={m} />
+                <TradeCard metier={m} sizes={list.length === 3 ? "(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw" : undefined} />
               </li>
             ))}
           </ul>
+          {cable ? <CableVia className="-bottom-18" /> : null}
         </RailColumn>
       </div>
     </section>
   );
 }
 
-export function MethodeSection({ node = false }: { node?: boolean }) {
+export function MethodeSection({ cable = false }: { cable?: boolean }) {
   return (
-    <section aria-labelledby="methode-titre" className="on-dark bg-forest text-cloud">
-      <div className="container-site py-24 md:py-32">
-        <RailColumn rail={node}>
+    <section aria-labelledby="methode-titre" className="bg-profond text-white">
+      <div className="container-site py-28 md:py-36">
+        <RailColumn rail={cable ? "right" : undefined}>
+          {cable ? <CableStop kind="disjoncteur" side="right" dark /> : null}
           <SectionHead
             id="methode-titre"
-            node={node}
             dark
             title="De la visite à la mise en service."
-            intro="Une méthode en cinq étapes, la même pour une villa ou un plateau de bureaux."
+            intro="Une méthode claire, les mêmes interlocuteurs du début à la fin, et un dossier complet à la livraison."
           />
-          <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            {methode.map((step, i) => (
-              <li key={step.title} className="relative border-t-2 border-white/15 pt-6">
-                <span className="absolute -top-[7px] left-0 size-3 rounded-full bg-lime" aria-hidden="true" />
-                <span className="font-semibold tabular-nums text-lime">Étape {i + 1}</span>
-                <h3 className="mt-2 text-lg font-semibold text-white">{step.title}</h3>
-                <p className="mt-2 text-mist">{step.text}</p>
+          <ol className="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-5">
+            {methode.map((s, i) => (
+              <li key={s.title} className="border-t border-white/20 pt-6">
+                <span className="text-[0.95rem] tabular-nums text-brume">{i + 1}</span>
+                <h3 className="text-heading mt-6 text-white">{s.title}</h3>
+                <p className="mt-3 text-brume">{s.text}</p>
               </li>
             ))}
           </ol>
+          {cable ? <CableVia className="-bottom-18" /> : null}
         </RailColumn>
       </div>
     </section>
   );
 }
 
-export function ProjectsTeaser({ node = false }: { node?: boolean }) {
+export function ProjectsTeaser({ cable = false }: { cable?: boolean }) {
   return (
-    <section aria-labelledby="realisations-titre" className="bg-sheet">
-      <div className="container-site py-24 md:py-32">
-        <RailColumn rail={node}>
-          <div className="flex flex-wrap items-end justify-between gap-6">
+    <section aria-labelledby="realisations-titre" className="bg-beton">
+      <div className="container-site py-28 md:py-36">
+        <RailColumn rail={cable ? "left" : undefined}>
+          {cable ? <CableStop kind="prolongateur" side="left" /> : null}
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <SectionHead
               id="realisations-titre"
-              node={node}
               title="Réalisations"
-              intro="Quelques chantiers récents, en villa comme en bureaux."
+              intro="Villas, bureaux, commerces : un aperçu des installations livrées par nos équipes à Casablanca et dans sa région."
             />
             <Link href="/realisations" className="link-line font-medium">
               Voir toutes les réalisations
             </Link>
           </div>
-          <ul className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+          <ul className="mt-16 grid gap-x-10 gap-y-16 md:grid-cols-3">
             {projects.slice(0, 3).map((p) => (
               <li key={p.slug}>
                 <ProjectCard project={p} />
