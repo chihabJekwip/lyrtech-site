@@ -134,10 +134,12 @@ export function HeroSequence() {
     window.scrollTo({ top, behavior: "smooth" });
   };
 
-  // Images fixes : la première sert d'affiche le temps que la 3D se charge ; sans 3D, elles suivent les étapes
+  // Images fixes : la première sert d'affiche le temps que la 3D se charge ; sans 3D, elles suivent les étapes.
+  // Les quatre suivantes ne sont montées qu'une fois l'absence de 3D confirmée, pour ne pas les télécharger pour rien.
+  const followSteps = tier !== null && !webgl && !reduced;
   const stills = STILLS.map((src, i) => {
-    if (webgl && i > 0) return null;
-    const shown = webgl ? !ready : i === (reduced ? 0 : active);
+    if (i > 0 && !followSteps) return null;
+    const shown = webgl ? !ready : i === (followSteps ? active : 0);
     return (
       <Image
         key={src}
