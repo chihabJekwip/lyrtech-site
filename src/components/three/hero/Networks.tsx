@@ -1,8 +1,9 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { BOX, FlowTube, Halo, sub, type Getter, type V3 } from "../kit";
 import { arrivalOf, layerOn, useScene } from "./context";
 import { useMats } from "./materials";
@@ -210,37 +211,158 @@ const DOMO_C: V3[] = [
 /* Équipements                                                         */
 /* ------------------------------------------------------------------ */
 
-/** Voyant : sombre hors tension, coloré et lumineux sous tension */
-function Led({ position, color, getOn, size = 0.03, intensity = 5, blink }: { position: V3; color: string; getOn: Getter; size?: number; intensity?: number; blink?: Getter }) {
-  const mat = useRef<THREE.MeshBasicMaterial>(null);
-  const lit = useMemo(() => new THREE.Color(color).multiplyScalar(intensity), [color, intensity]);
+/* ------------------------------------------------------------------ */
+/* Voyants et plafonniers : regroupés en maillages instanciés           */
+/* (un appel de rendu pour tous, au lieu d'un par objet)               */
+/* ------------------------------------------------------------------ */
+
+interface LedEntry {
+  anchor: THREE.Object3D;
+  lit: THREE.Color;
+  getOn: Getter;
+  blink?: Getter;
+  size: number;
+}
+
+interface LampEntry {
+  position: V3;
+  size: number;
+  getOn: Getter;
+}
+
+interface Registry {
+  leds: LedEntry[];
+  lamps: LampEntry[];
+  version: { value: number };
+}
+
+const RegistryContext = createContext<Registry | null>(null);
+const useRegistry = () => {
+  const r = useContext(RegistryContext);
+  if (!r) throw new Error("Voyant hors du registre");
+  return r;
+};
+
+const MAX_LEDS = 96;
+const MAX_LAMPS = 48;
+const tmpColor = new THREE.Color();
+const tmpMatrix = new THREE.Matrix4();
+const tmpScale = new THREE.Vector3();
+const tmpPos = new THREE.Vector3();
+const tmpQuat = new THREE.Quaternion();
+const DOWN = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
+
+/** Dessine tous les voyants et plafonniers inscrits par les équipements */
+function InstancedLights({ registry }: { registry: Registry }) {
+  const { m } = useMats();
+  const leds = useRef<THREE.InstancedMesh>(null);
+  const lampBodies = useRef<THREE.InstancedMesh>(null);
+  const lampGlow = useRef<THREE.InstancedMesh>(null);
+  const placed = useRef(-1);
+  const ledMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
+  const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), []);
+  useEffect(
+    () => () => {
+      ledMat.dispose();
+      glowMat.dispose();
+    },
+    [ledMat, glowMat],
+  );
+
   useFrame(() => {
-    if (mat.current) mat.current.color.copy(DARK_LED).lerp(lit, getOn() * (blink ? blink() : 1));
+    const L = leds.current;
+    const B = lampBodies.current;
+    const G = lampGlow.current;
+    if (!L || !B || !G) return;
+    // Positions : calculées une fois que tous les équipements sont montés
+    if (placed.current !== registry.version.value) {
+      placed.current = registry.version.value;
+      registry.leds.forEach((e, i) => {
+        e.anchor.updateWorldMatrix(true, false);
+        e.anchor.matrixWorld.decompose(tmpPos, tmpQuat, tmpScale);
+        tmpMatrix.compose(tmpPos, tmpQuat, tmpScale.setScalar(e.size));
+        L.setMatrixAt(i, tmpMatrix);
+      });
+      L.count = registry.leds.length;
+      L.instanceMatrix.needsUpdate = true;
+      registry.lamps.forEach((e, i) => {
+        tmpPos.set(e.position[0], e.position[1] + 0.02, e.position[2]);
+        tmpMatrix.compose(tmpPos, tmpQuat.identity(), tmpScale.set(e.size * 1.15, 0.03, e.size * 1.15));
+        B.setMatrixAt(i, tmpMatrix);
+        tmpPos.set(e.position[0], e.position[1], e.position[2]);
+        tmpMatrix.compose(tmpPos, DOWN, tmpScale.setScalar(e.size));
+        G.setMatrixAt(i, tmpMatrix);
+      });
+      B.count = G.count = registry.lamps.length;
+      B.instanceMatrix.needsUpdate = true;
+      G.instanceMatrix.needsUpdate = true;
+      B.computeBoundingSphere();
+      G.computeBoundingSphere();
+      L.computeBoundingSphere();
+    }
+    registry.leds.forEach((e, i) => {
+      const o = e.getOn() * (e.blink ? e.blink() : 1);
+      tmpColor.copy(DARK_LED).lerp(e.lit, o);
+      L.setColorAt(i, tmpColor);
+    });
+    if (L.instanceColor) L.instanceColor.needsUpdate = true;
+    registry.lamps.forEach((e, i) => {
+      tmpColor.copy(WARM).multiplyScalar(0.25 + e.getOn() * 7);
+      G.setColorAt(i, tmpColor);
+    });
+    if (G.instanceColor) G.instanceColor.needsUpdate = true;
   });
+
   return (
-    <mesh position={position} geometry={BOX} scale={size}>
-      <meshBasicMaterial ref={mat} color={DARK_LED} />
-    </mesh>
+    <group>
+      <instancedMesh ref={leds} args={[BOX, ledMat, MAX_LEDS]} frustumCulled={false} />
+      <instancedMesh ref={lampBodies} args={[CYL, m.plastique, MAX_LAMPS]} frustumCulled={false} />
+      <instancedMesh ref={lampGlow} args={[DISC, glowMat, MAX_LAMPS]} frustumCulled={false} />
+    </group>
   );
 }
 
-/** Plafonnier encastré : diffuseur blanc chaud sous tension */
-function CeilingLight({ position, getOn, size = 0.13 }: { position: V3; getOn: Getter; size?: number }) {
-  const { m } = useMats();
-  const glow = useRef<THREE.MeshBasicMaterial>(null);
-  useFrame(() => {
-    const o = getOn();
-    if (glow.current) glow.current.color.copy(WARM).multiplyScalar(0.25 + o * 7);
+/** Voyant : sombre hors tension, coloré et lumineux sous tension (inscrit dans le maillage instancié) */
+function Led({ position, color, getOn, size = 0.03, intensity = 5, blink }: { position: V3; color: string; getOn: Getter; size?: number; intensity?: number; blink?: Getter }) {
+  const registry = useRegistry();
+  const anchor = useRef<THREE.Group>(null);
+  const lit = useMemo(() => new THREE.Color(color).multiplyScalar(intensity), [color, intensity]);
+  const latest = useRef({ getOn, blink });
+  useEffect(() => {
+    latest.current = { getOn, blink };
   });
-  return (
-    <group position={position}>
-      <mesh geometry={CYL} material={m.plastique} scale={[size * 1.15, 0.03, size * 1.15]} position={[0, 0.02, 0]} />
-      <mesh geometry={DISC} rotation-x={Math.PI / 2} scale={size}>
-        <meshBasicMaterial ref={glow} color={WARM} side={THREE.DoubleSide} />
-      </mesh>
-      <Halo position={[0, -0.12, 0]} color="#ffd9a8" scale={size * 9} getOpacity={() => getOn() * 0.42} />
-    </group>
-  );
+  useEffect(() => {
+    const object = anchor.current;
+    if (!object) return;
+    const entry: LedEntry = { anchor: object, lit, size, getOn: () => latest.current.getOn(), blink: blink ? () => latest.current.blink?.() ?? 1 : undefined };
+    registry.leds.push(entry);
+    registry.version.value++;
+    return () => {
+      registry.leds.splice(registry.leds.indexOf(entry), 1);
+      registry.version.value++;
+    };
+  }, [registry, lit, size, blink]);
+  return <group ref={anchor} position={position} />;
+}
+
+/** Plafonnier encastré : diffuseur blanc chaud sous tension (inscrit dans le maillage instancié) */
+function CeilingLight({ position, getOn, size = 0.13 }: { position: V3; getOn: Getter; size?: number }) {
+  const registry = useRegistry();
+  const latest = useRef(getOn);
+  useEffect(() => {
+    latest.current = getOn;
+  });
+  const [x, y, z] = position;
+  useEffect(() => {
+    const entry: LampEntry = { position: [x, y, z], size, getOn: () => latest.current() };
+    registry.lamps.push(entry);
+    registry.version.value++;
+    return () => {
+      registry.lamps.splice(registry.lamps.indexOf(entry), 1);
+      registry.version.value++;
+    };
+  }, [registry, x, y, z, size]);
+  return null;
 }
 
 /** Borne lumineuse de jardin */
@@ -359,23 +481,51 @@ function Speaker({ position, getOn, pulse }: { position: V3; getOn: Getter; puls
   );
 }
 
-/** Champ photovoltaïque sur la toiture de la villa */
+/** Champ photovoltaïque sur la toiture de la villa (trois géométries fusionnées) */
 function SolarArray() {
   const { m } = useMats();
+  const { panels, frames, posts } = useMemo(() => {
+    const panels: THREE.BufferGeometry[] = [];
+    const frames: THREE.BufferGeometry[] = [];
+    const posts: THREE.BufferGeometry[] = [];
+    const tilt = new THREE.Matrix4().makeRotationX(0.28);
+    for (const x of PANEL_COLS) {
+      for (const z of PANEL_ROWS) {
+        const at = new THREE.Matrix4().makeTranslation(x, 6.62, z).multiply(tilt);
+        const panel = new THREE.BoxGeometry(1.08, 0.04, 1.7);
+        panel.applyMatrix4(at);
+        panels.push(panel);
+        for (const dz of [0.86, -0.86]) {
+          const f = new THREE.BoxGeometry(1.12, 0.05, 0.04);
+          f.translate(0, -0.005, dz);
+          f.applyMatrix4(at);
+          frames.push(f);
+        }
+        const post = new THREE.BoxGeometry(0.05, 0.42, 0.05);
+        post.translate(x, 6.42, z - 0.6);
+        posts.push(post);
+      }
+    }
+    const merge = (list: THREE.BufferGeometry[]) => {
+      const g = mergeGeometries(list, false) ?? new THREE.BufferGeometry();
+      list.forEach((x) => x.dispose());
+      return g;
+    };
+    return { panels: merge(panels), frames: merge(frames), posts: merge(posts) };
+  }, []);
+  useEffect(
+    () => () => {
+      panels.dispose();
+      frames.dispose();
+      posts.dispose();
+    },
+    [panels, frames, posts],
+  );
   return (
     <group>
-      {PANEL_COLS.flatMap((x) =>
-        PANEL_ROWS.map((z) => (
-          <group key={`${x}:${z}`} position={[x, 6.62, z]} rotation-x={0.28}>
-            <mesh geometry={BOX} material={m.pv} scale={[1.08, 0.04, 1.7]} castShadow receiveShadow />
-            <mesh geometry={BOX} material={m.aluClair} scale={[1.12, 0.05, 0.04]} position={[0, -0.005, 0.86]} />
-            <mesh geometry={BOX} material={m.aluClair} scale={[1.12, 0.05, 0.04]} position={[0, -0.005, -0.86]} />
-          </group>
-        )),
-      )}
-      {PANEL_COLS.flatMap((x) =>
-        PANEL_ROWS.map((z) => <mesh key={`p${x}:${z}`} geometry={BOX} material={m.alu} scale={[0.05, 0.42, 0.05]} position={[x, 6.42, z - 0.6]} />),
-      )}
+      <mesh geometry={panels} material={m.pv} castShadow receiveShadow />
+      <mesh geometry={frames} material={m.aluClair} castShadow />
+      <mesh geometry={posts} material={m.alu} castShadow />
     </group>
   );
 }
@@ -385,6 +535,16 @@ function SolarArray() {
 /* ------------------------------------------------------------------ */
 
 export function Networks() {
+  const registry = useMemo<Registry>(() => ({ leds: [], lamps: [], version: { value: 0 } }), []);
+  return (
+    <RegistryContext.Provider value={registry}>
+      <NetworkItems />
+      <InstancedLights registry={registry} />
+    </RegistryContext.Provider>
+  );
+}
+
+function NetworkItems() {
   const { st, time, layers, xray } = useScene();
   const { m } = useMats();
   const calm = () => (xray !== undefined ? (xray > 0.5 ? 0.9 : 0.12) : 1 - 0.7 * arrivalOf(st.p));

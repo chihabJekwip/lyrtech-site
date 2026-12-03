@@ -102,18 +102,22 @@ Police : Archivo (variable, chasse 75 à 100 %), auto-hébergée et réduite aux
 
 ## 3D et performances
 
-- La maquette d'accueil est rendue en temps réel : matériaux réalistes (textures en mètres réels), environnement HDR, soleil avec ombres douces, occlusion ambiante (N8AO), halo, rendu AgX. Sur les appareils tactiles, la qualité est réduite (pas d'occlusion, ombres plus légères).
-- Three.js n'est chargé qu'après l'affichage de la page (import dynamique, sans rendu serveur) : le titre et les textes s'affichent immédiatement.
-- Les scènes ne calculent aucune image lorsqu'elles sont hors de l'écran.
-- Les bâtiments et les appareils sont modélisés dans le code : aucun fichier `.glb` à télécharger.
-- Si WebGL est indisponible, la scène est masquée et la page reste complète.
-- Avec « réduire les animations » activé : pas de séquence épinglée, scènes fixes et entièrement allumées, animations CSS coupées.
+- **Hero partagé** : le texte est posé sur une colonne béton pleine (toujours lisible), la maquette occupe la zone de droite (le haut de l'écran sur mobile).
+- **Rendu à la demande** : la maquette ne calcule une image que pendant le défilement et les transitions. Au repos, aucun calcul.
+- **Ombres figées** : le soleil et les bâtiments ne bougent pas, la carte d'ombres est calculée au chargement puis seulement quand les façades passent en vue rayons X.
+- **Moins d'appels de rendu** : voyants et plafonniers sont regroupés en maillages instanciés, le champ solaire est fusionné (environ 190 appels par image au lieu de 520).
+- **Qualité selon la machine** (`src/lib/gpu.ts`) : carte graphique dédiée, occlusion ambiante à mi-résolution et résolution 1,25 ; puce intégrée ou mobile, sans occlusion et en résolution 1 ; rendu logiciel, pas de 3D du tout, les rendus fixes de chaque étape (`public/renders/hero-0…4.webp`) se succèdent au défilement. Si la cadence chute pendant le défilement, la qualité baisse d'elle-même. Pour vérifier un niveau : `/?gpu=high`, `/?gpu=low` ou `/?gpu=none`.
+- **Affiche immédiate** : le rendu fixe de la première étape s'affiche tout de suite ; la 3D prend le relais en fondu une fois prête.
+- Three.js n'est chargé qu'après l'affichage de la page (import dynamique, sans rendu serveur). Les scènes ne calculent rien lorsqu'elles sont hors de l'écran. Si WebGL est indisponible, l'image fixe reste.
+- Avec « réduire les animations » activé : pas de séquence épinglée ni de 3D, l'image fixe de la maquette, animations CSS coupées.
+- **Versions** : `deploymentId` (dans `next.config.ts`) force un rechargement complet si un onglet resté ouvert reçoit une page d'une nouvelle version, au lieu de mélanger l'ancien style et les nouvelles pages.
 
 Réglages utiles :
 
-- Points de vue de la caméra d'accueil : `KEYFRAMES` dans `src/components/three/HeroScene.tsx`.
+- Points de vue de la caméra d'accueil : `KEYFRAMES` dans `src/components/three/HeroScene.tsx` (réglés pour un cadre presque carré ; la caméra recule si le cadre est plus étroit).
 - Bâtiments et abords : `src/components/three/hero/Site.tsx` ; tracés des réseaux : `hero/Networks.tsx` (coordonnées en mètres).
 - Durée de la séquence d'accueil : hauteur `560svh` dans `src/components/home/HeroSequence.tsx`.
+- Après une modification de la maquette, régénérer les images fixes du hero : `mode=hero&p=0` à `p=4` en 960 × 1100 (voir ci-dessous).
 
 ## Rendus 3D fixes (studio)
 

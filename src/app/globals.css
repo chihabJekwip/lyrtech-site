@@ -75,6 +75,15 @@
   font-stretch: 80%;
 }
 
+/* Titre du hero : un cran sous le display, pour tenir dans la colonne de texte */
+@utility text-hero {
+  font-size: clamp(2.25rem, 1.2rem + 2.6vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.026em;
+  font-weight: 560;
+  font-stretch: 80%;
+}
+
 @utility text-title {
   font-size: clamp(2.125rem, 1.35rem + 2.7vw, 3.75rem);
   line-height: 1.02;
@@ -124,6 +133,19 @@
   }
 
   /* Étapes de la séquence d'accueil */
+  /* Hero partagé : colonne de texte sur fond plein, maquette à droite (en haut sur mobile) */
+  .hero-frame {
+    --stage-h: clamp(13rem, 44svh, 26rem);
+    --hero-text: 28rem;
+    --hero-split: calc(max(0px, (100% - 84rem) / 2) + clamp(1.25rem, 4vw, 3rem) + var(--hero-text) + 3.5rem);
+  }
+
+  @media (min-width: 80rem) {
+    .hero-frame {
+      --hero-text: 33rem;
+    }
+  }
+
   .hero-step {
     opacity: 0;
     transform: translateY(16px);

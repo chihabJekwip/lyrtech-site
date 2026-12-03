@@ -4,13 +4,13 @@ import { Environment } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { Suspense, useEffect, useMemo, useRef, type ReactElement, type RefObject } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from "react";
 import * as THREE from "three";
 import { arrivalOf, SceneContext, useScene as useContextState, xrayOf, type HeroState, type SceneState } from "./hero/context";
 import { MaterialsProvider, useMats } from "./hero/materials";
 import { Networks } from "./hero/Networks";
 import { Site } from "./hero/Site";
-import { clamp01, smooth, type TimeUniform, type V3 } from "./kit";
+import { smooth, type TimeUniform, type V3 } from "./kit";
 
 /** Valeurs écrites par la page (défilement, souris) et lues à chaque image */
 export interface HeroSignals {
@@ -18,6 +18,8 @@ export interface HeroSignals {
   target: number;
   px: number;
   py: number;
+  /** Demande une nouvelle image (rendu à la demande), fournie par la scène */
+  wake?: () => void;
 }
 
 export type HeroQuality = "high" | "low";
@@ -92,7 +94,7 @@ function Sun({ quality }: { quality: HeroQuality }) {
     cam.far = 90;
     cam.updateProjectionMatrix();
   }, []);
-  const size = quality === "high" ? 4096 : 2048;
+  const size = quality === "high" ? 2048 : 1024;
   return (
     <directionalLight
       ref={light}
@@ -108,6 +110,30 @@ function Sun({ quality }: { quality: HeroQuality }) {
   );
 }
 
+/**
+ * Ombres figées : le soleil et les bâtiments ne bougent pas, la carte d'ombres n'est donc
+ * calculée qu'au chargement, puis quand l'enveloppe cesse (ou recommence) de porter ombre.
+ */
+function StaticShadows() {
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+  const frames = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    invalidate();
+  }, [gl, invalidate]);
+  useFrame(() => {
+    // Les premières images compilent les matériaux : on y recalcule l'ombre
+    if (frames.current < 4) {
+      frames.current++;
+      gl.shadowMap.needsUpdate = true;
+      invalidate();
+    }
+  });
+  return null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Vue rayons X : opacité des enveloppes                               */
 /* ------------------------------------------------------------------ */
@@ -116,8 +142,10 @@ function Ghosts() {
   const { ghosts } = useMats();
   const { st, xray } = useContextState();
   const scene = useThree((s) => s.scene);
+  const gl = useThree((s) => s.gl);
   const shells = useRef<THREE.Mesh[]>([]);
   const last = useRef(-1);
+  const casting = useRef<boolean | null>(null);
 
   useEffect(() => {
     const list: THREE.Mesh[] = [];
@@ -126,6 +154,7 @@ function Ghosts() {
     });
     shells.current = list;
     last.current = -1;
+    casting.current = null;
   }, [scene]);
 
   useFrame(() => {
@@ -137,7 +166,12 @@ function Ghosts() {
       g.mat.opacity = o;
       g.mat.depthWrite = g.solid > 0.95 && x < 0.02;
     }
-    for (const mesh of shells.current) mesh.castShadow = Boolean(mesh.userData.cast) && x < 0.5;
+    const cast = x < 0.5;
+    if (cast !== casting.current) {
+      casting.current = cast;
+      for (const mesh of shells.current) mesh.castShadow = Boolean(mesh.userData.cast) && cast;
+      gl.shadowMap.needsUpdate = true;
+    }
   });
   return null;
 }
@@ -147,49 +181,57 @@ function Ghosts() {
 /* ------------------------------------------------------------------ */
 
 const KEYFRAMES: { pos: V3; look: V3 }[] = [
-  { pos: [15, 21, 48], look: [1.6, 3.4, 0] }, // hero : les deux bâtiments
-  { pos: [24, 12, 24], look: [3.5, 4.6, -1] }, // courant fort : tableau, colonne montante
-  { pos: [-6, 24, 34], look: [1.5, 4.4, -0.5] }, // courant faible : vue haute, caméras
-  { pos: [13, 8.4, 11.5], look: [7, 7.4, -2.6] }, // audiovisuel : salle de réunion
-  { pos: [-22, 14.5, 15], look: [-7.4, 4.2, 0] }, // solaire : toiture de la villa
-  { pos: [15.5, 21.5, 49.5], look: [1.6, 3.4, 0] }, // arrivée : tout est sous tension
+  { pos: [15, 15, 34], look: [-0.5, 3.6, 0] }, // hero : les deux bâtiments
+  { pos: [20, 13.5, 19], look: [3.5, 5.4, -1] }, // courant fort : tableau, colonne montante
+  { pos: [-4, 22, 28], look: [1, 4.2, -0.5] }, // courant faible : vue haute, caméras
+  { pos: [12, 8.6, 10.5], look: [7, 7.4, -2.6] }, // audiovisuel : salle de réunion
+  { pos: [-19, 14, 13], look: [-7.4, 4.4, 0] }, // solaire : toiture de la villa
+  { pos: [15.5, 15.5, 35], look: [-0.5, 3.6, 0] }, // arrivée : tout est sous tension
 ];
+
+/** Recul de la caméra selon le format du cadre (les vues sont réglées pour un cadre presque carré) */
+const frameDistance = (aspect: number) => THREE.MathUtils.clamp(0.95 / aspect, 0.8, 1.5);
 
 function Rig({ signals, still }: { signals: RefObject<HeroSignals>; still: boolean }) {
   const { st } = useContextState();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const width = useThree((s) => s.size.width);
   const height = useThree((s) => s.size.height);
-  const portrait = width / height < 1;
+  const invalidate = useThree((s) => s.invalidate);
   const frames = useMemo(() => KEYFRAMES.map((k) => ({ pos: new THREE.Vector3(...k.pos), look: new THREE.Vector3(...k.look) })), []);
-  const tmp = useMemo(() => ({ pos: new THREE.Vector3(), look: new THREE.Vector3(), px: 0, py: 0 }), []);
+  const tmp = useMemo(() => ({ pos: new THREE.Vector3(), look: new THREE.Vector3() }), []);
 
   useEffect(() => {
-    camera.fov = portrait ? 44 : 34;
-    if (width >= 1024) camera.setViewOffset(width, height, -width * 0.24, 0, width, height);
-    else camera.setViewOffset(width, height, 0, height * (portrait ? 0.17 : 0.05), width, height);
+    camera.fov = 38;
+    camera.clearViewOffset();
     camera.updateProjectionMatrix();
-  }, [camera, width, height, portrait]);
+    invalidate();
+  }, [camera, width, height, invalidate]);
+
+  // La page réveille le rendu quand on défile
+  useEffect(() => {
+    const s = signals.current;
+    s.wake = invalidate;
+    return () => {
+      if (s.wake === invalidate) s.wake = undefined;
+    };
+  }, [signals, invalidate]);
 
   useFrame((_, delta) => {
     const s = signals.current;
     const dt = Math.min(delta, 0.1);
-    st.p = still ? s.target : THREE.MathUtils.damp(st.p, s.target, 3.2, dt);
+    st.p = still ? s.target : THREE.MathUtils.damp(st.p, s.target, 3.6, dt);
+    if (Math.abs(st.p - s.target) < 0.0005) st.p = s.target;
     const p = Math.min(5, Math.max(0, st.p));
     const i = Math.min(4, Math.floor(p));
     const t = smooth(p - i);
     tmp.pos.lerpVectors(frames[i].pos, frames[i + 1].pos, t);
     tmp.look.lerpVectors(frames[i].look, frames[i + 1].look, t);
-    if (portrait) tmp.pos.sub(tmp.look).multiplyScalar(1.5).add(tmp.look);
-    if (!still) {
-      tmp.px = THREE.MathUtils.damp(tmp.px, s.px, 2.5, dt);
-      tmp.py = THREE.MathUtils.damp(tmp.py, s.py, 2.5, dt);
-      const idle = 1 - clamp01(p);
-      tmp.pos.x += tmp.px * 0.9 + Math.sin(st.t * 0.15) * 0.6 * idle;
-      tmp.pos.y += -tmp.py * 0.45;
-    }
+    tmp.pos.sub(tmp.look).multiplyScalar(frameDistance(width / height)).add(tmp.look);
     camera.position.copy(tmp.pos);
     camera.lookAt(tmp.look);
+    // Tant que la caméra n'est pas arrivée, on demande l'image suivante
+    if (st.p !== s.target) invalidate();
   });
   return null;
 }
@@ -212,10 +254,10 @@ function ShotCamera({ shot }: { shot: HeroShot }) {
 /* Assemblage                                                          */
 /* ------------------------------------------------------------------ */
 
-function Effects({ quality }: { quality: HeroQuality }) {
+function Effects({ ao }: { ao: boolean }) {
   const effects: ReactElement[] = [];
-  if (quality === "high") effects.push(<N8AO key="ao" aoRadius={1.6} distanceFalloff={0.9} intensity={2.2} quality="medium" />);
-  effects.push(<Bloom key="bloom" mipmapBlur luminanceThreshold={1.1} luminanceSmoothing={0.25} intensity={0.75} radius={0.7} />);
+  if (ao) effects.push(<N8AO key="ao" halfRes aoRadius={1.6} distanceFalloff={0.9} intensity={2.4} quality="low" />);
+  effects.push(<Bloom key="bloom" mipmapBlur levels={5} luminanceThreshold={1.1} luminanceSmoothing={0.25} intensity={0.75} radius={0.7} />);
   effects.push(<ToneMapping key="tm" mode={ToneMappingMode.AGX} />);
   effects.push(<BrightnessContrast key="bc" brightness={0.02} contrast={0.1} />);
   effects.push(<HueSaturation key="hs" saturation={0.12} />);
@@ -225,6 +267,35 @@ function Effects({ quality }: { quality: HeroQuality }) {
       {effects}
     </EffectComposer>
   );
+}
+
+/**
+ * Surveille la cadence pendant les mouvements (défilement) : si la machine peine,
+ * on baisse d'un cran (résolution, puis occlusion, puis résolution encore).
+ */
+function AdaptiveQuality({ onDegrade }: { onDegrade: () => void }) {
+  const samples = useRef<number[]>([]);
+  const cooldown = useRef(0);
+  const last = useRef(0);
+  useFrame(() => {
+    const now = performance.now();
+    const gap = now - last.current;
+    last.current = now;
+    if (gap > 250) return; // première image d'une rafale : pas une mesure
+    if (cooldown.current > 0) {
+      cooldown.current--;
+      return;
+    }
+    samples.current.push(gap);
+    if (samples.current.length < 40) return;
+    const avg = samples.current.reduce((a, b) => a + b, 0) / samples.current.length;
+    samples.current = [];
+    if (avg > 30) {
+      onDegrade();
+      cooldown.current = 60;
+    }
+  });
+  return null;
 }
 
 function SceneRoot({
@@ -246,15 +317,19 @@ function SceneRoot({
     () => ({ st, time, layers: shot?.layers ?? ALL_LAYERS, xray: shot?.xray }),
     [st, time, shot],
   );
+  const invalidate = useThree((s) => s.invalidate);
+  const rendered = useRef(0);
   useFrame((_, delta) => {
+    if (rendered.current < 3) {
+      rendered.current++;
+      if (rendered.current === 3) onReady?.();
+      else invalidate();
+    }
     if (still || shot) return;
     const dt = Math.min(delta, 0.1);
     time.value += dt;
     st.t += dt;
   });
-  useEffect(() => {
-    onReady?.();
-  }, [onReady]);
   return (
     <SceneContext.Provider value={ctx}>
       <fog attach="fog" args={[HORIZON, 48, 150]} />
@@ -262,14 +337,59 @@ function SceneRoot({
       <hemisphereLight args={["#dfe9f0", "#b8ad97", 0.35]} />
       <Sun quality={quality} />
       {shot ? <ShotCamera shot={shot} /> : signals ? <Rig signals={signals} still={still} /> : null}
+      <StaticShadows />
       <MaterialsProvider anisotropy={quality === "high" ? 8 : 4}>
         <Site />
         <Networks />
         <Ghosts />
         <Arrival />
+        {process.env.NODE_ENV !== "production" ? <DebugInfo /> : null}
       </MaterialsProvider>
     </SceneContext.Provider>
   );
+}
+
+/** Diagnostic (développement) : compteurs de rendu exposés sur window.__heroInfo */
+function DebugInfo() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const frames = useRef(0);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") gl.info.autoReset = false;
+  }, [gl]);
+  useFrame(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const frame = { calls: gl.info.render.calls, triangles: gl.info.render.triangles };
+    gl.info.reset();
+    let meshes = 0;
+    let shadowCasters = 0;
+    let transparent = 0;
+    scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh || (o as THREE.Sprite).isSprite || (o as THREE.LineSegments).isLineSegments) {
+        if (!o.visible) return;
+        meshes++;
+        if (m.castShadow) shadowCasters++;
+        const mat = m.material as THREE.Material;
+        if (mat && mat.transparent) transparent++;
+      }
+    });
+    frames.current++;
+    (window as unknown as { __heroInfo: unknown }).__heroInfo = {
+      frames: frames.current,
+      calls: frame.calls,
+      triangles: frame.triangles,
+      programs: gl.info.programs?.length,
+      textures: gl.info.memory.textures,
+      geometries: gl.info.memory.geometries,
+      meshes,
+      shadowCasters,
+      transparent,
+      size: [gl.domElement.width, gl.domElement.height],
+      shadowMap: gl.shadowMap.enabled,
+    };
+  });
+  return null;
 }
 
 /** À l'arrivée, l'éclairage public et intérieur renforce légèrement la scène */
@@ -301,21 +421,27 @@ export default function HeroScene({
   /** Studio : rendu continu et tampon conservé pour la capture */
   capture?: boolean;
 }) {
+  // 0 : réglage d'origine ; chaque cran allège le rendu si la machine peine
+  const [level, setLevel] = useState(0);
+  const baseDpr = quality === "high" ? 1.25 : 1;
+  const dpr = capture ? 1 : level >= 3 ? 0.75 : level >= 1 ? 1 : baseDpr;
+  const ao = capture ? quality === "high" : quality === "high" && level < 2;
   return (
     <Canvas
-      dpr={capture ? 1 : [1, quality === "high" ? 1.5 : 1.25]}
+      dpr={dpr}
       flat
       shadows="percentage"
-      frameloop={capture ? "always" : still ? "demand" : active ? "always" : "never"}
+      frameloop={capture ? "always" : active ? "demand" : "never"}
       gl={{ antialias: false, alpha: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: capture }}
-      camera={{ fov: 34, near: 0.5, far: 900, position: [6, 17, 41] }}
+      camera={{ fov: 38, near: 0.5, far: 900, position: [15, 15, 34] }}
       style={{ pointerEvents: "none" }}
     >
       <Suspense fallback={null}>
         <Environment files="/3d/hdri/jour.hdr" environmentIntensity={0.85} />
         <SceneRoot signals={signals} still={still} quality={quality} shot={shot} onReady={onReady} />
-        <Effects quality={quality} />
+        <Effects ao={ao} />
       </Suspense>
+      {capture ? null : <AdaptiveQuality onDegrade={() => setLevel((l) => Math.min(3, l + 1))} />}
     </Canvas>
   );
 }

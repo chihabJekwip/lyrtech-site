@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Identifiant de version : un onglet resté ouvert sur une ancienne version se recharge entièrement
+  // au lieu de mélanger l'ancienne feuille de style et les nouvelles pages
+  deploymentId: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || undefined,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
