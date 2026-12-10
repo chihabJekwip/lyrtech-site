@@ -34,30 +34,27 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   );
 }
 
-/** En-tête des pages intérieures : fond béton clair, grand titre, filet de séparation */
+/** En-tête des pages intérieures : grand titre à gauche, la scène 3D visible à droite */
 export function PageHero({
   title,
   intro,
   crumb,
-  aside,
   children,
 }: {
   title: string;
   intro?: string;
   crumb: string;
-  aside?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <section className="border-b border-beton-3 bg-beton pb-20 pt-32 md:pb-28 md:pt-40">
-      <div className={`container-site ${aside ? "grid items-end gap-x-16 gap-y-14 lg:grid-cols-12" : ""}`}>
-        <div className={aside ? "lg:col-span-7" : "max-w-4xl"}>
+    <section data-stage="page" className="border-b border-beton-3 pb-20 pt-32 md:pb-28 md:pt-40 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
+      <div className="container-site">
+        <div className="max-w-3xl lg:max-w-[52%]">
           <Breadcrumb items={[{ label: crumb }]} />
           <h1 className="text-display mt-10">{title}</h1>
           {intro ? <p className="text-lead mt-7 max-w-2xl text-encre-2">{intro}</p> : null}
           {children}
         </div>
-        {aside ? <div className="lg:col-span-5">{aside}</div> : null}
       </div>
     </section>
   );

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { Stage } from "@/components/stage/Stage";
 import { company } from "@/content/site";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ecedea",
+  themeColor: "#06110d",
 };
 
 const jsonLd = {
@@ -68,13 +69,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={archivo.variable}>
       <body className="flex min-h-svh flex-col">
+        <Stage />
         <Suspense fallback={<HeaderFallback />}>
           <Header />
         </Suspense>
-        <main id="contenu" className="flex-1">
+        <main id="contenu" className="relative z-10 flex-1">
           {children}
         </main>
-        <Footer />
+        <div className="relative z-10">
+          <Footer />
+        </div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </body>
     </html>

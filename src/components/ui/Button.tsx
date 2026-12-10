@@ -7,8 +7,8 @@ const base =
   "inline-flex h-12 items-center justify-center gap-2.5 rounded-[2px] px-6 text-[0.975rem] font-medium leading-none whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-vert text-white hover:bg-profond",
-  light: "bg-white text-encre hover:bg-beton",
+  primary: "bg-lime text-nuit hover:bg-white",
+  light: "bg-white text-nuit hover:bg-lime",
   outline: "text-encre ring-1 ring-inset ring-encre/30 hover:bg-encre/[0.04] hover:ring-encre/60",
   "outline-light": "text-white ring-1 ring-inset ring-white/35 hover:bg-white/10 hover:ring-white/60",
 };

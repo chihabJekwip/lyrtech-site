@@ -25,7 +25,7 @@ export default function RealisationsPage() {
           {projects.length > 0 ? (
             <ProjectsGrid projects={projects} />
           ) : (
-            <div className="max-w-2xl border-t-2 border-profond pt-8">
+            <div className="max-w-2xl border-t border-ambre/70 pt-8">
               <h2 className="text-heading">Fiches de chantier en cours de publication</h2>
               <p className="mt-4 text-encre-2">
                 Chaque fiche précisera le type de bâtiment, le périmètre confié à Lyrtech, le lieu, l&apos;année et les

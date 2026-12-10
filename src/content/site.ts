@@ -42,7 +42,7 @@ export interface Prestation {
 export interface Metier {
   slug: MetierSlug;
   name: string;
-  /** Couleur du repère du métier (une seule teinte pour les quatre) */
+  /** Couleur du repère du métier (une seule teinte pour les quatre : l'ambre du filament) */
   color: string;
   title: string;
   intro: string;
@@ -50,8 +50,6 @@ export interface Metier {
   step: { title: string; text: string; items: string[] };
   prestations: Prestation[];
   domains: { villa: string; pro: string };
-  /** Photo d'illustration (banque d'images) en attendant les photos de chantiers Lyrtech */
-  photo: { src: string; alt: string; position: string };
   faq: { q: string; a: string }[];
   seo: { title: string; description: string };
 }
@@ -60,7 +58,7 @@ export const metiers: Metier[] = [
   {
     slug: "courant-fort",
     name: "Courant fort",
-    color: "#0A2A21",
+    color: "#F0B062",
     title: "L'énergie distribuée, du compteur au dernier point lumineux.",
     intro:
       "Nous dimensionnons, câblons et mettons en service les installations électriques des villas, bureaux et commerces : tableaux, distribution, éclairage et circuits spécialisés.",
@@ -92,7 +90,6 @@ export const metiers: Metier[] = [
       villa: "Une installation sûre et évolutive, pensée pièce par pièce, du tableau jusqu'aux extérieurs.",
       pro: "Distribution par étage, éclairage des plateaux et des locaux techniques, travaux organisés autour de votre activité.",
     },
-    photo: { src: "/photos/courant-fort.webp", alt: "Tableau électrique câblé, encastré dans un mur", position: "38% 50%" },
     faq: [
       { q: "Faut-il refaire toute l'installation pour une mise en conformité ?", a: "Pas forcément. Nous commençons par un diagnostic de l'installation existante, puis nous proposons une remise aux normes en une fois ou pièce par pièce, selon l'état des circuits et votre budget." },
       { q: "Intervenez-vous sur un bâtiment occupé ?", a: "Oui. Les travaux sont planifiés avec vous, zone par zone, pour limiter les coupures et maintenir votre activité ou votre vie quotidienne." },
@@ -107,7 +104,7 @@ export const metiers: Metier[] = [
   {
     slug: "courant-faible",
     name: "Courant faible",
-    color: "#0A2A21",
+    color: "#F0B062",
     title: "Les réseaux qui relient, surveillent et protègent.",
     intro:
       "Réseau informatique, Wi-Fi, vidéosurveillance, contrôle d'accès et alarme : nous concevons et installons les réseaux de communication et de sécurité de vos bâtiments.",
@@ -139,7 +136,6 @@ export const metiers: Metier[] = [
       villa: "Caméras, alarme, visiophone et un Wi-Fi qui couvre toute la maison, jardin compris.",
       pro: "Câblage structuré des postes, baie centralisée, accès par badge et vidéosurveillance des locaux.",
     },
-    photo: { src: "/photos/courant-faible.webp", alt: "Technicien raccordant des câbles réseau dans une baie de brassage", position: "62% 50%" },
     faq: [
       { q: "Peut-on consulter les caméras à distance ?", a: "Oui. Les images sont enregistrées sur place et consultables depuis un téléphone ou un ordinateur, avec des accès que vous attribuez vous-même." },
       { q: "Pourquoi centraliser le réseau dans une baie ?", a: "Une baie de brassage regroupe les arrivées de chaque pièce. Chaque prise est repérée, ce qui simplifie les dépannages et les ajouts de postes." },
@@ -154,7 +150,7 @@ export const metiers: Metier[] = [
   {
     slug: "audiovisuel",
     name: "Audiovisuel",
-    color: "#0A2A21",
+    color: "#F0B062",
     title: "Le son et l'image, intégrés à vos espaces.",
     intro:
       "Salles de réunion, sonorisation, écrans et home cinéma : nous installons et intégrons les équipements audiovisuels pour qu'ils se fondent dans vos espaces et se pilotent simplement.",
@@ -186,7 +182,6 @@ export const metiers: Metier[] = [
       villa: "Home cinéma, enceintes encastrées et musique pilotée depuis votre téléphone.",
       pro: "Salles de réunion équipées, sonorisation des espaces et écrans d'information.",
     },
-    photo: { src: "/photos/audiovisuel.webp", alt: "Écran interactif affichant un rapport dans une salle de réunion", position: "30% 40%" },
     faq: [
       { q: "Une salle de réunion peut-elle fonctionner avec Teams, Zoom et Meet ?", a: "Oui. Nous choisissons l'écran, la caméra et les micros selon vos outils de visioconférence, et nous réglons la salle pour un démarrage en un geste." },
       { q: "Les câbles et les enceintes restent-ils visibles ?", a: "Le moins possible. Les passages de câbles sont prévus dès l'étude, et les enceintes peuvent être encastrées dans les plafonds ou les murs." },
@@ -201,7 +196,7 @@ export const metiers: Metier[] = [
   {
     slug: "solaire-domotique",
     name: "Solaire et domotique",
-    color: "#0A2A21",
+    color: "#F0B062",
     title: "Un bâtiment qui produit son énergie et la pilote.",
     intro:
       "Panneaux photovoltaïques, onduleurs et stockage d'un côté, pilotage de l'éclairage, des volets et de la climatisation de l'autre : nous rendons votre bâtiment plus autonome et plus simple à vivre.",
@@ -238,7 +233,6 @@ export const metiers: Metier[] = [
       villa: "Produire une partie de votre électricité et piloter la maison depuis votre téléphone.",
       pro: "Produire sur le toit une partie de l'énergie consommée et automatiser l'éclairage et la climatisation.",
     },
-    photo: { src: "/photos/solaire-domotique.webp", alt: "Deux techniciens contrôlant une installation photovoltaïque sur un toit", position: "70% 40%" },
     faq: [
       { q: "Comment dimensionnez-vous une installation solaire ?", a: "À partir de votre consommation, de la surface et de l'orientation du toit. L'étude précise le nombre de panneaux, l'onduleur et, si besoin, la capacité de stockage." },
       { q: "Une batterie est-elle indispensable ?", a: "Non. Sans batterie, l'énergie produite est consommée en journée. La batterie sert à l'utiliser le soir ou pendant une coupure." },

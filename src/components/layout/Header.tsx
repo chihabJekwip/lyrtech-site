@@ -66,12 +66,12 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 text-encre transition-[background-color,box-shadow] duration-300 ${
-        solid ? "bg-beton shadow-[0_1px_0_#c9ccc6]" : "bg-transparent"
+        solid ? "bg-beton/85 shadow-[0_1px_0_#1c3028] backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <a
         href="#contenu"
-        className="sr-only bg-vert px-4 py-2 font-medium text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+        className="sr-only bg-lime px-4 py-2 font-medium text-nuit focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
       >
         Aller au contenu
       </a>
@@ -96,7 +96,7 @@ export function Header() {
               {metiersOpen ? (
                 <div
                   id="menu-metiers"
-                  className="absolute -left-4 top-full mt-3 w-[25rem] bg-white p-2 shadow-[0_18px_50px_-20px_rgba(14,42,34,0.35)] ring-1 ring-beton-3"
+                  className="absolute -left-4 top-full mt-3 w-[25rem] bg-beton-2 p-2 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.8)] ring-1 ring-beton-3"
                 >
                   <ul>
                     {metiers.map((m) => (
@@ -104,7 +104,7 @@ export function Header() {
                         <Link
                           href={`/metiers/${m.slug}`}
                           aria-current={isActive(`/metiers/${m.slug}`) ? "page" : undefined}
-                          className="block px-4 py-3 transition-colors hover:bg-beton"
+                          className="block px-4 py-3 transition-colors hover:bg-beton-3"
                         >
                           <span className="block font-medium">{m.name}</span>
                           <span className="block text-sm leading-snug text-encre-2">{m.summary}</span>

@@ -14,7 +14,7 @@ export default function LegalPage() {
       <PageHero crumb="Mentions légales" title="Mentions légales" />
       <section className="bg-beton">
         <div className="container-site prose-legal py-20 md:py-24">
-          <p className="border-l-2 border-vert bg-white px-5 py-4 text-encre-2">
+          <p className="border-l-2 border-ambre bg-beton-2 px-5 py-4 text-encre-2">
             Les éléments entre crochets sont à compléter par Lyrtech, et l&apos;ensemble de la page est à faire valider avant la mise en ligne.
           </p>
 
@@ -48,12 +48,6 @@ export default function LegalPage() {
           <p>
             Le logo, les textes, les illustrations et les animations de ce site appartiennent à {company.legalName}. Toute reproduction sans
             autorisation écrite est interdite.
-          </p>
-
-          <h2>Crédits photographiques</h2>
-          <p>
-            Les photographies des pages métiers sont des images d&apos;illustration issues de la banque d&apos;images Freepik. La vue du bâtiment en
-            page d&apos;accueil est une image de synthèse d&apos;illustration. Elles ne représentent pas des chantiers réalisés par {company.name}.
           </p>
 
           <h2>Données personnelles</h2>

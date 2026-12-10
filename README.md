@@ -20,8 +20,8 @@ Node.js 20.9 ou plus récent.
 
 | Route | Contenu |
 |---|---|
-| `/` | Séquence d'accueil épinglée (le bâtiment, puis une photo par métier), bande de preuves et d'engagements, métiers, méthode, contact |
-| `/metiers/courant-fort` | Photo, prestations, domaines, questions fréquentes |
+| `/` | Séquence d'accueil épinglée (l'ampoule 3D, puis chaque métier qui passe devant), bande de preuves et d'engagements, métiers, méthode, contact |
+| `/metiers/courant-fort` | Ampoule 3D avec le métier devant, prestations, domaines, questions fréquentes |
 | `/metiers/courant-faible` | Idem |
 | `/metiers/audiovisuel` | Idem |
 | `/metiers/solaire-domotique` | Idem |
@@ -77,28 +77,30 @@ public/brand/             fichiers du logo (SVG) pour les autres supports
 
 ## Charte
 
-Sobre et architecturale : fonds béton clair et vert profond, filets fins, angles vifs (2 px), beaucoup d'air, photographie réelle.
+Sombre et cinématographique : fond vert presque noir, texte clair, une seule source de lumière (le filament, ambre), lime de la marque pour l'action principale, angles vifs (2 px).
 
 | Rôle | Couleur |
 |---|---|
-| Fond béton clair (et ses deux nuances) | `#ECEDEA` · `#E1E3DF` · `#C9CCC6` |
-| Vert profond (sections sombres, pied de page) | `#0A2A21` |
-| Texte vert encre (et texte secondaire) | `#0E2A22` · `#4A5E56` |
-| Vert Lyrtech (boutons) | `#0B4F3A` |
-| Lime : logo uniquement | `#B5D334` |
-| Repère des métiers : une seule teinte | `#0A2A21` |
+| Fond (et ses deux nuances) | `#06110D` · `#0A1A14` · `#1C3028` |
+| Sections contrastées, pied de page | `#0B2019` |
+| Texte (et texte secondaire) | `#EEF2ED` · `#A3B3AA` |
+| Lime : boutons principaux, logo | `#B5D334` |
+| Ambre du filament : repères, pictogrammes, filets | `#F0B062` |
 
-Police : Archivo (variable, chasse 75 à 100 %), auto-hébergée et réduite aux caractères latins et français (`src/app/fonts`). Titres semi-condensés, texte courant en chasse normale. Boutons rectangulaires, vert plein ou blanc, sans pictogramme.
+Police : Archivo (variable, chasse 75 à 100 %), auto-hébergée et réduite aux caractères latins et français (`src/app/fonts`). Titres semi-condensés, texte courant en chasse normale. Boutons rectangulaires, lime plein ou contour clair, sans pictogramme.
 
-## Images et performances
+## Scène 3D
 
-Le site n'utilise plus de 3D temps réel : three.js et ses dépendances ont été retirés.
+Une seule scène temps réel, fixée derrière tout le site (`src/components/stage/`) : une ampoule à filament suspendue à son câble, modélisée à l'échelle (globe de 6 cm, culot E27, douille en bakélite), et les quatre métiers en plaques de verre qui gravitent autour.
 
-- **Hero** : cinq images se succèdent au défilement (`src/components/home/HeroSequence.tsx`). La première (`public/photos/batiment.webp`) est un rendu photoréaliste d'illustration, préchargé ; les quatre suivantes sont les photos des métiers, chargées ensuite.
-- **Photos des métiers** : `public/photos/*.webp`, déclarées dans `src/content/site.ts` (`photo.src`, `photo.alt`, `photo.position` pour le cadrage). Ce sont des photos de banque d'images (Freepik, licence gratuite avec attribution) en attendant les photos de chantiers Lyrtech.
+- **Comment la page la pilote** : un élément porte `data-stage`. `hero` (avec `data-steps`) fait défiler les métiers un par un, `metier:<slug>` met ce métier devant, `contact` et `page` placent l'ampoule sur le côté. Les sections à fond plein la recouvrent : elle ne calcule alors plus rien.
+- **Réalisme** : verre en transmission, laiton et bakélite, environnement de studio généré, halo (bloom), mur de fond qui reçoit la lumière. Réglages dans `engine.ts` (`poseFor` pour les positions, intensités dans la boucle `frame`).
+- **Vie** : mise sous tension au chargement, léger balancement au défilement et au pointeur.
+- **Poids** : three.js seul (sans React Three Fiber), chargé après l'affichage de la page. Aucun modèle ni texture à télécharger : tout est généré.
+- **Repli** : sans carte graphique (rendu logiciel) ou si le chargement échoue, l'image `public/stage/ampoule.webp` prend la place. `?gpu=none` force ce repli, `?gpu=on` force la 3D. Si la cadence chute, la résolution baisse d'elle-même.
+- **Animations réduites** : pas de balancement ni de séquence épinglée.
+- Pictogrammes des métiers : `src/content/icons.ts` (les mêmes tracés dans la page et sur les plaques).
 - **Preuves et engagements** : `proofs` et `engagements` dans `src/content/site.ts`. Une preuve sans valeur s'affiche « À fournir ».
-- **Réalisations** : `projects` est vide tant que les vrais chantiers ne sont pas fournis ; la page l'annonce, n'est pas indexée et sort du menu. Elle revient d'elle-même dès qu'une fiche est ajoutée.
-- **FAQ** : `faq` de chaque métier, affichée sur sa page avec ses données structurées (`FAQPage`, `Service`).
-- **Versions** : `deploymentId` (dans `next.config.ts`) force un rechargement complet si un onglet resté ouvert reçoit une page d'une nouvelle version.
-- Durée de la séquence d'accueil : hauteur `460svh` dans `HeroSequence.tsx`.
+- **Réalisations** : `projects` est vide tant que les vrais chantiers ne sont pas fournis ; la page l'annonce, n'est pas indexée et sort du menu.
+- **FAQ** : `faq` de chaque métier, avec ses données structurées (`FAQPage`, `Service`).
 

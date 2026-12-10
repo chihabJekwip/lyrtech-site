@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ContactCta } from "@/components/home/ContactCta";
 import { MethodeSection, MetiersSection } from "@/components/home/Sections";
@@ -55,9 +54,9 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
 
   return (
     <>
-      <section className="border-b border-beton-3 bg-beton pb-20 pt-32 md:pb-28 md:pt-36">
-        <div className="container-site grid items-center gap-x-14 gap-y-14 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+      <section data-stage={`metier:${metier.slug}`} className="border-b border-beton-3 pb-20 pt-32 md:pb-28 md:pt-36 lg:flex lg:min-h-svh lg:flex-col lg:justify-center">
+        <div className="container-site">
+          <div className="max-w-2xl lg:max-w-[50%]">
             <Breadcrumb items={[{ label: "Métiers", href: "/#metiers" }, { label: metier.name }]} />
             <p className="mt-10 flex items-center gap-3 font-medium">
               <span className="h-[2px] w-7" style={{ backgroundColor: metier.color }} aria-hidden="true" />
@@ -71,22 +70,6 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
                 Appeler le {company.phoneDisplay}
               </ButtonLink>
             </div>
-          </div>
-          <div className="lg:col-span-6">
-            <figure>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-beton-2">
-                <Image
-                  src={metier.photo.src}
-                  alt={metier.photo.alt}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 46vw, 100vw"
-                  style={{ objectPosition: metier.photo.position }}
-                  className="object-cover"
-                />
-              </div>
-              <figcaption className="mt-3 text-sm text-encre-2">Photo d&apos;illustration</figcaption>
-            </figure>
           </div>
         </div>
       </section>

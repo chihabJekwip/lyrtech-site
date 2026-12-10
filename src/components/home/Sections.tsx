@@ -14,7 +14,7 @@ export function ProofSection() {
         </h2>
         <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {proofs.map((p) => (
-            <div key={p.label} className="border-t-2 border-profond pt-5">
+            <div key={p.label} className="border-t border-ambre/70 pt-5">
               <dt className="font-medium">{p.label}</dt>
               <dd className={`mt-2 ${p.value ? "text-heading" : "text-encre-2"}`}>{p.value || "À fournir"}</dd>
               {p.note ? <dd className="mt-1 text-sm text-encre-2">{p.note}</dd> : null}
@@ -49,10 +49,10 @@ export function MetiersSection({ exclude }: { exclude?: MetierSlug }) {
                 : "Une seule équipe pour l'énergie, les réseaux, le son et l'image, le solaire et la domotique. Les corps d'état se parlent dès la conception, et vous n'avez qu'un interlocuteur."
             }
           />
-          <ul className={`mt-16 grid gap-x-10 gap-y-16 sm:grid-cols-2 ${list.length === 3 ? "lg:grid-cols-3" : ""}`}>
+          <ul className={`mt-16 grid gap-5 sm:grid-cols-2 ${list.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
             {list.map((m) => (
               <li key={m.slug}>
-                <TradeCard metier={m} sizes={list.length === 3 ? "(min-width: 1024px) 28vw, (min-width: 640px) 50vw, 100vw" : undefined} />
+                <TradeCard metier={m} />
               </li>
             ))}
           </ul>

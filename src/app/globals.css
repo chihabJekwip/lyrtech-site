@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
-/* Charte Lyrtech : sobre et architecturale
-   - béton clair / vert profond en alternance
-   - vert encre pour le texte, vert Lyrtech pour l'action principale
-   - lime réservé aux voyants et au câble sous tension
-   - couleurs d'énergie (fort, faible, av, solaire) : uniquement dans la 3D et ses repères */
+/* Charte Lyrtech : sombre et cinématographique
+   - fond vert presque noir, texte clair
+   - une seule source de lumière : le filament de l'ampoule (ambre)
+   - lime de la marque réservé à l'action principale */
 @theme {
-  --color-beton: #ecedea;
-  --color-beton-2: #e1e3df;
-  --color-beton-3: #c9ccc6;
-  --color-encre: #0e2a22;
-  --color-encre-2: #4a5e56;
-  --color-profond: #0a2a21;
+  --color-beton: #06110d;
+  --color-beton-2: #0a1a14;
+  --color-beton-3: #1c3028;
+  --color-encre: #eef2ed;
+  --color-encre-2: #a3b3aa;
+  --color-profond: #0b2019;
   --color-profond-2: #0f3a2e;
   --color-brume: #a9bdb4;
-  --color-vert: #0b4f3a;
+  --color-vert: #c6e04e;
   --color-vert-2: #0a3f2f;
   --color-lime: #b5d334;
-  --color-fort: #e8a23a;
-  --color-faible: #3fa3e0;
-  --color-av: #8f7cf0;
-  --color-solaire: #9cbf2a;
+  --color-ambre: #f0b062;
+  --color-nuit: #06110d;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -46,8 +43,8 @@
   }
 
   ::selection {
-    background: var(--color-vert);
-    color: #fff;
+    background: var(--color-lime);
+    color: var(--color-nuit);
   }
 
   :focus-visible {
@@ -132,12 +129,34 @@
     text-decoration-color: currentColor;
   }
 
+  /* Scène 3D fixée derrière le contenu */
+  .stage-still {
+    position: absolute;
+    inset: 0;
+    background: url("/stage/ampoule.webp") no-repeat 50% 8% / auto 46svh;
+    mask-image: radial-gradient(ellipse 70% 30% at 50% 25%, #000 55%, transparent);
+  }
+
+  .stage-shade {
+    background: linear-gradient(to bottom, transparent 40%, color-mix(in oklab, var(--color-beton) 82%, transparent) 62%);
+  }
+
+  @media (min-width: 64rem) {
+    .stage-still {
+      background-position: 82% 50%;
+      background-size: auto 92svh;
+      mask-image: radial-gradient(ellipse 24% 52% at 74% 48%, #000 55%, transparent);
+    }
+
+    .stage-shade {
+      background: linear-gradient(to right, color-mix(in oklab, var(--color-beton) 78%, transparent) 0%, color-mix(in oklab, var(--color-beton) 40%, transparent) 38%, transparent 58%);
+    }
+  }
+
   /* Étapes de la séquence d'accueil */
-  /* Hero partagé : colonne de texte sur fond plein, maquette à droite (en haut sur mobile) */
   .hero-frame {
     --stage-h: clamp(13rem, 44svh, 26rem);
     --hero-text: 28rem;
-    --hero-split: calc(max(0px, (100% - 84rem) / 2) + clamp(1.25rem, 4vw, 3rem) + var(--hero-text) + 3.5rem);
   }
 
   @media (min-width: 80rem) {

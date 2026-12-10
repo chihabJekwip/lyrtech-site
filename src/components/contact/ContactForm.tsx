@@ -29,7 +29,7 @@ function validate(form: FormData): Field[] {
 }
 
 const inputBase =
-  "mt-2 block w-full rounded-[2px] border-0 bg-white px-4 py-3 text-encre ring-1 ring-inset ring-beton-3 placeholder:text-encre-2/70 hover:ring-encre/40 focus:outline-none focus:ring-2 focus:ring-vert aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#b42318]";
+  "mt-2 block w-full rounded-[2px] border-0 bg-beton-2 px-4 py-3 text-encre ring-1 ring-inset ring-beton-3 placeholder:text-encre-2/70 hover:ring-encre/40 focus:outline-none focus:ring-2 focus:ring-vert aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#b42318]";
 
 export function ContactFormWithParams() {
   const params = useSearchParams();
@@ -84,7 +84,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
 
   if (status === "sent") {
     return (
-      <div role="status" className="border-l-2 border-vert bg-white px-8 py-7">
+      <div role="status" className="border-l-2 border-ambre bg-beton-2 px-8 py-7">
         <p className="flex items-center gap-2.5 text-encre-2">
           <span className="inline-block size-1.5 rounded-full bg-lime shadow-[0_0_10px_#b5d334]" aria-hidden="true" />
           Demande reçue
@@ -180,7 +180,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           ].map(([value, label]) => (
             <label
               key={value}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-white px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-vert has-[:checked]:text-white has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-beton-2 px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-vert has-[:checked]:text-white has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
             >
               <input type="radio" name="building" value={value} className="sr-only" />
               {label}
@@ -195,7 +195,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           {metiers.map((m) => (
             <label
               key={m.slug}
-              className="inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] bg-white px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:ring-2 has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
+              className="inline-flex cursor-pointer items-center gap-2.5 rounded-[2px] bg-beton-2 px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:ring-2 has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
             >
               <input
                 type="checkbox"
@@ -242,7 +242,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       </div>
 
       {status === "error" ? (
-        <div role="alert" className="border-l-2 border-[#b42318] bg-white px-6 py-5">
+        <div role="alert" className="border-l-2 border-[#b42318] bg-beton-2 px-6 py-5">
           <div>
             <p className="font-medium">La demande n&apos;est pas partie : le service d&apos;envoi ne répond pas.</p>
             <p className="mt-1 text-encre-2">

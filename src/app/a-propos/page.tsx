@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ContactCta } from "@/components/home/ContactCta";
 import { MethodeSection, MetiersSection } from "@/components/home/Sections";
 import { PageHero } from "@/components/ui/PageHero";
@@ -28,18 +27,6 @@ export default function AboutPage() {
         crumb="À propos"
         title="Un seul interlocuteur pour tous les réseaux du bâtiment."
         intro="Lyrtech SARL réunit le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique. La même équipe suit votre projet, de la première visite à la mise en service."
-        aside={
-          <div className="relative aspect-[4/5] max-h-[34rem] w-full overflow-hidden rounded-[2px] bg-beton-2">
-            <Image
-              src="/photos/batiment.webp"
-              alt="Vue d'illustration d'une villa et d'un immeuble de bureaux"
-              fill
-              priority
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        }
       />
 
       <section aria-labelledby="bref-titre" className="bg-beton">
