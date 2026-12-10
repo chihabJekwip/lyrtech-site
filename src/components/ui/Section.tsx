@@ -1,13 +1,3 @@
-import type { ReactNode } from "react";
-
-export type RailSide = "left" | "right";
-
-/** Colonne de contenu. Avec `rail`, une gouttière est réservée (à partir de lg) pour le passage du câble. */
-export function RailColumn({ children, rail, className = "" }: { children: ReactNode; rail?: RailSide; className?: string }) {
-  const pad = rail === "left" ? "lg:pl-36" : rail === "right" ? "lg:pr-36" : "";
-  return <div className={`relative ${pad} ${className}`}>{children}</div>;
-}
-
 interface HeadProps {
   id?: string;
   title: string;

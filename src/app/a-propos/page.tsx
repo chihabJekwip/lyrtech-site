@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 const facts = [
   { label: "Raison sociale", value: company.legalName },
   { label: "Siège", value: `${company.address.street}, ${company.address.locality}, ${company.address.city}` },
-  { label: "Création", value: "[Année de création]" },
-  { label: "Équipe", value: "[Nombre de collaborateurs et métiers représentés]" },
+  { label: "Création", value: "À fournir" },
+  { label: "Équipe", value: "À fournir" },
   { label: "Zone d'intervention", value: company.serviceArea },
 ];
 
@@ -29,10 +29,10 @@ export default function AboutPage() {
         title="Un seul interlocuteur pour tous les réseaux du bâtiment."
         intro="Lyrtech SARL réunit le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique. La même équipe suit votre projet, de la première visite à la mise en service."
         aside={
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-beton-2">
+          <div className="relative aspect-[4/5] max-h-[34rem] w-full overflow-hidden rounded-[2px] bg-beton-2">
             <Image
-              src="/renders/maquette.webp"
-              alt="Rendu 3D d'une villa et d'un immeuble de bureaux, avec leurs réseaux électriques, informatiques, audiovisuels et solaires"
+              src="/photos/batiment.webp"
+              alt="Vue d'illustration d'une villa et d'un immeuble de bureaux"
               fill
               priority
               sizes="(min-width: 1024px) 40vw, 100vw"

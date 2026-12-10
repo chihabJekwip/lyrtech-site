@@ -50,6 +50,12 @@ export default function LegalPage() {
             autorisation écrite est interdite.
           </p>
 
+          <h2>Crédits photographiques</h2>
+          <p>
+            Les photographies des pages métiers sont des images d&apos;illustration issues de la banque d&apos;images Freepik. La vue du bâtiment en
+            page d&apos;accueil est une image de synthèse d&apos;illustration. Elles ne représentent pas des chantiers réalisés par {company.name}.
+          </p>
+
           <h2>Données personnelles</h2>
           <p>
             Les informations envoyées par le formulaire de contact (nom, téléphone, e-mail, ville, description du projet) servent uniquement à

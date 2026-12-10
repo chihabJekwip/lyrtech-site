@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { metiers } from "@/content/site";
@@ -31,17 +30,6 @@ export default function NotFound() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="lg:col-span-6">
-          <Image
-            src="/renders/debranche.webp"
-            alt="Fiche électrique débranchée de sa prise murale"
-            width={940}
-            height={750}
-            priority
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            className="mx-auto h-auto w-full max-w-xl"
-          />
         </div>
       </div>
     </section>

@@ -1,34 +1,21 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import type { HeroSignals } from "@/components/three/HeroScene";
-import { SceneBoundary } from "@/components/three/SceneBoundary";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { metierLinkLabel, metiers, type Metier } from "@/content/site";
-import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { detectGpuTier, type GpuTier } from "@/lib/gpu";
 
-const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
 
 /** La progression va de 0 (hero) à 5 : une unité par métier, plus l'arrivée */
 const STEPS = 5;
 
-/** Rendus fixes de la maquette, un par étape : affichés pendant le chargement, ou à la place de la 3D */
-const STILLS = [0, 1, 2, 3, 4].map((i) => `/renders/hero-${i}.webp`);
-
-let tierCache: GpuTier | null = null;
-/** Niveau graphique de la machine ; « ?gpu=high|low|none » le force (vérifications) */
-function readTier() {
-  if (tierCache) return tierCache;
-  const forced = new URLSearchParams(window.location.search).get("gpu");
-  tierCache = forced === "high" || forced === "low" || forced === "none" ? forced : detectGpuTier(window.matchMedia("(pointer: coarse)").matches);
-  return tierCache;
-}
-const noSubscribe = () => () => {};
+/** Une image par étape : le bâtiment, puis une photo par métier */
+const STILLS = [
+  { src: "/photos/batiment.webp", position: "50% 50%" },
+  ...metiers.map((m) => ({ src: m.photo.src, position: m.photo.position })),
+];
 
 function Intro() {
   return (
@@ -72,7 +59,7 @@ function StepContent({ metier, index }: { metier: Metier; index: number }) {
   );
 }
 
-/** Zone de la maquette : à droite sur ordinateur, en haut sur mobile */
+/** Zone image : à droite sur ordinateur, en haut sur mobile */
 function Stage({ children }: { children: ReactNode }) {
   return (
     <div
@@ -86,16 +73,10 @@ function Stage({ children }: { children: ReactNode }) {
 
 export function HeroSequence() {
   const sectionRef = useRef<HTMLElement>(null);
-  const signals = useRef<HeroSignals>({ target: 0, px: 0, py: 0 });
   const [active, setActive] = useState(0);
-  const [ready, setReady] = useState(false);
   const reduced = useReducedMotion();
-  const tier = useSyncExternalStore(noSubscribe, readTier, () => null);
-  const visible = useInView(sectionRef, { rootMargin: "160px" });
-  const webgl = !reduced && (tier === "high" || tier === "low");
-  const onReady = useCallback(() => setReady(true), []);
 
-  // Le défilement pilote la progression et réveille le rendu 3D (qui ne calcule rien au repos)
+  // Le défilement pilote l'étape affichée
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || reduced) return;
@@ -106,10 +87,6 @@ export function HeroSequence() {
       const total = el.offsetHeight - window.innerHeight;
       const progress = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
       const p = progress * STEPS;
-      if (p !== signals.current.target) {
-        signals.current.target = p;
-        signals.current.wake?.();
-      }
       const index = p < 0.55 ? 0 : Math.min(4, Math.max(1, Math.round(p)));
       setActive((prev) => (prev === index ? prev : index));
     };
@@ -134,35 +111,23 @@ export function HeroSequence() {
     window.scrollTo({ top, behavior: "smooth" });
   };
 
-  // Images fixes : la première sert d'affiche le temps que la 3D se charge ; sans 3D, elles suivent les étapes.
-  // Les quatre suivantes ne sont montées qu'une fois l'absence de 3D confirmée, pour ne pas les télécharger pour rien.
-  const followSteps = tier !== null && !webgl && !reduced;
-  const stills = STILLS.map((src, i) => {
-    if (i > 0 && !followSteps) return null;
-    const shown = webgl ? !ready : i === (followSteps ? active : 0);
-    return (
-      <Image
-        key={src}
-        src={src}
-        alt=""
-        fill
-        priority={i === 0}
-        sizes="(min-width: 1024px) 60vw, 100vw"
-        className={`object-cover transition-opacity duration-700 ${shown ? "opacity-100" : "opacity-0"}`}
-      />
-    );
-  });
-
+  // Une image par étape : le bâtiment, puis une photo par métier. Seule la première est chargée en priorité.
   const stage = (
     <Stage>
-      {stills}
-      {webgl ? (
-        <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
-          <SceneBoundary>
-            <HeroScene signals={signals} active={visible} still={false} quality={tier === "high" ? "high" : "low"} onReady={onReady} />
-          </SceneBoundary>
-        </div>
-      ) : null}
+      {STILLS.map((still, i) => (
+        <Image
+          key={still.src}
+          src={still.src}
+          alt=""
+          fill
+          priority={i === 0}
+          loading={i === 0 ? undefined : "lazy"}
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          style={{ objectPosition: still.position }}
+          className={`object-cover transition-opacity duration-700 ${i === (reduced ? 0 : active) ? "opacity-100" : "opacity-0"}`}
+        />
+      ))}
+      <span className="absolute bottom-3 right-4 bg-beton/85 px-2 py-1 text-xs text-encre-2">Image d&apos;illustration</span>
     </Stage>
   );
 
@@ -194,7 +159,7 @@ export function HeroSequence() {
   }
 
   return (
-    <section ref={sectionRef} className="relative bg-beton" style={{ height: "560svh" }} aria-label="Présentation de Lyrtech et de ses quatre métiers">
+    <section ref={sectionRef} className="relative bg-beton" style={{ height: "460svh" }} aria-label="Présentation de Lyrtech et de ses quatre métiers">
       <div className="hero-frame sticky top-0 h-svh min-h-[34rem] overflow-hidden">
         {stage}
         {rule}
@@ -214,7 +179,7 @@ export function HeroSequence() {
         <div className="hero-step pointer-events-none absolute inset-x-0 bottom-8 hidden lg:block" data-active={active === 0} aria-hidden="true">
           <p className="container-site flex items-center gap-3 text-sm text-encre-2">
             <span className="h-px w-8 bg-encre/40" />
-            Faites défiler pour mettre le bâtiment sous tension
+            Faites défiler pour parcourir les quatre métiers
           </p>
         </div>
 

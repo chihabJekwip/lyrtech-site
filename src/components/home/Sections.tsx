@@ -1,22 +1,45 @@
 import Link from "next/link";
-import { CableStop, CableVia } from "@/components/cable/CableStop";
 import { ProjectCard } from "@/components/realisations/ProjectCard";
-import { RailColumn, SectionHead } from "@/components/ui/Section";
+import { SectionHead } from "@/components/ui/Section";
 import { TradeCard } from "@/components/ui/TradeCard";
-import { methode, metiers, projects, type MetierSlug } from "@/content/site";
+import { engagements, methode, metiers, projects, proofs, type MetierSlug } from "@/content/site";
 
-/*
- * Sections partagées. Avec `cable`, chaque section accueille un arrêt du câble dans sa gouttière
- * et une rangée de passage dans son espace bas, où le câble change de côté.
- */
+/** Bande de preuves sous le hero : ce qui se vérifie, puis ce à quoi Lyrtech s'engage */
+export function ProofSection() {
+  return (
+    <section aria-labelledby="preuves-titre" className="border-y border-beton-3 bg-beton-2">
+      <div className="container-site py-20 md:py-24">
+        <h2 id="preuves-titre" className="sr-only">
+          Garanties et engagements
+        </h2>
+        <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {proofs.map((p) => (
+            <div key={p.label} className="border-t-2 border-profond pt-5">
+              <dt className="font-medium">{p.label}</dt>
+              <dd className={`mt-2 ${p.value ? "text-heading" : "text-encre-2"}`}>{p.value || "À fournir"}</dd>
+              {p.note ? <dd className="mt-1 text-sm text-encre-2">{p.note}</dd> : null}
+            </div>
+          ))}
+        </dl>
+        <ul className="mt-16 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {engagements.map((e) => (
+            <li key={e.title}>
+              <h3 className="text-heading">{e.title}</h3>
+              <p className="mt-2 text-encre-2">{e.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-export function MetiersSection({ cable = false, exclude }: { cable?: boolean; exclude?: MetierSlug }) {
+export function MetiersSection({ exclude }: { exclude?: MetierSlug }) {
   const list = exclude ? metiers.filter((m) => m.slug !== exclude) : metiers;
   return (
     <section id="metiers" aria-labelledby="metiers-titre" className="scroll-mt-18 bg-beton">
       <div className="container-site py-28 md:py-36">
-        <RailColumn rail={cable ? "left" : undefined}>
-          {cable ? <CableStop kind="connecteur" side="left" /> : null}
+        <div>
           <SectionHead
             id="metiers-titre"
             title={exclude ? "Les autres métiers de Lyrtech" : "Quatre métiers, une seule installation."}
@@ -33,19 +56,17 @@ export function MetiersSection({ cable = false, exclude }: { cable?: boolean; ex
               </li>
             ))}
           </ul>
-          {cable ? <CableVia className="-bottom-18" /> : null}
-        </RailColumn>
+        </div>
       </div>
     </section>
   );
 }
 
-export function MethodeSection({ cable = false }: { cable?: boolean }) {
+export function MethodeSection() {
   return (
     <section aria-labelledby="methode-titre" className="bg-profond text-white">
       <div className="container-site py-28 md:py-36">
-        <RailColumn rail={cable ? "right" : undefined}>
-          {cable ? <CableStop kind="disjoncteur" side="right" dark /> : null}
+        <div>
           <SectionHead
             id="methode-titre"
             dark
@@ -61,19 +82,18 @@ export function MethodeSection({ cable = false }: { cable?: boolean }) {
               </li>
             ))}
           </ol>
-          {cable ? <CableVia className="-bottom-18" /> : null}
-        </RailColumn>
+        </div>
       </div>
     </section>
   );
 }
 
-export function ProjectsTeaser({ cable = false }: { cable?: boolean }) {
+export function ProjectsTeaser() {
+  if (projects.length === 0) return null;
   return (
     <section aria-labelledby="realisations-titre" className="bg-beton">
       <div className="container-site py-28 md:py-36">
-        <RailColumn rail={cable ? "left" : undefined}>
-          {cable ? <CableStop kind="prolongateur" side="left" /> : null}
+        <div>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <SectionHead
               id="realisations-titre"
@@ -91,7 +111,7 @@ export function ProjectsTeaser({ cable = false }: { cable?: boolean }) {
               </li>
             ))}
           </ul>
-        </RailColumn>
+        </div>
       </div>
     </section>
   );

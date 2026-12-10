@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metier } from "@/content/site";
 
-/** Carte métier : rendu de l'équipement emblématique, titre et résumé */
+/** Carte métier : photo, titre et résumé */
 export function TradeCard({
   metier,
   as: Heading = "h3",
@@ -16,10 +16,11 @@ export function TradeCard({
     <Link href={`/metiers/${metier.slug}`} className="group block h-full">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-beton-2">
         <Image
-          src={`/renders/metier-${metier.slug}.webp`}
+          src={metier.photo.src}
           alt=""
           fill
           sizes={sizes}
+          style={{ objectPosition: metier.photo.position }}
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
       </div>
