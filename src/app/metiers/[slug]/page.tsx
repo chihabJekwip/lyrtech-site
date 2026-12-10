@@ -74,47 +74,47 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
         </div>
       </section>
 
-      <section aria-labelledby="prestations-titre" className="bg-beton">
-        <div className="container-site py-28 md:py-36">
-          <SectionHead id="prestations-titre" title="Ce que nous installons" />
-          <ul className="mt-16 grid gap-x-16 md:grid-cols-2">
-            {metier.prestations.map((p) => (
-              <li key={p.title} className="border-t border-beton-3 py-8">
-                <h3 className="text-heading">{p.title}</h3>
-                <p className="mt-3 max-w-md text-encre-2">{p.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section aria-labelledby="domaines-titre" className="bg-beton-2">
-        <div className="container-site py-28 md:py-36">
-          <SectionHead id="domaines-titre" title="En villa comme en bureaux" />
-          <div className="mt-16 grid gap-x-16 md:grid-cols-2">
-            {domains.map((d) => (
-              <article key={d.key} className="border-t border-encre/20 py-8">
-                <h3 className="text-heading">{d.title}</h3>
-                <p className="mt-3 max-w-lg text-encre-2">{d.text}</p>
-              </article>
-            ))}
+      <section aria-labelledby="prestations-titre" data-stage="left" data-tiles="1" data-focus={metier.slug} className="stage-block">
+        <div className="container-site">
+          <div className="lg:ml-auto lg:max-w-[56%]">
+            <SectionHead id="prestations-titre" title="Ce que nous installons" />
+            <ul className="mt-14 grid gap-4 sm:grid-cols-2">
+              {metier.prestations.map((p) => (
+                <li key={p.title} className="plate lit p-7">
+                  <span className="block h-px w-10 bg-ambre" aria-hidden="true" />
+                  <h3 className="text-heading mt-6">{p.title}</h3>
+                  <p className="mt-2 text-encre-2">{p.text}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="faq-titre" className="bg-beton">
-        <div className="container-site grid gap-x-16 gap-y-12 py-28 md:py-36 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <SectionHead id="faq-titre" title="Questions fréquentes" />
+      <section aria-labelledby="domaines-titre" data-stage="right" className="stage-block">
+        <div className="container-site">
+          <div className="lg:max-w-[52%]">
+            <SectionHead id="domaines-titre" title="En villa comme en bureaux" />
+            <div className="mt-12">
+              {domains.map((d) => (
+                <article key={d.key} className="lit border-t border-encre/20 py-8">
+                  <h3 className="text-heading">{d.title}</h3>
+                  <p className="mt-3 max-w-lg text-encre-2">{d.text}</p>
+                </article>
+              ))}
+            </div>
+            <h2 id="faq-titre" className="text-heading mt-16 text-ambre">
+              Questions fréquentes
+            </h2>
+            <dl className="mt-6 border-t border-beton-3">
+              {metier.faq.map((f) => (
+                <div key={f.q} className="lit border-b border-beton-3 py-7">
+                  <dt className="text-heading">{f.q}</dt>
+                  <dd className="mt-3 max-w-2xl text-encre-2">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="border-t border-beton-3 lg:col-span-8">
-            {metier.faq.map((f) => (
-              <div key={f.q} className="border-b border-beton-3 py-7">
-                <dt className="text-heading">{f.q}</dt>
-                <dd className="mt-3 max-w-2xl text-encre-2">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
 

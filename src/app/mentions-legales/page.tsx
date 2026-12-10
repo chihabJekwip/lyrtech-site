@@ -12,7 +12,7 @@ export default function LegalPage() {
   return (
     <>
       <PageHero crumb="Mentions légales" title="Mentions légales" />
-      <section className="bg-beton">
+      <section data-stage="off" className="bg-beton">
         <div className="container-site prose-legal py-20 md:py-24">
           <p className="border-l-2 border-ambre bg-beton-2 px-5 py-4 text-encre-2">
             Les éléments entre crochets sont à compléter par Lyrtech, et l&apos;ensemble de la page est à faire valider avant la mise en ligne.
@@ -38,9 +38,6 @@ export default function LegalPage() {
             E-mail : {company.email}
           </p>
 
-          <h2>Directeur de la publication</h2>
-          <p>[Nom et fonction]</p>
-
           <h2>Hébergement</h2>
           <p>Vercel Inc. (vercel.com).</p>
 
@@ -58,11 +55,11 @@ export default function LegalPage() {
           <p>
             Conformément à la loi n° 09-08 relative à la protection des personnes physiques à l&apos;égard du traitement des données à caractère
             personnel, vous disposez d&apos;un droit d&apos;accès, de rectification et d&apos;opposition. Pour l&apos;exercer, écrivez à{" "}
-            {company.email}. [Numéro de déclaration ou d&apos;autorisation CNDP, le cas échéant.]
+            {company.email}.
           </p>
 
           <h2>Cookies</h2>
-          <p>Ce site n&apos;utilise pas de cookies publicitaires ni de traceurs de mesure d&apos;audience. [À mettre à jour si un outil de statistiques est ajouté.]</p>
+          <p>Ce site n&apos;utilise pas de cookies publicitaires ni de traceurs de mesure d&apos;audience.</p>
         </div>
       </section>
     </>

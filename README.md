@@ -93,14 +93,16 @@ Police : Archivo (variable, chasse 75 à 100 %), auto-hébergée et réduite aux
 
 Une seule scène temps réel, fixée derrière tout le site (`src/components/stage/`) : une ampoule à filament suspendue à son câble, modélisée à l'échelle (globe de 6 cm, culot E27, douille en bakélite), et les quatre métiers en plaques de verre qui gravitent autour.
 
-- **Comment la page la pilote** : un élément porte `data-stage`. `hero` (avec `data-steps`) fait défiler les métiers un par un, `metier:<slug>` met ce métier devant, `contact` et `page` placent l'ampoule sur le côté. Les sections à fond plein la recouvrent : elle ne calcule alors plus rien.
+- **Comment la page la pilote** : chaque bloc porte `data-stage`. `hero` (avec `data-steps`) fait défiler les métiers un par un, `metier:<slug>` met ce métier devant, `left` et `right` placent l'ampoule d'un côté pendant que le contenu occupe l'autre (`data-tiles="1"` montre les plaques, `data-focus` en met une devant), `off` marque un bloc à fond plein : s'il couvre l'écran, la scène ne calcule plus rien.
+- **Plaques cliquables** : un lien suit chaque plaque à l'écran et mène à la page du métier. Survoler une carte métier fait passer sa plaque devant.
+- **Blocs** : plaques de verre (`.plate`), câble de la méthode (`.wire`), éléments qui s'éclairent en entrant dans l'écran (`.lit`), dans `globals.css`.
 - **Réalisme** : verre en transmission, laiton et bakélite, environnement de studio généré, halo (bloom), mur de fond qui reçoit la lumière. Réglages dans `engine.ts` (`poseFor` pour les positions, intensités dans la boucle `frame`).
 - **Vie** : mise sous tension au chargement, léger balancement au défilement et au pointeur.
 - **Poids** : three.js seul (sans React Three Fiber), chargé après l'affichage de la page. Aucun modèle ni texture à télécharger : tout est généré.
 - **Repli** : sans carte graphique (rendu logiciel) ou si le chargement échoue, l'image `public/stage/ampoule.webp` prend la place. `?gpu=none` force ce repli, `?gpu=on` force la 3D. Si la cadence chute, la résolution baisse d'elle-même.
 - **Animations réduites** : pas de balancement ni de séquence épinglée.
 - Pictogrammes des métiers : `src/content/icons.ts` (les mêmes tracés dans la page et sur les plaques).
-- **Preuves et engagements** : `proofs` et `engagements` dans `src/content/site.ts`. Une preuve sans valeur s'affiche « À fournir ».
+- **Engagements** : `engagements` dans `src/content/site.ts`.
 - **Réalisations** : `projects` est vide tant que les vrais chantiers ne sont pas fournis ; la page l'annonce, n'est pas indexée et sort du menu.
 - **FAQ** : `faq` de chaque métier, avec ses données structurées (`FAQPage`, `Service`).
 

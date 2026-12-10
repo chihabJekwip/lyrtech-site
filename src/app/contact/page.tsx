@@ -20,7 +20,6 @@ const channels: { label: string; value: string; href?: string; external?: boolea
     href: company.mapsUrl,
     external: true,
   },
-  { label: "Horaires", value: company.hours },
   { label: "Zone d'intervention", value: company.serviceArea },
 ];
 
@@ -32,7 +31,7 @@ export default function ContactPage() {
         title="Demander un devis"
         intro="Quelques lignes suffisent pour démarrer : nous vous rappelons pour préciser votre besoin et organiser une visite sur place."
       />
-      <section aria-label="Formulaire et coordonnées" className="bg-beton">
+      <section aria-label="Formulaire et coordonnées" data-stage="off" className="bg-beton">
         <div className="container-site grid gap-x-20 gap-y-16 py-20 md:py-28 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Suspense fallback={<ContactForm />}>

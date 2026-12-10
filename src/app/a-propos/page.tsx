@@ -15,8 +15,6 @@ export const metadata: Metadata = {
 const facts = [
   { label: "Raison sociale", value: company.legalName },
   { label: "Siège", value: `${company.address.street}, ${company.address.locality}, ${company.address.city}` },
-  { label: "Création", value: "À fournir" },
-  { label: "Équipe", value: "À fournir" },
   { label: "Zone d'intervention", value: company.serviceArea },
 ];
 
@@ -29,16 +27,16 @@ export default function AboutPage() {
         intro="Lyrtech SARL réunit le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique. La même équipe suit votre projet, de la première visite à la mise en service."
       />
 
-      <section aria-labelledby="bref-titre" className="bg-beton">
-        <div className="container-site grid gap-x-16 gap-y-12 py-28 md:py-36 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      <section aria-labelledby="bref-titre" data-stage="right" className="stage-block">
+        <div className="container-site grid gap-y-12 lg:max-w-none">
+          <div className="lg:max-w-[56%]">
             <SectionHead
               id="bref-titre"
               title="Lyrtech en bref"
               intro="Une société installée à Dar Bouazza, qui intervient sur les chantiers de villas, de bureaux et de commerces."
             />
           </div>
-          <dl className="border-t border-beton-3 lg:col-span-7">
+          <dl className="border-t border-beton-3 lg:max-w-[56%]">
             {facts.map((f) => (
               <div key={f.label} className="grid gap-1 border-b border-beton-3 py-5 sm:grid-cols-[12rem_1fr] sm:gap-8">
                 <dt className="text-encre-2">{f.label}</dt>

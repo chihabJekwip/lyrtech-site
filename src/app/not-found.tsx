@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <section className="bg-beton">
+    <section data-stage="off" className="bg-beton">
       <div className="container-site grid min-h-[100svh] items-center gap-x-16 gap-y-12 pb-20 pt-32 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <p className="text-encre-2">Erreur 404</p>

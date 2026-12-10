@@ -15,6 +15,10 @@ export interface StageOptions {
   icons: string[][];
   slugs: string[];
   reduced: boolean;
+  /** Liens posés sur les plaques : la scène les déplace à chaque image */
+  anchors: HTMLElement[];
+  /** Plaque survolée (-1 : aucune), tenue à jour par les liens */
+  ui: { hover: number };
   onReady: () => void;
 }
 
@@ -125,19 +129,26 @@ function glowTexture() {
   return t;
 }
 
-function poseFor(key: string, p: number, slugs: string[], narrow: boolean): Pose {
+/** Où placer l'ampoule selon la fenêtre de la page (élément [data-stage]) et la largeur de l'écran */
+function poseFor(el: HTMLElement | null, p: number, slugs: string[], narrow: boolean): Pose {
+  const key = el?.dataset.stage ?? "ambient";
+  const corner: Pose = { fx: 0.86, fy: 0.14, scale: 0.4, power: 0.5, focus: -1, tiles: 0 };
   if (key === "hero") {
     const step = p < 0.55 ? 0 : clamp(Math.round(p), 1, 4);
     const out = clamp((p - 4.45) / 0.55, 0, 1);
     if (narrow) return { fx: 0.5, fy: 0.215 - out * 0.1, scale: 0.6, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
-    return { fx: step ? 0.72 : 0.7, fy: 0.5 - out * 0.08, scale: step ? 0.86 : 1, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
+    return { fx: step ? 0.72 : 0.7, fy: 0.5 - out * 0.06, scale: step ? 0.86 : 1, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
   }
-  if (key.startsWith("metier:")) {
-    const focus = slugs.indexOf(key.slice(7));
-    return narrow ? { fx: 0.84, fy: 0.15, scale: 0.42, power: 0.5, focus, tiles: 0 } : { fx: 0.75, fy: 0.5, scale: 0.8, power: 1, focus, tiles: 1 };
+  if (narrow) return corner;
+  if (key.startsWith("metier:")) return { fx: 0.75, fy: 0.5, scale: 0.8, power: 1, focus: slugs.indexOf(key.slice(7)), tiles: 1 };
+  if (key === "contact") return { fx: 0.77, fy: 0.46, scale: 0.8, power: 1.3, focus: -1, tiles: 0.7 };
+  if (key === "left" || key === "right") {
+    const hovered = slugs.indexOf(document.documentElement.dataset.stageFocus ?? "");
+    const focus = el?.dataset.focus ? slugs.indexOf(el.dataset.focus) : hovered;
+    return { fx: key === "left" ? 0.25 : 0.8, fy: 0.5, scale: 0.74, power: Number(el?.dataset.power ?? 1), focus, tiles: Number(el?.dataset.tiles ?? 0) };
   }
-  if (key === "contact") return narrow ? { fx: 0.84, fy: 0.2, scale: 0.42, power: 0.6, focus: -1, tiles: 0 } : { fx: 0.77, fy: 0.46, scale: 0.78, power: 1.25, focus: -1, tiles: 0.7 };
-  return narrow ? { fx: 0.86, fy: 0.14, scale: 0.4, power: 0.45, focus: -1, tiles: 0 } : { fx: 0.8, fy: 0.42, scale: 0.66, power: 0.9, focus: -1, tiles: 0.6 };
+  if (key === "page") return { fx: 0.8, fy: 0.42, scale: 0.66, power: 0.9, focus: -1, tiles: 0.6 };
+  return { fx: 0.88, fy: 0.2, scale: 0.42, power: 0.7, focus: -1, tiles: 0 };
 }
 
 export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
@@ -307,25 +318,34 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   window.addEventListener("pointermove", onPointer, { passive: true });
 
   /** Quelle fenêtre de la page laisse voir la scène, et avec quelle progression */
-  function readPage(): { key: string; p: number } | null {
+  function readPage(): { el: HTMLElement | null; p: number; covered: boolean; offTop: number } {
     const els = document.querySelectorAll<HTMLElement>("[data-stage]");
     let best: HTMLElement | null = null;
     let bestH = 0;
+    let covered = false;
+    let offTop = Infinity;
     const vh = window.innerHeight;
     for (const el of els) {
       const r = el.getBoundingClientRect();
       const visible = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (el.dataset.stage === "off") {
+        if (visible > vh * 0.92) covered = true;
+        if (visible > 0) offTop = Math.min(offTop, Math.max(r.top, 0));
+        continue;
+      }
       if (visible > bestH) {
         bestH = visible;
         best = el;
       }
     }
-    if (!best || bestH < vh * 0.12) return null;
+    if (!best || bestH < vh * 0.12) return { el: null, p: 0, covered, offTop };
     const r = best.getBoundingClientRect();
     const total = r.height - vh;
     const p = total > 0 ? clamp(-r.top / total, 0, 1) * Number(best.dataset.steps ?? 0) : 0;
-    return { key: best.dataset.stage!, p };
+    return { el: best, p, covered, offTop };
   }
+
+  const tmp = new THREE.Vector3();
 
   function frame(now: number) {
     if (disposed) return;
@@ -338,10 +358,13 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     const scrollY = window.scrollY;
     const dScroll = scrollY - lastScroll;
     lastScroll = scrollY;
-    if (!page && ready) return; // la scène est recouverte : rien à calculer
+    if (page.covered && ready) {
+      for (const link of opts.anchors) link.style.visibility = "hidden";
+      return; // la scène est recouverte : rien à calculer
+    }
 
     const narrow = camera.aspect < 0.9;
-    const goal = page ? poseFor(page.key, page.p, opts.slugs, narrow) : cur;
+    const goal = poseFor(page.el, page.p, opts.slugs, narrow);
     const k = opts.reduced ? 40 : 3.2;
     cur.fx = damp(cur.fx, goal.fx, k, dt);
     cur.fy = damp(cur.fy, goal.fy, k, dt);
@@ -388,12 +411,13 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       const want = FRONT - cur.focus * (Math.PI / 2);
       orbitTarget = want + Math.round((orbit - want) / (Math.PI * 2)) * Math.PI * 2;
       orbit = damp(orbit, orbitTarget, 3, dt);
-    } else if (!opts.reduced) {
+    } else if (!opts.reduced && opts.ui.hover < 0) {
       orbit += dt * 0.16;
     }
+    const pxPerUnit = canvas.clientHeight / (2 * HALF_H);
     tiles.forEach((t, i) => {
-      const active = cur.focus === i ? 1 : 0;
-      t.lift = damp(t.lift, active, 4, dt);
+      const active = cur.focus === i ? 1 : opts.ui.hover === i ? 0.55 : 0;
+      t.lift = damp(t.lift, active, 5, dt);
       t.vis = damp(t.vis, cur.tiles, 4, dt);
       const a = orbit + i * (Math.PI / 2);
       const radius = 6.3 + t.lift * 0.9;
@@ -406,6 +430,21 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       t.g.visible = t.vis > 0.02;
       const glowLevel = (0.34 + depth * 0.14 + t.lift * 1.9) * Math.min(1, power + 0.25);
       t.iconMat.color.setRGB(glowLevel, glowLevel * 0.78, glowLevel * 0.5);
+
+      // Le lien cliquable suit la plaque à l'écran
+      const link = opts.anchors[i];
+      if (link) {
+        let shown = t.vis > 0.5;
+        if (shown) {
+          t.g.getWorldPosition(tmp).project(camera);
+          const size = 2.8 * s * cur.scale * pxPerUnit;
+          shown = ((1 - tmp.y) / 2) * canvas.clientHeight + size / 2 < page.offTop;
+          link.style.transform = `translate(${((tmp.x + 1) / 2) * width - size / 2}px, ${((1 - tmp.y) / 2) * canvas.clientHeight - size / 2}px)`;
+          link.style.width = link.style.height = `${size}px`;
+          link.style.zIndex = String(Math.round(depth * 10) + 20);
+        }
+        link.style.visibility = shown ? "visible" : "hidden";
+      }
     });
 
     composer.render(dt);

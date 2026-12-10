@@ -11,7 +11,7 @@ async function CurrentYear() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-profond text-white">
+    <footer data-stage="off" className="border-t border-white/10 bg-profond text-white">
       <div className="container-site grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Logo className="h-11 w-auto text-white" />

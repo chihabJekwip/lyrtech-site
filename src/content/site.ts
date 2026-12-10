@@ -25,7 +25,6 @@ export const company = {
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=27%20Lot%20Kobi%20Dar%20Bouazza%20Casablanca",
   facebookUrl: "https://www.facebook.com/LYRTECH.SARL/",
   serviceArea: "Casablanca, Dar Bouazza et environs",
-  hours: "À fournir",
 } as const;
 
 export function whatsappLink(message = "Bonjour Lyrtech, je souhaite un devis pour mon projet.") {
@@ -286,14 +285,6 @@ export interface Project {
  * Une fiche utile précise : type de bâtiment, périmètre confié, lieu, année, contraintes et résultat.
  */
 export const projects: Project[] = [];
-
-/** Preuves vérifiables. Une valeur vide s'affiche « À fournir » : à compléter par Lyrtech. */
-export const proofs: { label: string; value: string; note?: string }[] = [
-  { label: "Registre de commerce et ICE", value: "", note: "Numéros publiés en clair" },
-  { label: "Assurances", value: "", note: "Responsabilité civile et décennale, assureur et numéro de police" },
-  { label: "Création", value: "", note: "Année de création de la société" },
-  { label: "Équipe", value: "", note: "Effectif et habilitations électriques" },
-];
 
 export const engagements = [
   { title: "Un seul interlocuteur", text: "La même équipe étudie, installe et met en service les quatre réseaux du bâtiment." },
