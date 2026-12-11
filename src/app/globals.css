@@ -138,7 +138,13 @@
   }
 
   .stage-shade {
-    background: linear-gradient(to bottom, transparent 40%, color-mix(in oklab, var(--color-beton) 82%, transparent) 62%);
+    background: linear-gradient(
+      to bottom,
+      transparent 30%,
+      color-mix(in oklab, var(--color-beton) 55%, transparent) 50%,
+      color-mix(in oklab, var(--color-beton) 90%, transparent) 74%,
+      var(--color-beton) 100%
+    );
   }
 
   @media (min-width: 64rem) {
@@ -265,7 +271,7 @@
    */
   @media (max-width: 63.99rem) {
     .stage-block {
-      --deck-top: 47svh;
+      --deck-top: 52svh;
       padding-block: 0 12svh;
       border-top: 0;
     }
@@ -275,8 +281,9 @@
       min-height: 100svh;
       flex-direction: column;
       justify-content: flex-end;
-      padding-top: 46svh;
+      padding-top: 50svh;
       padding-bottom: 3rem;
+      border: 0;
     }
 
     .stage-plain {
@@ -291,25 +298,67 @@
       border: 0;
     }
 
+    /* Pas de panneau : le texte est posé sur la scène, DeckFader règle son opacité */
     .deck-head,
     .deck-card {
       position: sticky;
       top: var(--deck-top);
       min-height: calc(100svh - var(--deck-top));
-      margin: 0 calc(-1 * clamp(1.25rem, 4vw, 3rem)) 62svh;
-      padding: 1.75rem clamp(1.25rem, 4vw, 3rem) 2.5rem;
+      margin: 0 0 62svh;
+      padding: 0 0 2rem;
       border: 0;
-      border-top: 1px solid color-mix(in oklab, var(--color-ambre) 55%, transparent);
       border-radius: 0;
-      background: linear-gradient(to bottom, var(--color-beton-2), var(--color-beton) 70%);
-      box-shadow: 0 -24px 48px -12px rgb(0 0 0 / 0.65);
+      background: none;
+      box-shadow: none;
       backdrop-filter: none;
       max-width: none;
+      opacity: 0;
+      will-change: opacity;
     }
 
     .deck-head {
-      margin-top: 30svh;
-      border-top-color: color-mix(in oklab, var(--color-encre) 14%, transparent);
+      margin-top: 34svh;
+    }
+
+    .deck-head .text-title,
+    h2.deck-head {
+      font-size: clamp(2rem, 9vw, 2.75rem) !important;
+      line-height: 1.02 !important;
+    }
+
+    .deck-card::before {
+      content: "";
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin-bottom: 1.25rem;
+      background: var(--color-ambre);
+      box-shadow: 0 0 12px var(--color-ambre);
+    }
+
+    .deck-card.plate > span:first-child {
+      display: none !important;
+    }
+
+    .deck-card.plate > .text-heading {
+      margin-top: 0 !important;
+    }
+
+    .deck-card .text-heading {
+      font-size: 1.875rem !important;
+      line-height: 1.08 !important;
+    }
+
+    .deck-card p,
+    .deck-card dd {
+      font-size: 1.0625rem !important;
+      color: var(--color-encre) !important;
+      opacity: 0.86;
+    }
+
+    .deck-card {
+      padding-block: 0 2rem !important;
+      border: 0 !important;
     }
 
     .deck-card > a.plate {
@@ -318,15 +367,6 @@
       background: none;
       box-shadow: none;
       backdrop-filter: none;
-    }
-
-    .deck-card .text-heading {
-      font-size: 1.5rem;
-      line-height: 1.15;
-    }
-
-    .deck-card p {
-      font-size: 1.0625rem;
     }
 
     .deck-card.lit,
@@ -350,7 +390,7 @@
 
   /* Étapes de la séquence d'accueil */
   .hero-frame {
-    --stage-h: clamp(13rem, 44svh, 26rem);
+    --stage-h: 50svh;
     --hero-text: 28rem;
   }
 

@@ -5,7 +5,7 @@ export function ContactCta({ quoteHref = "/contact" }: { quoteHref?: string }) {
   return (
     <section aria-labelledby="contact-titre" data-stage="contact" className="stage-hero border-t border-beton-3">
       <div className="container-site py-28 md:py-36 lg:flex lg:min-h-[86svh] lg:flex-col lg:justify-center">
-        <div className="max-w-xl">
+        <div data-fade className="max-w-xl">
           <h2 id="contact-titre" className="text-title">
             Parlons de votre projet.
           </h2>
@@ -21,7 +21,7 @@ export function ContactCta({ quoteHref = "/contact" }: { quoteHref?: string }) {
           </div>
         </div>
 
-        <dl className="mt-20 grid gap-x-10 gap-y-8 border-t border-beton-3 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+        <dl data-fade className="mt-20 grid gap-x-10 gap-y-8 border-t border-beton-3 pt-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <dt className="text-encre-2">Téléphone</dt>
             <dd className="mt-1.5">

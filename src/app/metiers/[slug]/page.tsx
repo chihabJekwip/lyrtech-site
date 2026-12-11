@@ -54,7 +54,7 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
   return (
     <>
       <section data-stage={`metier:${metier.slug}`} className="stage-hero border-b border-beton-3 lg:pb-28 lg:pt-36 lg:flex lg:min-h-svh lg:flex-col lg:justify-center">
-        <div className="container-site">
+        <div className="container-site" data-fade>
           <div className="max-w-2xl lg:max-w-[50%]">
             <Breadcrumb items={[{ label: "Métiers", href: "/#metiers" }, { label: metier.name }]} />
             <p className="mt-10 flex items-center gap-3 font-medium">
