@@ -1,18 +1,18 @@
 /**
  * Tout le contenu éditorial du site est ici.
- * Les valeurs entre crochets [ ... ] sont à compléter ou à valider par Lyrtech avant la mise en ligne.
+ * L'adresse du siège ne sert qu'aux mentions légales : le site n'affiche aucune zone géographique.
  */
 
 export const company = {
   name: "Lyrtech",
   legalName: "Lyrtech SARL",
   description:
-    "Lyrtech conçoit et installe l'électricité, les réseaux, l'audiovisuel, le solaire et la domotique des villas, bureaux et commerces à Casablanca.",
-  phoneDisplay: "06 07 97 30 35",
-  phoneHref: "tel:+212607973035",
-  phoneE164: "+212607973035",
-  whatsappNumber: "212607973035",
-  email: "direction.lyrtech@gmail.com",
+    "Lyrtech conçoit et installe l'électricité, les réseaux, l'audiovisuel, le solaire et la domotique des villas, bureaux et commerces.",
+  phoneDisplay: "06 61 78 26 72",
+  phoneHref: "tel:+212661782672",
+  phoneE164: "+212661782672",
+  whatsappNumber: "212661782672",
+  email: "contact@lyrtech.ma",
   address: {
     street: "27, Lot Kobi",
     locality: "Dar Bouazza",
@@ -22,9 +22,7 @@ export const company = {
     country: "MA",
     countryName: "Maroc",
   },
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=27%20Lot%20Kobi%20Dar%20Bouazza%20Casablanca",
   facebookUrl: "https://www.facebook.com/LYRTECH.SARL/",
-  serviceArea: "Casablanca, Dar Bouazza et environs",
 } as const;
 
 export function whatsappLink(message = "Bonjour Lyrtech, je souhaite un devis pour mon projet.") {
@@ -97,7 +95,7 @@ export const metiers: Metier[] = [
     seo: {
       title: "Courant fort : tableaux, distribution et éclairage",
       description:
-        "Tableaux électriques, TGBT, distribution, éclairage et mise en conformité pour villas, bureaux et commerces à Casablanca.",
+        "Tableaux électriques, TGBT, distribution, éclairage et mise en conformité pour villas, bureaux et commerces.",
     },
   },
   {
@@ -143,7 +141,7 @@ export const metiers: Metier[] = [
     seo: {
       title: "Courant faible : réseau, vidéosurveillance et contrôle d'accès",
       description:
-        "Réseau informatique, Wi-Fi, vidéosurveillance, contrôle d'accès, interphonie et alarme à Casablanca.",
+        "Réseau informatique, Wi-Fi, vidéosurveillance, contrôle d'accès, interphonie et alarme.",
     },
   },
   {
@@ -189,7 +187,7 @@ export const metiers: Metier[] = [
     seo: {
       title: "Audiovisuel : salles de réunion, sonorisation et home cinéma",
       description:
-        "Installation et intégration audiovisuelle : visioconférence, sonorisation, écrans, affichage dynamique et home cinéma à Casablanca.",
+        "Installation et intégration audiovisuelle : visioconférence, sonorisation, écrans, affichage dynamique et home cinéma.",
     },
   },
   {
@@ -240,7 +238,7 @@ export const metiers: Metier[] = [
     seo: {
       title: "Solaire et domotique : photovoltaïque, stockage et maison connectée",
       description:
-        "Panneaux photovoltaïques, onduleurs, batteries et domotique (éclairage, volets, climatisation, scénarios) à Casablanca.",
+        "Panneaux photovoltaïques, onduleurs, batteries et domotique (éclairage, volets, climatisation, scénarios).",
     },
   },
 ];

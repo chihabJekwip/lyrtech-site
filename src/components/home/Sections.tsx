@@ -96,7 +96,7 @@ export function ProjectsTeaser() {
           <SectionHead
             id="realisations-titre"
             title="Réalisations"
-            intro="Villas, bureaux, commerces : un aperçu des installations livrées par nos équipes à Casablanca et dans sa région."
+            intro="Villas, bureaux, commerces : un aperçu des installations livrées par nos équipes."
           />
           <Link href="/realisations" className="link-line font-medium">
             Voir toutes les réalisations

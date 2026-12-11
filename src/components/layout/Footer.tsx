@@ -65,11 +65,6 @@ export function Footer() {
             <a href={`mailto:${company.email}`} className="break-all hover:text-lime">
               {company.email}
             </a>
-            <span className="text-brume">
-              {company.address.street}, {company.address.locality}
-              <br />
-              {company.address.postalCode} {company.address.city}
-            </span>
             <a href={company.facebookUrl} className="hover:text-lime" rel="noopener" target="_blank">
               Facebook
             </a>
@@ -80,9 +75,6 @@ export function Footer() {
         <div className="container-site flex flex-wrap justify-between gap-3 py-6 text-sm text-brume">
           <p>
             © <CurrentYear /> {company.legalName}
-          </p>
-          <p>
-            {company.address.locality}, {company.address.city}
           </p>
         </div>
       </div>

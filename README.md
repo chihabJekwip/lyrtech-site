@@ -1,6 +1,6 @@
 # Site Lyrtech
 
-Site vitrine de Lyrtech SARL (Dar Bouazza, Casablanca) : courant fort, courant faible, audiovisuel, solaire et domotique.
+Site vitrine de Lyrtech SARL : courant fort, courant faible, audiovisuel, solaire et domotique.
 
 Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, Three.js avec React Three Fiber.
 
@@ -39,7 +39,6 @@ Tous les textes sont dans `src/content/site.ts` : coordonnées, métiers, presta
 
 - **Réalisations** : ajouter les vrais chantiers dans `projects`, avec leurs photos (`image`, `imageAlt`). Tant que la liste est vide, la page l'annonce et sort du menu.
 - **À propos** : année de création, taille de l'équipe.
-- **Contact** : horaires (`company.hours`) et zone d'intervention (`company.serviceArea`).
 - **Mentions légales** : RC, ICE, IF, patente, capital, directeur de publication, durée de conservation des données, déclaration CNDP éventuelle.
 - **Textes des métiers** : rédigés à partir des services affichés sur la page Facebook de Lyrtech ; à relire avec l'équipe.
 

@@ -21,7 +21,7 @@ export function ContactCta({ quoteHref = "/contact" }: { quoteHref?: string }) {
           </div>
         </div>
 
-        <dl className="mt-20 grid gap-x-10 gap-y-8 border-t border-beton-3 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-20 grid gap-x-10 gap-y-8 border-t border-beton-3 pt-8 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <dt className="text-encre-2">Téléphone</dt>
             <dd className="mt-1.5">
@@ -44,12 +44,6 @@ export function ContactCta({ quoteHref = "/contact" }: { quoteHref?: string }) {
               <a href={`mailto:${company.email}`} className="link-line">
                 {company.email}
               </a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-encre-2">Adresse</dt>
-            <dd className="mt-1.5">
-              {company.address.street}, {company.address.locality}, {company.address.city}
             </dd>
           </div>
         </dl>

@@ -14,13 +14,6 @@ const channels: { label: string; value: string; href?: string; external?: boolea
   { label: "Téléphone", value: company.phoneDisplay, href: company.phoneHref },
   { label: "WhatsApp", value: "Écrire sur WhatsApp", href: whatsappLink(), external: true },
   { label: "E-mail", value: company.email, href: `mailto:${company.email}` },
-  {
-    label: "Adresse",
-    value: `${company.address.street}, ${company.address.locality}, ${company.address.postalCode} ${company.address.city}`,
-    href: company.mapsUrl,
-    external: true,
-  },
-  { label: "Zone d'intervention", value: company.serviceArea },
 ];
 
 export default function ContactPage() {

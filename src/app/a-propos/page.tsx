@@ -8,14 +8,14 @@ import { company } from "@/content/site";
 export const metadata: Metadata = {
   title: "À propos",
   description:
-    "Lyrtech SARL, à Dar Bouazza (Casablanca) : un seul interlocuteur pour le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique.",
+    "Lyrtech SARL : un seul interlocuteur pour le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique.",
   alternates: { canonical: "/a-propos" },
 };
 
 const facts = [
   { label: "Raison sociale", value: company.legalName },
-  { label: "Siège", value: `${company.address.street}, ${company.address.locality}, ${company.address.city}` },
-  { label: "Zone d'intervention", value: company.serviceArea },
+  { label: "Métiers", value: "Courant fort, courant faible, audiovisuel, solaire et domotique" },
+  { label: "Clients", value: "Villas, bureaux et commerces" },
 ];
 
 export default function AboutPage() {
@@ -33,7 +33,7 @@ export default function AboutPage() {
             <SectionHead
               id="bref-titre"
               title="Lyrtech en bref"
-              intro="Une société installée à Dar Bouazza, qui intervient sur les chantiers de villas, de bureaux et de commerces."
+              intro="Une société qui intervient sur les chantiers de villas, de bureaux et de commerces, partout où se trouve votre projet."
             />
           </div>
           <dl className="border-t border-beton-3 lg:max-w-[56%]">

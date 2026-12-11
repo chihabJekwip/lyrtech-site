@@ -21,7 +21,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Lyrtech : électricité, réseaux, audiovisuel, solaire et domotique à Casablanca",
+    default: "Lyrtech : électricité, réseaux, audiovisuel, solaire et domotique",
     template: "%s | Lyrtech",
   },
   description: company.description,
@@ -49,15 +49,6 @@ const jsonLd = {
   email: company.email,
   image: `${siteUrl}/opengraph-image.png`,
   logo: `${siteUrl}/icon-512.png`,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: company.address.street,
-    addressLocality: company.address.locality,
-    addressRegion: company.address.region,
-    postalCode: company.address.postalCode,
-    addressCountry: company.address.country,
-  },
-  areaServed: { "@type": "City", name: "Casablanca" },
   sameAs: [company.facebookUrl],
 };
 

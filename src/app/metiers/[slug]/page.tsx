@@ -44,7 +44,6 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
     description: metier.seo.description,
     serviceType: metier.name,
     provider: { "@type": "Electrician", name: company.name, telephone: company.phoneE164 },
-    areaServed: { "@type": "City", name: "Casablanca" },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: metier.name,

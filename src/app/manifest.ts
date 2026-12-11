@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Lyrtech",
     short_name: "Lyrtech",
-    description: "Électricité, réseaux, audiovisuel, solaire et domotique à Casablanca.",
+    description: "Électricité, réseaux, audiovisuel, solaire et domotique.",
     start_url: "/",
     display: "standalone",
     background_color: "#072e23",
