@@ -259,6 +259,87 @@
     }
   }
 
+  /*
+   * Mobile et tablette : l'ampoule garde le haut de l'écran sur toute la page.
+   * Chaque bloc devient une pile : le titre puis les cartes montent une à une dans la moitié basse et se recouvrent.
+   */
+  @media (max-width: 63.99rem) {
+    .stage-block {
+      --deck-top: 47svh;
+      padding-block: 0 12svh;
+      border-top: 0;
+    }
+
+    .stage-hero {
+      display: flex;
+      min-height: 100svh;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 46svh;
+      padding-bottom: 3rem;
+    }
+
+    .stage-plain {
+      padding-block: 5rem;
+      background: var(--color-beton);
+    }
+
+    .deck {
+      display: block;
+      margin-top: 0;
+      padding-left: 0;
+      border: 0;
+    }
+
+    .deck-head,
+    .deck-card {
+      position: sticky;
+      top: var(--deck-top);
+      min-height: calc(100svh - var(--deck-top));
+      margin: 0 calc(-1 * clamp(1.25rem, 4vw, 3rem)) 62svh;
+      padding: 1.75rem clamp(1.25rem, 4vw, 3rem) 2.5rem;
+      border: 0;
+      border-top: 1px solid color-mix(in oklab, var(--color-ambre) 55%, transparent);
+      border-radius: 0;
+      background: linear-gradient(to bottom, var(--color-beton-2), var(--color-beton) 70%);
+      box-shadow: 0 -24px 48px -12px rgb(0 0 0 / 0.65);
+      backdrop-filter: none;
+      max-width: none;
+    }
+
+    .deck-head {
+      margin-top: 30svh;
+      border-top-color: color-mix(in oklab, var(--color-encre) 14%, transparent);
+    }
+
+    .deck-card > a.plate {
+      height: auto;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .deck-card .text-heading {
+      font-size: 1.5rem;
+      line-height: 1.15;
+    }
+
+    .deck-card p {
+      font-size: 1.0625rem;
+    }
+
+    .deck-card.lit,
+    .deck .lit {
+      animation: none;
+    }
+
+    .wire::before,
+    .wire-node {
+      display: none;
+    }
+  }
+
   .stage-link {
     cursor: pointer;
   }

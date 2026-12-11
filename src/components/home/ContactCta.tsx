@@ -3,7 +3,7 @@ import { company, whatsappLink } from "@/content/site";
 
 export function ContactCta({ quoteHref = "/contact" }: { quoteHref?: string }) {
   return (
-    <section aria-labelledby="contact-titre" data-stage="contact" className="border-t border-beton-3">
+    <section aria-labelledby="contact-titre" data-stage="contact" className="stage-hero border-t border-beton-3">
       <div className="container-site py-28 md:py-36 lg:flex lg:min-h-[86svh] lg:flex-col lg:justify-center">
         <div className="max-w-xl">
           <h2 id="contact-titre" className="text-title">

@@ -47,7 +47,7 @@ export function PageHero({
   children?: ReactNode;
 }) {
   return (
-    <section data-stage="page" className="border-b border-beton-3 pb-20 pt-32 md:pb-28 md:pt-40 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
+    <section data-stage="page" className="stage-hero border-b border-beton-3 lg:pb-28 lg:pt-40 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
       <div className="container-site">
         <div className="max-w-3xl lg:max-w-[52%]">
           <Breadcrumb items={[{ label: crumb }]} />

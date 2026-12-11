@@ -132,14 +132,30 @@ function glowTexture() {
 /** Où placer l'ampoule selon la fenêtre de la page (élément [data-stage]) et la largeur de l'écran */
 function poseFor(el: HTMLElement | null, p: number, slugs: string[], narrow: boolean): Pose {
   const key = el?.dataset.stage ?? "ambient";
-  const corner: Pose = { fx: 0.86, fy: 0.14, scale: 0.4, power: 0.5, focus: -1, tiles: 0 };
   if (key === "hero") {
     const step = p < 0.55 ? 0 : clamp(Math.round(p), 1, 4);
     const out = clamp((p - 4.45) / 0.55, 0, 1);
-    if (narrow) return { fx: 0.5, fy: 0.215 - out * 0.1, scale: 0.6, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
+    if (narrow) return { fx: 0.5, fy: 0.235 - out * 0.02, scale: 0.6, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
     return { fx: step ? 0.72 : 0.7, fy: 0.5 - out * 0.06, scale: step ? 0.86 : 1, power: 1, focus: step - 1, tiles: step ? 1 : 0.7 };
   }
-  if (narrow) return corner;
+  if (narrow) {
+    // Mobile : l'ampoule occupe le haut de l'écran, le contenu défile en cartes dans la moitié basse
+    const base: Pose = { fx: 0.5, fy: 0.25, scale: 0.58, power: 1, focus: -1, tiles: 0.7 };
+    if (key.startsWith("metier:")) return { ...base, focus: slugs.indexOf(key.slice(7)), tiles: 1 };
+    if (key === "contact") return { ...base, power: 1.3 };
+    if (key === "left" || key === "right") {
+      // La carte métier actuellement en place désigne la plaque à mettre devant
+      let focus = el?.dataset.focus ? slugs.indexOf(el.dataset.focus) : -1;
+      if (el && focus < 0) {
+        const limit = window.innerHeight * 0.62;
+        for (const card of el.querySelectorAll<HTMLElement>("[data-tile]")) {
+          if (card.getBoundingClientRect().top <= limit) focus = slugs.indexOf(card.dataset.tile ?? "");
+        }
+      }
+      return { ...base, focus, tiles: Number(el?.dataset.tiles ?? 0) ? 1 : 0.7 };
+    }
+    return base;
+  }
   if (key.startsWith("metier:")) return { fx: 0.75, fy: 0.5, scale: 0.8, power: 1, focus: slugs.indexOf(key.slice(7)), tiles: 1 };
   if (key === "contact") return { fx: 0.77, fy: 0.46, scale: 0.8, power: 1.3, focus: -1, tiles: 0.7 };
   if (key === "left" || key === "right") {
@@ -309,6 +325,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   let count = 0;
   let raf = 0;
   let ready = false;
+  let placed = false;
   let disposed = false;
 
   const onPointer = (e: PointerEvent) => {
@@ -365,6 +382,13 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
 
     const narrow = camera.aspect < 0.9;
     const goal = poseFor(page.el, page.p, opts.slugs, narrow);
+    if (!placed) {
+      // Première image : l'ampoule est déjà à sa place, seule la lumière s'installe
+      placed = true;
+      cur.fx = goal.fx;
+      cur.fy = goal.fy;
+      cur.scale = goal.scale;
+    }
     const k = opts.reduced ? 40 : 3.2;
     cur.fx = damp(cur.fx, goal.fx, k, dt);
     cur.fy = damp(cur.fy, goal.fy, k, dt);
@@ -420,7 +444,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       t.lift = damp(t.lift, active, 5, dt);
       t.vis = damp(t.vis, cur.tiles, 4, dt);
       const a = orbit + i * (Math.PI / 2);
-      const radius = 6.3 + t.lift * 0.9;
+      const radius = (narrow ? 4.9 : 6.3) + t.lift * 0.9;
       const depth = Math.cos(a);
       t.g.position.set(Math.sin(a) * radius, lerp(t.y, -0.4, t.lift) + (opts.reduced ? 0 : Math.sin(now / 1900 + i * 1.7) * 0.14), depth * radius * 0.62);
       t.g.quaternion.copy(camera.quaternion);

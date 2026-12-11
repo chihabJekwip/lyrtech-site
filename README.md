@@ -94,6 +94,7 @@ Une seule scène temps réel, fixée derrière tout le site (`src/components/sta
 
 - **Comment la page la pilote** : chaque bloc porte `data-stage`. `hero` (avec `data-steps`) fait défiler les métiers un par un, `metier:<slug>` met ce métier devant, `left` et `right` placent l'ampoule d'un côté pendant que le contenu occupe l'autre (`data-tiles="1"` montre les plaques, `data-focus` en met une devant), `off` marque un bloc à fond plein : s'il couvre l'écran, la scène ne calcule plus rien.
 - **Plaques cliquables** : un lien suit chaque plaque à l'écran et mène à la page du métier. Survoler une carte métier fait passer sa plaque devant.
+- **Mobile** : l'ampoule reste grande et centrée dans la moitié haute de l'écran sur toute la page. Chaque bloc devient une pile (`.deck-head`, `.deck-card`) : le titre puis les cartes montent une à une dans la moitié basse et se recouvrent. La carte métier en place (`data-tile`) fait passer sa plaque devant.
 - **Blocs** : plaques de verre (`.plate`), câble de la méthode (`.wire`), éléments qui s'éclairent en entrant dans l'écran (`.lit`), dans `globals.css`.
 - **Réalisme** : verre en transmission, laiton et bakélite, environnement de studio généré, halo (bloom), mur de fond qui reçoit la lumière. Réglages dans `engine.ts` (`poseFor` pour les positions, intensités dans la boucle `frame`).
 - **Vie** : mise sous tension au chargement, léger balancement au défilement et au pointeur.

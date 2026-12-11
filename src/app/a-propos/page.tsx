@@ -27,7 +27,7 @@ export default function AboutPage() {
         intro="Lyrtech SARL réunit le courant fort, le courant faible, l'audiovisuel, le solaire et la domotique. La même équipe suit votre projet, de la première visite à la mise en service."
       />
 
-      <section aria-labelledby="bref-titre" data-stage="right" className="stage-block">
+      <section aria-labelledby="bref-titre" data-stage="right" className="stage-block stage-plain">
         <div className="container-site grid gap-y-12 lg:max-w-none">
           <div className="lg:max-w-[56%]">
             <SectionHead

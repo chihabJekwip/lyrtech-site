@@ -15,10 +15,10 @@ export function EngagementsSection() {
     <section aria-labelledby="engagements-titre" data-stage="right" className="stage-block">
       <div className="container-site">
         <div className="lg:max-w-[56%]">
-          <SectionHead id="engagements-titre" title="Ce à quoi nous nous engageons." />
-          <ul className="mt-14 grid gap-4 sm:grid-cols-2">
+          <SectionHead id="engagements-titre" title="Ce à quoi nous nous engageons." className="deck-head" />
+          <ul className="deck mt-14 grid gap-4 sm:grid-cols-2">
             {engagements.map((e) => (
-              <li key={e.title} className="plate lit p-7">
+              <li key={e.title} className="plate lit deck-card p-7">
                 <span className="block h-px w-10 bg-ambre" aria-hidden="true" />
                 <h3 className="text-heading mt-6">{e.title}</h3>
                 <p className="mt-2 text-encre-2">{e.text}</p>
@@ -39,6 +39,7 @@ export function MetiersSection({ exclude }: { exclude?: MetierSlug }) {
       <div className="container-site">
         <div className="lg:ml-auto lg:max-w-[56%]">
           <SectionHead
+            className="deck-head"
             id="metiers-titre"
             title={exclude ? "Les autres métiers de Lyrtech" : "Quatre métiers, une seule installation."}
             intro={
@@ -47,9 +48,9 @@ export function MetiersSection({ exclude }: { exclude?: MetierSlug }) {
                 : "Une seule équipe pour l'énergie, les réseaux, le son et l'image, le solaire et la domotique. Les corps d'état se parlent dès la conception, et vous n'avez qu'un interlocuteur."
             }
           />
-          <ul className="mt-14 grid gap-4 sm:grid-cols-2">
+          <ul className="deck mt-14 grid gap-4 sm:grid-cols-2">
             {list.map((m) => (
-              <li key={m.slug} className="lit">
+              <li key={m.slug} data-tile={m.slug} className="lit deck-card">
                 <TradeCard metier={m} />
               </li>
             ))}
@@ -67,13 +68,14 @@ export function MethodeSection() {
       <div className="container-site">
         <div className="lg:max-w-[52%]">
           <SectionHead
+            className="deck-head"
             id="methode-titre"
             title="De la visite à la mise en service."
             intro="Une méthode claire, les mêmes interlocuteurs du début à la fin, et un dossier complet à la livraison."
           />
-          <ol className="wire mt-14">
+          <ol className="wire deck mt-14">
             {methode.map((s, i) => (
-              <li key={s.title} className="wire-step lit">
+              <li key={s.title} className="wire-step lit deck-card">
                 <span className="wire-node" aria-hidden="true" />
                 <span className="text-[0.9rem] tabular-nums text-ambre">Étape {i + 1}</span>
                 <h3 className="text-heading mt-1.5">{s.title}</h3>
