@@ -37,7 +37,7 @@ function StepContent({ metier }: { metier: Metier }) {
       </p>
       <h2 className="text-title mt-4">{metier.step.title}</h2>
       <p className="mt-4 text-encre-2">{metier.step.text}</p>
-      <ul className="mt-6 border-t border-beton-3 text-[0.975rem] max-lg:hidden">
+      <ul className="mt-5 border-t border-beton-3 text-[0.975rem]">
         {metier.step.items.map((item) => (
           <li key={item} className="border-b border-beton-3 py-2.5">
             {item}
@@ -130,7 +130,7 @@ export function HeroSequence() {
         </div>
 
         {metiers.map((m, i) => (
-          <div key={m.slug} className={`${stepClass} lg:pb-20`} data-active={active === i + 1} inert={active !== i + 1}>
+          <div key={m.slug} className={`${stepClass} max-lg:top-[30svh] lg:pb-20`} data-active={active === i + 1} inert={active !== i + 1}>
             <div className="container-site">
               <div className="max-w-[var(--hero-text)]">
                 <StepContent metier={m} />
@@ -165,7 +165,7 @@ export function HeroSequence() {
           </div>
         </nav>
 
-        <div className={`absolute inset-x-0 top-[var(--stage-h)] transition-opacity duration-300 lg:hidden ${active >= 1 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
+        <div className={`absolute inset-x-0 top-[30svh] transition-opacity duration-300 lg:hidden ${active >= 1 ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
           <div className="flex gap-1">
             {metiers.map((m, i) => (
               <span key={m.slug} className="h-[2px] flex-1 bg-encre/10">

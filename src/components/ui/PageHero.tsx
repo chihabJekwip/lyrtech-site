@@ -48,7 +48,7 @@ export function PageHero({
 }) {
   return (
     <section data-stage="page" className="stage-hero border-b border-beton-3 lg:pb-28 lg:pt-40 lg:flex lg:min-h-[78svh] lg:flex-col lg:justify-center">
-      <div className="container-site" data-fade>
+      <div className="container-site">
         <div className="max-w-3xl lg:max-w-[52%]">
           <Breadcrumb items={[{ label: crumb }]} />
           <h1 className="text-display mt-10">{title}</h1>

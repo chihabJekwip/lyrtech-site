@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ProjectCard } from "@/components/realisations/ProjectCard";
 import { SectionHead } from "@/components/ui/Section";
 import { TradeCard } from "@/components/ui/TradeCard";
@@ -18,7 +19,7 @@ export function EngagementsSection() {
           <SectionHead id="engagements-titre" title="Ce à quoi nous nous engageons." className="deck-head" />
           <ul className="deck mt-14 grid gap-4 sm:grid-cols-2">
             {engagements.map((e) => (
-              <li key={e.title} className="plate lit deck-card p-7">
+              <li key={e.title} className="plate lit p-7">
                 <span className="block h-px w-10 bg-ambre" aria-hidden="true" />
                 <h3 className="text-heading mt-6">{e.title}</h3>
                 <p className="mt-2 text-encre-2">{e.text}</p>
@@ -50,7 +51,7 @@ export function MetiersSection({ exclude }: { exclude?: MetierSlug }) {
           />
           <ul className="deck mt-14 grid gap-4 sm:grid-cols-2">
             {list.map((m) => (
-              <li key={m.slug} data-tile={m.slug} className="lit deck-card">
+              <li key={m.slug} className="lit">
                 <TradeCard metier={m} />
               </li>
             ))}
@@ -75,7 +76,7 @@ export function MethodeSection() {
           />
           <ol className="wire deck mt-14">
             {methode.map((s, i) => (
-              <li key={s.title} className="wire-step lit deck-card">
+              <li key={s.title} className="wire-step lit" style={{ "--i": i } as CSSProperties}>
                 <span className="wire-node" aria-hidden="true" />
                 <span className="text-[0.9rem] tabular-nums text-ambre">Étape {i + 1}</span>
                 <h3 className="text-heading mt-1.5">{s.title}</h3>

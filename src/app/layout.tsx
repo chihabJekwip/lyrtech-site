@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { DeckFader } from "@/components/stage/DeckFader";
+import { MobileStage } from "@/components/stage/MobileStage";
 import { Stage } from "@/components/stage/Stage";
 import { company } from "@/content/site";
 import { getSiteUrl } from "@/lib/site-url";
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={archivo.variable}>
       <body className="flex min-h-svh flex-col">
         <Stage />
-        <DeckFader />
+        <MobileStage />
         <Suspense fallback={<HeaderFallback />}>
           <Header />
         </Suspense>

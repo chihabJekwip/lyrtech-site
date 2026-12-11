@@ -266,117 +266,170 @@
   }
 
   /*
-   * Mobile et tablette : l'ampoule garde le haut de l'écran sur toute la page.
-   * Chaque bloc devient une pile : le titre puis les cartes montent une à une dans la moitié basse et se recouvrent.
+   * Mobile et tablette : passé l'accueil, l'ampoule est petite en haut de l'écran et les blocs s'affichent en entier.
+   * Le contenu qui remonte se dissout avant de l'atteindre (--lamp-y est tenu à jour par MobileStage).
    */
   @media (max-width: 63.99rem) {
+    .stage-block,
+    .stage-hero,
+    [data-stage="hero"] {
+      --lamp-y: -999px;
+      mask-image: linear-gradient(to bottom, transparent calc(var(--lamp-y) - 3.5rem), #000 calc(var(--lamp-y) + 1.5rem));
+    }
+
     .stage-block {
-      --deck-top: 52svh;
-      padding-block: 0 12svh;
+      padding-block: 4.5rem 3.5rem;
       border-top: 0;
     }
 
     .stage-hero {
-      display: flex;
-      min-height: 100svh;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding-top: 50svh;
-      padding-bottom: 3rem;
+      padding-top: 32svh;
+      padding-bottom: 3.5rem;
       border: 0;
     }
 
     .stage-plain {
-      padding-block: 5rem;
-      background: var(--color-beton);
-    }
-
-    .deck {
-      display: block;
-      margin-top: 0;
-      padding-left: 0;
-      border: 0;
-    }
-
-    /* Pas de panneau : le texte est posé sur la scène, DeckFader règle son opacité */
-    .deck-head,
-    .deck-card {
-      position: sticky;
-      top: var(--deck-top);
-      min-height: calc(100svh - var(--deck-top));
-      margin: 0 0 62svh;
-      padding: 0 0 2rem;
-      border: 0;
-      border-radius: 0;
       background: none;
-      box-shadow: none;
-      backdrop-filter: none;
-      max-width: none;
-      opacity: 0;
-      will-change: opacity;
-    }
-
-    .deck-head {
-      margin-top: 34svh;
     }
 
     .deck-head .text-title,
     h2.deck-head {
-      font-size: clamp(2rem, 9vw, 2.75rem) !important;
-      line-height: 1.02 !important;
+      font-size: clamp(1.9rem, 8.4vw, 2.5rem) !important;
+      line-height: 1.04 !important;
     }
 
-    .deck-card::before {
-      content: "";
-      display: block;
-      width: 2.5rem;
-      height: 1px;
-      margin-bottom: 1.25rem;
-      background: var(--color-ambre);
-      box-shadow: 0 0 12px var(--color-ambre);
+    .deck-head .text-lead {
+      margin-top: 1rem !important;
+      font-size: 1rem !important;
     }
 
-    .deck-card.plate > span:first-child {
-      display: none !important;
+    /* Grilles à deux colonnes : tout le bloc tient à l'écran */
+    ul.deck:not(.wire) {
+      margin-top: 2rem !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 0.625rem !important;
     }
 
-    .deck-card.plate > .text-heading {
-      margin-top: 0 !important;
+    ul.deck:not(.wire) .plate {
+      padding: 1.1rem 1rem 1.2rem !important;
     }
 
-    .deck-card .text-heading {
-      font-size: 1.875rem !important;
-      line-height: 1.08 !important;
-    }
-
-    .deck-card p,
-    .deck-card dd {
+    ul.deck:not(.wire) .text-heading {
+      margin-top: 0.9rem !important;
       font-size: 1.0625rem !important;
-      color: var(--color-encre) !important;
-      opacity: 0.86;
+      line-height: 1.15 !important;
     }
 
-    .deck-card {
-      padding-block: 0 2rem !important;
-      border: 0 !important;
+    ul.deck:not(.wire) p {
+      font-size: 0.875rem !important;
+      line-height: 1.45 !important;
     }
 
-    .deck-card > a.plate {
-      height: auto;
-      padding: 0;
-      background: none;
-      box-shadow: none;
-      backdrop-filter: none;
+    ul.deck:not(.wire) .link-line {
+      margin-top: 0.9rem !important;
+      font-size: 0.875rem !important;
     }
 
-    .deck-card.lit,
-    .deck .lit {
-      animation: none;
+    ul.deck:not(.wire) svg {
+      width: 2rem !important;
+      height: 2rem !important;
     }
 
-    .wire::before,
-    .wire-node {
+    .lit {
+      animation: none !important;
+    }
+
+    /* Méthode : frise horizontale. Toutes les étapes sont là, on les fait glisser du doigt ;
+       le trait part de la première et s'allume jusqu'à la dernière sans attendre le défilement. */
+    .wire {
+      display: flex !important;
+      gap: 0 !important;
+      margin: 2.25rem calc(-1 * clamp(1.25rem, 4vw, 3rem)) 0 !important;
+      padding: 0.5rem clamp(1.25rem, 4vw, 3rem) 1rem !important;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: clamp(1.25rem, 4vw, 3rem);
+      scrollbar-width: none;
+    }
+
+    .wire::-webkit-scrollbar {
       display: none;
+    }
+
+    .wire::before {
+      display: none;
+    }
+
+    .wire-step {
+      flex: 0 0 62%;
+      padding: 1.6rem 1.25rem 0 0;
+      scroll-snap-align: start;
+      opacity: 0.32;
+      transition: opacity 500ms ease;
+      transition-delay: calc(var(--i) * 550ms + 250ms);
+    }
+
+    .wire-step:last-child {
+      flex-basis: 78%;
+    }
+
+    /* Segment du trait porté par chaque étape */
+    .wire-step::before,
+    .wire-step::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 5px;
+      height: 2px;
+    }
+
+    .wire-step::before {
+      background: color-mix(in oklab, var(--color-encre) 14%, transparent);
+    }
+
+    .wire-step::after {
+      background: var(--color-ambre);
+      box-shadow: 0 0 12px color-mix(in oklab, var(--color-ambre) 70%, transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 550ms linear;
+      transition-delay: calc(var(--i) * 550ms);
+    }
+
+    .wire-node {
+      left: 0;
+      top: 0;
+      z-index: 1;
+      background: var(--color-beton-3);
+      box-shadow: 0 0 0 4px var(--color-beton);
+      transition:
+        background-color 300ms ease,
+        box-shadow 300ms ease;
+      transition-delay: calc(var(--i) * 550ms);
+    }
+
+    .wire[data-live] .wire-step {
+      opacity: 1;
+    }
+
+    .wire[data-live] .wire-step::after {
+      transform: scaleX(1);
+    }
+
+    .wire[data-live] .wire-node {
+      background: var(--color-ambre);
+      box-shadow:
+        0 0 0 4px var(--color-beton),
+        0 0 16px 2px color-mix(in oklab, var(--color-ambre) 80%, transparent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wire-step,
+      .wire-step::after,
+      .wire-node {
+        transition: none;
+      }
     }
   }
 
@@ -390,7 +443,7 @@
 
   /* Étapes de la séquence d'accueil */
   .hero-frame {
-    --stage-h: 50svh;
+    --stage-h: 52svh;
     --hero-text: 28rem;
   }
 
