@@ -8,6 +8,10 @@ import { company, metiers } from "@/content/site";
 const BUILDINGS = { villa: "Villa ou résidence", pro: "Bureaux ou commerce", autre: "Autre" } as const;
 
 interface Payload {
+  kind: "particulier" | "societe";
+  company: string;
+  role: string;
+  ice: string;
   name: string;
   phone: string;
   email: string;
@@ -25,6 +29,10 @@ function text(v: unknown, max: number) {
 function parse(body: unknown): { data: Payload; errors: string[] } {
   const b = (body ?? {}) as Record<string, unknown>;
   const data: Payload = {
+    kind: b.kind === "societe" ? "societe" : "particulier",
+    company: text(b.company, 160),
+    role: text(b.role, 120),
+    ice: text(b.ice, 30),
     name: text(b.name, 120),
     phone: text(b.phone, 30),
     email: text(b.email, 160),
@@ -35,6 +43,7 @@ function parse(body: unknown): { data: Payload; errors: string[] } {
     website: text(b.website, 200),
   };
   const errors: string[] = [];
+  if (data.kind === "societe" && data.company.length < 2) errors.push("company");
   if (data.name.length < 2) errors.push("name");
   if ((data.phone.match(/\d/g) ?? []).length < 9) errors.push("phone");
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) errors.push("email");
@@ -59,8 +68,13 @@ export async function POST(request: Request) {
   if (!apiKey) return Response.json({ ok: false, error: "not_configured" }, { status: 503 });
 
   const metierNames = data.metiers.map((slug) => metiers.find((m) => m.slug === slug)?.name).filter(Boolean);
+  const isCompany = data.kind === "societe";
   const lines = [
-    `Nom : ${data.name}`,
+    `Demandeur : ${isCompany ? "Société" : "Particulier"}`,
+    ...(isCompany
+      ? [`Société : ${data.company}`, `Fonction : ${data.role || "non renseignée"}`, `ICE : ${data.ice || "non renseigné"}`]
+      : []),
+    `${isCompany ? "Contact" : "Nom"} : ${data.name}`,
     `Téléphone : ${data.phone}`,
     `E-mail : ${data.email || "non renseigné"}`,
     `Bâtiment : ${data.building ? BUILDINGS[data.building] : "non précisé"}`,
@@ -78,7 +92,7 @@ export async function POST(request: Request) {
         from: process.env.CONTACT_FROM_EMAIL ?? "Site Lyrtech <onboarding@resend.dev>",
         to: [process.env.CONTACT_TO_EMAIL ?? company.email],
         reply_to: data.email || undefined,
-        subject: `Demande de devis : ${data.name}`,
+        subject: `Demande de devis : ${isCompany ? `${data.company} (${data.name})` : data.name}`,
         text: lines.join("\n"),
       }),
     });

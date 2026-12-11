@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/Button";
 import { company, metiers, whatsappLink, type MetierSlug } from "@/content/site";
 
 type Status = "idle" | "sending" | "sent" | "error";
-type Field = "name" | "phone" | "email" | "message";
+type Field = "company" | "name" | "phone" | "email" | "message";
+type Kind = "particulier" | "societe";
 
 const messages: Record<Field, string> = {
+  company: "Indiquez le nom de votre société.",
   name: "Indiquez votre nom.",
   phone: "Indiquez un numéro de téléphone complet, par exemple 06 12 34 56 78.",
   email: "Cette adresse e-mail n'est pas valide. Corrigez-la ou laissez le champ vide.",
@@ -17,6 +19,7 @@ const messages: Record<Field, string> = {
 
 function validate(form: FormData): Field[] {
   const errors: Field[] = [];
+  if (form.get("kind") === "societe" && String(form.get("company") ?? "").trim().length < 2) errors.push("company");
   const name = String(form.get("name") ?? "").trim();
   const phone = String(form.get("phone") ?? "");
   const email = String(form.get("email") ?? "").trim();
@@ -29,7 +32,7 @@ function validate(form: FormData): Field[] {
 }
 
 const inputBase =
-  "mt-2 block w-full rounded-[2px] border-0 bg-beton-2 px-4 py-3 text-encre ring-1 ring-inset ring-beton-3 placeholder:text-encre-2/70 hover:ring-encre/40 focus:outline-none focus:ring-2 focus:ring-vert aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#b42318]";
+  "mt-2 block w-full rounded-[2px] border-0 bg-beton-2 px-4 py-3 text-encre ring-1 ring-inset ring-beton-3 placeholder:text-encre-2/70 hover:ring-encre/40 focus:outline-none focus:ring-2 focus:ring-vert aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[#ff8a7a]";
 
 export function ContactFormWithParams() {
   const params = useSearchParams();
@@ -41,6 +44,7 @@ export function ContactFormWithParams() {
 export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Field[]>([]);
+  const [kind, setKind] = useState<Kind>("particulier");
   const formRef = useRef<HTMLFormElement>(null);
   const uid = useId();
   const id = (f: string) => `${uid}-${f}`;
@@ -60,6 +64,10 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          kind: form.get("kind"),
+          company: form.get("company") ?? "",
+          role: form.get("role") ?? "",
+          ice: form.get("ice") ?? "",
           name: form.get("name"),
           phone: form.get("phone"),
           email: form.get("email"),
@@ -99,10 +107,63 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
 
   return (
     <form ref={formRef} onSubmit={onSubmit} noValidate className="grid gap-6">
+      <fieldset>
+        <legend className="font-medium">Vous êtes</legend>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(
+            [
+              ["particulier", "Un particulier"],
+              ["societe", "Une société"],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value} className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-beton-2 px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-lime has-[:checked]:text-nuit has-[:checked]:ring-lime has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert">
+              <input type="radio" name="kind" value={value} checked={kind === value} onChange={() => setKind(value)} className="sr-only" />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      {kind === "societe" ? (
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor={id("company")} className="font-medium">
+              Nom de la société
+            </label>
+            <input
+              id={id("company")}
+              name="company"
+              autoComplete="organization"
+              required
+              aria-invalid={err("company")}
+              aria-describedby={err("company") ? id("company-error") : undefined}
+              className={inputBase}
+            />
+            {err("company") ? (
+              <p id={id("company-error")} className="mt-2 text-sm text-[#ff8a7a]">
+                {messages.company}
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <label htmlFor={id("role")} className="font-medium">
+              Votre fonction <span className="font-normal text-encre-2">(facultatif)</span>
+            </label>
+            <input id={id("role")} name="role" autoComplete="organization-title" className={inputBase} />
+          </div>
+          <div>
+            <label htmlFor={id("ice")} className="font-medium">
+              ICE <span className="font-normal text-encre-2">(facultatif)</span>
+            </label>
+            <input id={id("ice")} name="ice" inputMode="numeric" autoComplete="off" className={inputBase} />
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor={id("name")} className="font-medium">
-            Nom et prénom
+            {kind === "societe" ? "Nom et prénom du contact" : "Nom et prénom"}
           </label>
           <input
             id={id("name")}
@@ -114,7 +175,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
             className={inputBase}
           />
           {err("name") ? (
-            <p id={id("name-error")} className="mt-2 text-sm text-[#b42318]">
+            <p id={id("name-error")} className="mt-2 text-sm text-[#ff8a7a]">
               {messages.name}
             </p>
           ) : null}
@@ -135,7 +196,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
             className={inputBase}
           />
           {err("phone") ? (
-            <p id={id("phone-error")} className="mt-2 text-sm text-[#b42318]">
+            <p id={id("phone-error")} className="mt-2 text-sm text-[#ff8a7a]">
               {messages.phone}
             </p>
           ) : null}
@@ -145,7 +206,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor={id("email")} className="font-medium">
-            E-mail <span className="font-normal text-encre-2">(facultatif)</span>
+            E-mail {kind === "societe" ? "professionnel " : ""}<span className="font-normal text-encre-2">(facultatif)</span>
           </label>
           <input
             id={id("email")}
@@ -157,7 +218,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
             className={inputBase}
           />
           {err("email") ? (
-            <p id={id("email-error")} className="mt-2 text-sm text-[#b42318]">
+            <p id={id("email-error")} className="mt-2 text-sm text-[#ff8a7a]">
               {messages.email}
             </p>
           ) : null}
@@ -180,7 +241,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           ].map(([value, label]) => (
             <label
               key={value}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-beton-2 px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-vert has-[:checked]:text-white has-[:checked]:ring-vert has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[2px] bg-beton-2 px-4 py-2.5 ring-1 ring-inset ring-beton-3 transition-colors hover:ring-encre/40 has-[:checked]:bg-lime has-[:checked]:text-nuit has-[:checked]:ring-lime has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-vert"
             >
               <input type="radio" name="building" value={value} className="sr-only" />
               {label}
@@ -227,7 +288,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
           className={inputBase}
         />
         {err("message") ? (
-          <p id={id("message-error")} className="mt-2 text-sm text-[#b42318]">
+          <p id={id("message-error")} className="mt-2 text-sm text-[#ff8a7a]">
             {messages.message}
           </p>
         ) : null}
@@ -242,7 +303,7 @@ export function ContactForm({ initialMetier }: { initialMetier?: MetierSlug }) {
       </div>
 
       {status === "error" ? (
-        <div role="alert" className="border-l-2 border-[#b42318] bg-beton-2 px-6 py-5">
+        <div role="alert" className="border-l-2 border-[#ff8a7a] bg-beton-2 px-6 py-5">
           <div>
             <p className="font-medium">La demande n&apos;est pas partie : le service d&apos;envoi ne répond pas.</p>
             <p className="mt-1 text-encre-2">
