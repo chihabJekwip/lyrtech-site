@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Génération des PDF (devis, BC, factures) dans les fonctions serveur : paquet chargé tel quel par Node
+  serverExternalPackages: ["@react-pdf/renderer"],
   devIndicators: false,
   images: {
     qualities: [75, 90],
@@ -30,6 +32,11 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
+      },
+      {
+        // Administration : jamais indexée
+        source: "/lyrtechadmin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
     ];
   },

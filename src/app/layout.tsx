@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Suspense } from "react";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { MobileStage } from "@/components/stage/MobileStage";
-import { Stage } from "@/components/stage/Stage";
 import { company } from "@/content/site";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -39,41 +34,14 @@ export const viewport: Viewport = {
   themeColor: "#06110d",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Electrician",
-  name: company.name,
-  legalName: company.legalName,
-  description: company.description,
-  url: siteUrl,
-  telephone: company.phoneE164,
-  email: company.email,
-  image: `${siteUrl}/opengraph-image.png`,
-  logo: `${siteUrl}/icon-512.png`,
-  sameAs: [company.facebookUrl],
-};
-
-function HeaderFallback() {
-  return <div className="fixed inset-x-0 top-0 z-50 h-18" aria-hidden="true" />;
-}
-
+/**
+ * Layout racine commun au site public (groupe (site), avec la scène 3D, l'en-tête et le pied de page)
+ * et à l'administration (/lyrtechadmin, sans habillage public).
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={archivo.variable}>
-      <body className="flex min-h-svh flex-col">
-        <Stage />
-        <MobileStage />
-        <Suspense fallback={<HeaderFallback />}>
-          <Header />
-        </Suspense>
-        <main id="contenu" className="relative z-10 flex-1">
-          {children}
-        </main>
-        <div className="relative z-10">
-          <Footer />
-        </div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      </body>
+      <body className="flex min-h-svh flex-col">{children}</body>
     </html>
   );
 }

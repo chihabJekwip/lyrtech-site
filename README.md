@@ -12,6 +12,7 @@ cp .env.example .env.local   # puis compléter les variables
 npm run dev                  # http://localhost:3000
 npm run build && npm start   # version de production
 npm run lint
+npm test                     # tests unitaires (calculs de devis et factures)
 ```
 
 Node.js 20.9 ou plus récent.
@@ -30,6 +31,7 @@ Node.js 20.9 ou plus récent.
 | `/contact` | Demande de devis (formulaire, téléphone, WhatsApp) ; `?metier=audiovisuel` précoche le métier |
 | `/mentions-legales` | Modèle à compléter |
 | page 404 | Message et liens vers les métiers |
+| `/lyrtechadmin` | Administration (non indexée) : devis, bons de commande, factures, avoirs, clients, chantiers, catalogue. Voir [supabase/README.md](supabase/README.md) |
 
 ## Modifier le contenu
 
@@ -57,13 +59,28 @@ Sans clé, l'API répond 503 et le formulaire propose d'appeler ou d'écrire sur
 2. Ajouter les variables d'environnement de `.env.example`.
 3. Brancher le nom de domaine, puis renseigner `NEXT_PUBLIC_SITE_URL`.
 
+## Administration
+
+`/lyrtechadmin` : devis, bons de commande, factures et avoirs (PDF, montant en lettres), clients, chantiers,
+catalogue, paiements, tableau de bord. Base Supabase (Postgres) et connexion Google réservée aux comptes
+@lyrtech.ma et @ekwip.ma inscrits dans la liste blanche. Mise en route : [supabase/README.md](supabase/README.md).
+
+Le gabarit PDF est provisoire et isolé dans `src/pdf/DocumentTemplate.tsx` : il ne fait qu'afficher les données
+préparées par `src/pdf/data.ts`, ce qui permet de le remplacer par les modèles de Lyrtech sans toucher aux calculs.
+
 ## Organisation du code
 
 ```
 src/
-  app/                    routes, métadonnées, sitemap, robots, manifest, icônes, API contact
+  app/(site)/             pages publiques (habillage : scène 3D, en-tête, pied de page)
+  app/lyrtechadmin/       administration (sans habillage public)
+  app/                    layout racine, métadonnées, sitemap, robots, manifest, icônes, API contact
+  proxy.ts                garde de /lyrtechadmin (session Supabase, domaine, Google)
+  lib/admin/              calculs (totaux, montants en lettres), accès aux données, actions serveur
+  pdf/                    données imprimables et gabarit PDF (react-pdf)
   content/site.ts         tout le contenu éditorial
   components/
+    admin/                interface de l'administration (éditeur de documents, formulaires, tableaux)
     brand/                logo vectorisé
     layout/               en-tête (menu métiers, menu mobile) et pied de page
     home/                 séquence d'accueil, sections
@@ -72,6 +89,8 @@ src/
   hooks/                  visibilité à l'écran, préférences (mouvement réduit, pointeur)
 scripts/gen_brand.py      régénère logo, icônes et image Open Graph
 public/brand/             fichiers du logo (SVG) pour les autres supports
+supabase/migrations/      schéma SQL versionné (RLS, numérotation, règles de gestion)
+tests/                    tests unitaires (node --test) et tests de la base (tests/db)
 ```
 
 ## Charte
