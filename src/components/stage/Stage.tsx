@@ -29,7 +29,7 @@ function hasGpu() {
 }
 
 /**
- * Scène 3D du site, fixée derrière le contenu : l'ampoule suspendue et les quatre métiers.
+ * Scène 3D du site, fixée derrière le contenu : l'ampoule suspendue et les métiers.
  * Sans carte graphique, une image de l'ampoule prend sa place.
  */
 export function Stage() {

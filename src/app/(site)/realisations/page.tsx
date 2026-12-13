@@ -1,44 +1,43 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ContactCta } from "@/components/home/ContactCta";
 import { ProjectsGrid } from "@/components/realisations/ProjectsGrid";
-import { ButtonLink } from "@/components/ui/Button";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { projects } from "@/content/site";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Réalisations",
-  description: "Villas, bureaux et commerces : une sélection de chantiers d'électricité, de réseaux, d'audiovisuel et de solaire réalisés par Lyrtech.",
-  alternates: { canonical: "/realisations" },
-  robots: projects.length > 0 ? undefined : { index: false, follow: true },
-};
+/*
+ * Page Réalisations : gabarit prêt, publié seulement quand `projects` (src/content/site.ts) contient de vrais chantiers
+ * fournis par Lyrtech avec l'accord des clients. Tant que la liste est vide : 404, hors menu, hors sitemap, non indexée.
+ */
+
+export const metadata: Metadata =
+  projects.length > 0
+    ? pageMetadata({
+        title: "Réalisations",
+        description:
+          "Chantiers d'électricité, de courant faible, d'audiovisuel, de solaire et de domotique réalisés par Lyrtech : type de bâtiment, périmètre, chiffres clés.",
+        path: "/realisations",
+      })
+    : { title: "Réalisations", robots: { index: false, follow: false } };
 
 export default function RealisationsPage() {
+  if (projects.length === 0) notFound();
   return (
     <>
       <PageHero
         crumb="Réalisations"
         title="Réalisations"
-        intro="Villas, bureaux et commerces : une sélection de chantiers menés par Lyrtech."
+        intro="Une sélection de chantiers menés par Lyrtech : type de bâtiment, périmètre confié, chiffres clés et métiers mobilisés."
       />
       <section aria-label="Liste des chantiers" data-stage="off" className="bg-beton">
         <div className="container-site py-20 md:py-28">
-          {projects.length > 0 ? (
-            <ProjectsGrid projects={projects} />
-          ) : (
-            <div className="max-w-2xl border-t border-ambre/70 pt-8">
-              <h2 className="text-heading">Fiches de chantier en cours de publication</h2>
-              <p className="mt-4 text-encre-2">
-                Chaque fiche précisera le type de bâtiment, le périmètre confié à Lyrtech, le lieu, l&apos;année et les
-                contraintes du chantier. En attendant, nous vous communiquons nos références sur demande.
-              </p>
-              <p className="mt-8">
-                <ButtonLink href="/contact">Demander nos références</ButtonLink>
-              </p>
-            </div>
-          )}
+          <ProjectsGrid projects={projects} />
         </div>
       </section>
       <ContactCta />
+      <JsonLd data={breadcrumbLd([{ label: "Réalisations" }], "/realisations")} />
     </>
   );
 }

@@ -6,7 +6,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
 /*
- * Scène unique du site : une ampoule à filament suspendue à son câble, et les quatre métiers qui gravitent autour.
+ * Scène unique du site : une ampoule à filament suspendue à son câble, et les métiers qui gravitent autour.
  * Unités : centimètres. L'ampoule (format A60) est modélisée à l'échelle : globe de 6 cm, culot E27.
  * La scène lit dans la page les éléments [data-stage] pour savoir où se placer et quoi mettre en avant.
  */
@@ -133,8 +133,9 @@ function glowTexture() {
 function poseFor(el: HTMLElement | null, p: number, slugs: string[], narrow: boolean): Pose {
   const key = el?.dataset.stage ?? "ambient";
   if (key === "hero") {
-    const step = p < 0.55 ? 0 : clamp(Math.round(p), 1, 4);
-    const out = clamp((p - 4.45) / 0.55, 0, 1);
+    const n = slugs.length;
+    const step = p < 0.55 ? 0 : clamp(Math.round(p), 1, n);
+    const out = clamp((p - (n + 0.45)) / 0.55, 0, 1);
     if (narrow) {
       // Grande à l'ouverture, elle remonte et rapetisse dès que le défilement commence
       const t = clamp(p / 0.55, 0, 1);
@@ -251,7 +252,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
   cable.position.y = 5.5 + CABLE / 2;
   body.add(cable);
 
-  // ---- Les quatre métiers : plaques de verre sombre, pictogramme lumineux
+  // ---- Les métiers : plaques de verre sombre, pictogramme lumineux
   const tileGroup = new THREE.Group();
   rig.add(tileGroup);
   const slabGeo = new THREE.ExtrudeGeometry(roundedRect(2.5, 2.5, 0.42), { depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 4, curveSegments: 10 });
@@ -275,8 +276,11 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
     icon.position.z = 0.16;
     g.add(slab, frame, icon);
     tileGroup.add(g);
-    return { g, iconMat, y: [1.5, -2.4, 2.7, -1.2][i % 4], lift: 0, vis: 0 };
+    return { g, iconMat, y: [1.5, -2.4, 2.7, -1.2, 0.6][i % 5], lift: 0, vis: 0 };
   });
+
+  /** Écart angulaire entre deux plaques sur l'orbite */
+  const spacing = (Math.PI * 2) / Math.max(1, tiles.length);
 
   // ---- Rendu
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
@@ -426,7 +430,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
 
     // Les métiers gravitent ; celui de la section vient devant
     if (cur.focus >= 0) {
-      const want = FRONT - cur.focus * (Math.PI / 2);
+      const want = FRONT - cur.focus * spacing;
       orbitTarget = want + Math.round((orbit - want) / (Math.PI * 2)) * Math.PI * 2;
       orbit = damp(orbit, orbitTarget, 3, dt);
     } else if (!opts.reduced && opts.ui.hover < 0) {
@@ -437,7 +441,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions) {
       const active = cur.focus === i ? 1 : opts.ui.hover === i ? 0.55 : 0;
       t.lift = damp(t.lift, active, 5, dt);
       t.vis = damp(t.vis, cur.tiles, 4, dt);
-      const a = orbit + i * (Math.PI / 2);
+      const a = orbit + i * spacing;
       const radius = (narrow ? 5.2 : 6.3) + t.lift * 0.9;
       const depth = Math.cos(a);
       t.g.position.set(Math.sin(a) * radius, lerp(t.y, -0.4, t.lift) + (opts.reduced ? 0 : Math.sin(now / 1900 + i * 1.7) * 0.14), depth * radius * 0.62);

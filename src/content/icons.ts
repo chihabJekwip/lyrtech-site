@@ -9,5 +9,7 @@ export const metierIcons: Record<MetierSlug, string[]> = {
   // Écran et ondes sonores
   audiovisuel: ["M5 9 H33 V29 H5 Z", "M13 37 H25", "M19 29 V37", "M38 13 C41 17 41 22 38 26", "M42 9 C47 15 47 24 42 30"],
   // Soleil au-dessus d'un panneau
-  "solaire-domotique": ["M24 4 V8", "M11 9 L14 12", "M37 9 L34 12", "M17 17 A7 7 0 0 1 31 17", "M9 24 H39 L44 42 H4 Z", "M24 24 V42", "M7 33 H41"],
+  solaire: ["M24 4 V8", "M11 9 L14 12", "M37 9 L34 12", "M17 17 A7 7 0 0 1 31 17", "M9 24 H39 L44 42 H4 Z", "M24 24 V42", "M7 33 H41"],
+  // Maison et ondes : le bâtiment piloté
+  domotique: ["M5 23 L24 7 L43 23", "M10 19 V42 H38 V19", "M18 31 A8.5 8.5 0 0 1 30 31", "M14 27 A14 14 0 0 1 34 27", "M24 35.5 V36"],
 };

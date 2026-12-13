@@ -17,7 +17,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Lyrtech : électricité, réseaux, audiovisuel, solaire et domotique",
+    default: "Lyrtech : électricité, courant faible, audiovisuel, solaire et domotique",
     template: "%s | Lyrtech",
   },
   description: company.description,

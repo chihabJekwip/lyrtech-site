@@ -7,16 +7,16 @@ import { MetierIcon } from "@/components/ui/MetierIcon";
 import { metierLinkLabel, metiers, type Metier } from "@/content/site";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
 
-/** La progression va de 0 (hero) à 5 : une unité par métier, plus la sortie. La scène 3D lit la même valeur. */
-const STEPS = 5;
+/** La progression va de 0 (hero) au nombre de métiers plus un : une unité par métier, plus la sortie. La scène 3D lit la même valeur. */
+const STEPS = metiers.length + 1;
 
 function Intro() {
   return (
     <div>
-      <h1 className="text-hero">Votre bâtiment entre les mains d&apos;une équipe d&apos;experts.</h1>
+      <h1 className="text-hero">Une seule équipe pour toute la technique du bâtiment.</h1>
       <p className="mt-6 text-[1.0625rem] leading-relaxed text-encre-2 lg:text-lg">
-        Courant fort, courant faible, audiovisuel, solaire et domotique : Lyrtech conçoit et installe les réseaux des villas,
-        bureaux et commerces, de l&apos;étude à la mise en service.
+        Lyrtech réalise le courant fort, le courant faible, l&apos;audiovisuel, le solaire photovoltaïque et la domotique des
+        bâtiments professionnels et des villas, partout au Maroc : de l&apos;étude d&apos;exécution aux essais de mise en service.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
         <ButtonLink href="/contact">Demander un devis</ButtonLink>
@@ -65,7 +65,7 @@ export function HeroSequence() {
       const rect = el.getBoundingClientRect();
       const total = el.offsetHeight - window.innerHeight;
       const p = (total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0) * STEPS;
-      const index = p < 0.55 ? 0 : Math.min(4, Math.max(1, Math.round(p)));
+      const index = p < 0.55 ? 0 : Math.min(metiers.length, Math.max(1, Math.round(p)));
       setActive((prev) => (prev === index ? prev : index));
     };
     const onScroll = () => {
@@ -88,7 +88,7 @@ export function HeroSequence() {
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (step / STEPS) * total, behavior: "smooth" });
   };
 
-  // Sans animation : le hero, puis les quatre métiers à la suite
+  // Sans animation : le hero, puis les métiers à la suite
   if (reduced) {
     return (
       <>
@@ -113,7 +113,7 @@ export function HeroSequence() {
   const stepClass = "hero-step absolute inset-x-0 bottom-0 top-[var(--stage-h)] pt-7 lg:inset-y-0 lg:flex lg:items-center lg:pt-18";
 
   return (
-    <section ref={sectionRef} data-stage="hero" data-steps={STEPS} className="relative" style={{ height: "520svh" }} aria-label="Présentation de Lyrtech et de ses quatre métiers">
+    <section ref={sectionRef} data-stage="hero" data-steps={STEPS} className="relative" style={{ height: `${STEPS * 104}svh` }} aria-label="Présentation de Lyrtech et de ses métiers">
       <div className="hero-frame sticky top-0 h-svh min-h-[34rem] overflow-hidden">
         <div className={stepClass} data-active={active === 0} inert={active !== 0}>
           <div className="container-site">
@@ -145,7 +145,7 @@ export function HeroSequence() {
           inert={active === 0}
         >
           <div className="container-site">
-            <ol className="grid max-w-[var(--hero-text)] grid-cols-4 gap-4">
+            <ol className="grid max-w-[var(--hero-text)] gap-4" style={{ gridTemplateColumns: `repeat(${metiers.length}, minmax(0, 1fr))` }}>
               {metiers.map((m, i) => (
                 <li key={m.slug}>
                   <button

@@ -36,7 +36,9 @@ const inputBase =
 
 export function ContactFormWithParams() {
   const params = useSearchParams();
-  const initial = params.get("metier");
+  // Ancien lien vers le métier « Solaire et domotique », scindé en deux : on coche le solaire
+  const raw = params.get("metier");
+  const initial = raw === "solaire-domotique" ? "solaire" : raw;
   const valid = metiers.some((m) => m.slug === initial) ? (initial as MetierSlug) : undefined;
   return <ContactForm initialMetier={valid} />;
 }

@@ -22,6 +22,18 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Redirections permanentes (308) : ancienne URL du métier « Solaire et domotique », scindé en deux piliers,
+  // et dossiers des cocons sans page propre, qui renvoient vers leur page pilier /metiers/<métier>
+  async redirects() {
+    return [
+      { source: "/metiers/solaire-domotique", destination: "/metiers/solaire", permanent: true },
+      ...["courant-fort", "courant-faible", "audiovisuel", "solaire", "domotique"].map((slug) => ({
+        source: `/${slug}`,
+        destination: `/metiers/${slug}`,
+        permanent: true,
+      })),
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { company } from "@/content/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Mentions légales",
-  description: "Mentions légales et protection des données du site Lyrtech.",
-  alternates: { canonical: "/mentions-legales" },
-};
+  description: "Mentions légales du site lyrtech.ma : éditeur, hébergement, propriété intellectuelle et protection des données personnelles.",
+  path: "/mentions-legales",
+});
 
 export default function LegalPage() {
   return (
@@ -14,24 +16,12 @@ export default function LegalPage() {
       <PageHero crumb="Mentions légales" title="Mentions légales" />
       <section data-stage="off" className="bg-beton">
         <div className="container-site prose-legal py-20 md:py-24">
-          <p className="border-l-2 border-ambre bg-beton-2 px-5 py-4 text-encre-2">
-            Les éléments entre crochets sont à compléter par Lyrtech, et l&apos;ensemble de la page est à faire valider avant la mise en ligne.
-          </p>
-
           <h2>Éditeur du site</h2>
           <p>
-            {company.legalName}, société à responsabilité limitée au capital de [montant] dirhams.
+            {company.legalName}, société à responsabilité limitée de droit marocain.
             <br />
             Siège social : {company.address.street}, {company.address.locality}, {company.address.postalCode} {company.address.city},{" "}
             {company.address.countryName}.
-            <br />
-            RC : [numéro]
-            <br />
-            ICE : [numéro]
-            <br />
-            IF : [numéro]
-            <br />
-            Patente : [numéro]
             <br />
             Téléphone : {company.phoneDisplay}
             <br />
@@ -50,7 +40,7 @@ export default function LegalPage() {
           <h2>Données personnelles</h2>
           <p>
             Les informations envoyées par le formulaire de contact (nom, téléphone, e-mail, ville, description du projet) servent uniquement à
-            répondre à votre demande. Elles ne sont ni revendues ni transmises à des tiers, et sont conservées [durée de conservation].
+            répondre à votre demande. Elles ne sont ni revendues ni transmises à des tiers, et ne sont conservées que le temps nécessaire au traitement de cette demande.
           </p>
           <p>
             Conformément à la loi n° 09-08 relative à la protection des personnes physiques à l&apos;égard du traitement des données à caractère
@@ -62,6 +52,7 @@ export default function LegalPage() {
           <p>Ce site n&apos;utilise pas de cookies publicitaires ni de traceurs de mesure d&apos;audience.</p>
         </div>
       </section>
+      <JsonLd data={breadcrumbLd([{ label: "Mentions légales" }], "/mentions-legales")} />
     </>
   );
 }
