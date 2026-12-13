@@ -13,7 +13,8 @@ export type DocumentStatus =
   | "expire"
   | "valide"
   | "annule"
-  | "emis";
+  | "emis"
+  | "remplace";
 
 export type PaymentStatus = "non_payee" | "partielle" | "payee";
 
@@ -43,7 +44,7 @@ export const DOCUMENT_TYPES: Record<DocumentType, DocumentTypeConfig> = {
     plural: "Devis",
     path: "devis",
     feminine: false,
-    statuses: ["brouillon", "envoye", "accepte", "refuse", "expire"],
+    statuses: ["brouillon", "envoye", "accepte", "refuse", "expire", "remplace"],
   },
   bon_commande: {
     type: "bon_commande",
@@ -105,6 +106,8 @@ export function statusLabel(type: DocumentType, status: DocumentStatus): string 
       return "Annulé";
     case "emis":
       return fem ? "Émise" : "Émis";
+    case "remplace":
+      return fem ? "Remplacée" : "Remplacé";
   }
 }
 
@@ -125,6 +128,8 @@ export function statusTone(status: DocumentStatus): Tone {
     case "refuse":
     case "annule":
       return "danger";
+    case "remplace":
+      return "neutral";
   }
 }
 
@@ -159,6 +164,7 @@ export const TRADE_LABELS: Record<Trade, string> = {
 export const PROJECT_STATUS_LABELS = {
   prospection: "Prospection",
   en_cours: "En cours",
+  receptionne: "Réceptionné",
   termine: "Terminé",
   annule: "Annulé",
 } as const;
@@ -218,10 +224,84 @@ export function transitionLabel(type: DocumentType, to: DocumentStatus): string 
   }
 }
 
-/** Transformations possibles depuis un document */
+/** Transformations possibles depuis un document (la facture d'un devis accepté est la facture de solde du marché) */
 export function conversions(type: DocumentType, status: DocumentStatus): DocumentType[] {
   if (type === "devis" && status === "accepte") return ["bon_commande", "facture"];
   if (type === "bon_commande" && status === "valide") return ["facture"];
   if (type === "facture" && status === "emis") return ["avoir"];
   return [];
 }
+
+// ---------------------------------------------------------------------
+// V2 : natures de facture, révisions, pièces jointes
+// Valeurs alignées avec la migration 20261214000500.
+// ---------------------------------------------------------------------
+
+export type InvoiceKind = "standard" | "acompte" | "situation" | "solde";
+
+export const INVOICE_KIND_LABELS: Record<InvoiceKind, string> = {
+  standard: "Facture",
+  acompte: "Facture d'acompte",
+  situation: "Facture de situation",
+  solde: "Facture de solde",
+};
+
+/** Factures calculées par la base : leurs lignes ne se saisissent pas */
+export function isComputedInvoice(kind: InvoiceKind | null | undefined): boolean {
+  return kind === "acompte" || kind === "situation" || kind === "solde";
+}
+
+/** Indice de révision : 0 -> « », 1 -> « A », 2 -> « B »… (même règle que la base) */
+export function revisionLetter(revision: number): string {
+  return revision > 0 ? String.fromCharCode(64 + revision) : "";
+}
+
+/** Numéro d'une révision : DEV-2026-0012 + 1 -> DEV-2026-0012-A */
+export function revisionNumber(baseNumber: string, revision: number): string {
+  return revision > 0 ? `${baseNumber}-${revisionLetter(revision)}` : baseNumber;
+}
+
+export type AttachmentCategory =
+  | "bc_signe"
+  | "devis_signe"
+  | "pv_reception_provisoire"
+  | "pv_reception_definitive"
+  | "photo"
+  | "plan"
+  | "courrier"
+  | "autre";
+
+export const ATTACHMENT_CATEGORY_LABELS: Record<AttachmentCategory, string> = {
+  bc_signe: "Bon de commande signé",
+  devis_signe: "Devis signé",
+  pv_reception_provisoire: "PV de réception provisoire",
+  pv_reception_definitive: "PV de réception définitive",
+  photo: "Photo",
+  plan: "Plan",
+  courrier: "Courrier",
+  autre: "Autre document",
+};
+
+/** Catégories proposées selon le support de la pièce */
+export function attachmentCategoriesFor(target: { documentType?: DocumentType | null; project?: boolean }): AttachmentCategory[] {
+  if (target.documentType === "bon_commande") return ["bc_signe", "courrier", "autre"];
+  if (target.documentType === "devis") return ["devis_signe", "bc_signe", "plan", "courrier", "autre"];
+  if (target.documentType) return ["courrier", "photo", "autre"];
+  return ["pv_reception_provisoire", "pv_reception_definitive", "photo", "plan", "courrier", "autre"];
+}
+
+/** Types de fichiers acceptés par le compartiment « documents » (migration 20261214000520) */
+export const ATTACHMENT_MIME_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/heic",
+  "image/heif",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+] as const;
+
+export const ATTACHMENT_MAX_BYTES = 25 * 1024 * 1024;

@@ -1,7 +1,8 @@
 import { amountInWords } from "@/lib/admin/amount-in-words.ts";
-import { DOCUMENT_TYPES, PAYMENT_METHOD_LABELS, type DocumentType } from "@/lib/admin/documents.ts";
+import { DOCUMENT_TYPES, INVOICE_KIND_LABELS, PAYMENT_METHOD_LABELS, revisionLetter, type DocumentType } from "@/lib/admin/documents.ts";
 import { formatDate } from "@/lib/admin/format.ts";
-import { formatCents, formatDecimal, formatRate } from "@/lib/admin/money.ts";
+import { formatCents, formatDecimal, formatRate, percentOf } from "@/lib/admin/money.ts";
+import { scheduleTriggerLabel } from "@/lib/admin/schedule.ts";
 import { computeTotals } from "@/lib/admin/totals.ts";
 import type { DocumentFull } from "@/lib/admin/data.ts";
 import type { ClientSnapshot, CompanySettingsRow } from "@/lib/admin/types.ts";
@@ -18,7 +19,7 @@ export interface PdfLabelValue {
 }
 
 export interface PdfLine {
-  kind: "article" | "section" | "texte" | "sous-total";
+  kind: "article" | "section" | "texte" | "sous-total" | "deduction";
   designation: string;
   description: string | null;
   quantity: string;
@@ -57,11 +58,42 @@ export interface PdfData {
   };
   lines: PdfLine[];
   showDiscount: boolean;
-  totals: { ht: string; vat: PdfLabelValue[]; ttc: string; ttcLabel: string };
+  totals: {
+    ht: string;
+    vat: PdfLabelValue[];
+    ttc: string;
+    ttcLabel: string;
+    /** Retenue de garantie déduite et net à payer (factures concernées) */
+    retention: PdfLabelValue | null;
+    netToPay: PdfLabelValue | null;
+  };
+  /** Facture de situation : tableau d'avancement (remplace le tableau des lignes) */
+  situation: PdfSituation | null;
+  /** Échéancier de paiement */
+  schedule: PdfSchedule | null;
   amountSentence: string;
   amountWords: string;
   blocks: { title: string; text: string }[];
   footerNote: string | null;
+}
+
+export interface PdfSituation {
+  rows: {
+    section: string | null;
+    designation: string;
+    marche: string;
+    progress: string;
+    cumul: string;
+    previous: string;
+    period: string;
+  }[];
+  totals: PdfLabelValue[];
+}
+
+export interface PdfSchedule {
+  title: string;
+  rows: { label: string; percent: string; amount: string | null; current: boolean }[];
+  note: string | null;
 }
 
 const AMOUNT_SENTENCE: Record<DocumentType, string> = {
@@ -112,6 +144,20 @@ export function buildPdfData(full: DocumentFull, liveSettings: CompanySettingsRo
       closeSection();
       openSection = { index: i, name: l.designation };
     }
+    if (l.kind === "deduction") {
+      pdfLines.push({
+        kind: "deduction",
+        designation: l.designation,
+        description: l.description,
+        quantity: "",
+        unit: "",
+        unitPrice: "",
+        discount: "",
+        vat: formatRate(l.vat_rate),
+        total: formatCents(totals.lineHtCents[i]),
+      });
+      return;
+    }
     const isArticle = l.kind === "article";
     const discount = Number(l.discount_pct) > 0 ? formatRate(l.discount_pct) : "";
     pdfLines.push({
@@ -139,14 +185,21 @@ export function buildPdfData(full: DocumentFull, liveSettings: CompanySettingsRo
   ]);
   const address = clean([company.address_line1, company.address_line2, clean([company.postal_code, company.city]).join(" "), company.country]);
 
+  const contractNumber = full.contract && full.contract.id !== doc.id ? full.contract.number : null;
   const meta: PdfLabelValue[] = [{ label: "Date", value: formatDate(doc.issue_date) }];
+  if (doc.type === "devis" && doc.revision > 0) meta.push({ label: "Révision", value: revisionLetter(doc.revision) });
+  if (doc.type === "devis" && doc.amendment_index && contractNumber) meta.push({ label: "Avenant au devis", value: contractNumber });
   if (doc.type === "devis" && doc.valid_until) meta.push({ label: "Valable jusqu'au", value: formatDate(doc.valid_until) });
   if (doc.type === "facture" && doc.service_date) meta.push({ label: "Date de réalisation", value: formatDate(doc.service_date) });
   if (doc.type === "facture" && doc.due_date) meta.push({ label: "Échéance", value: formatDate(doc.due_date) });
   if (doc.payment_method && (doc.type === "facture" || doc.type === "bon_commande"))
     meta.push({ label: "Mode de paiement", value: PAYMENT_METHOD_LABELS[doc.payment_method] });
   if (doc.client_reference) meta.push({ label: "Votre référence", value: doc.client_reference });
-  if (source?.number) meta.push({ label: doc.type === "avoir" ? "Facture d'origine" : `Selon ${DOCUMENT_TYPES[source.type].label.toLowerCase()}`, value: source.number });
+  if (doc.client_order_number)
+    meta.push({ label: "Votre bon de commande", value: `${doc.client_order_number}${doc.client_order_date ? ` du ${formatDate(doc.client_order_date)}` : ""}` });
+  if (doc.type === "facture" && contractNumber && contractNumber !== source?.number) meta.push({ label: "Selon devis", value: contractNumber });
+  if (source?.number && !(doc.type === "devis" && doc.revision > 0))
+    meta.push({ label: doc.type === "avoir" ? "Facture d'origine" : `Selon ${DOCUMENT_TYPES[source.type].label.toLowerCase()}`, value: source.number });
   if (project) meta.push({ label: "Chantier", value: clean([project.name, project.site_address]).join(", ") });
 
   let draftNotice: string | null = null;
@@ -157,10 +210,84 @@ export function buildPdfData(full: DocumentFull, liveSettings: CompanySettingsRo
   if (doc.conditions) blocks.push({ title: "Conditions", text: doc.conditions });
   if (doc.payment_terms) blocks.push({ title: "Conditions de paiement", text: doc.payment_terms });
   if (doc.notes) blocks.push({ title: "Remarques", text: doc.notes });
+  if (doc.type === "devis" && doc.retention_pct !== null && doc.retention_base) {
+    const cap = doc.retention_cap_pct !== null ? `, plafonnée à ${formatRate(doc.retention_cap_pct)} du montant du marché` : "";
+    blocks.push({
+      title: "Retenue de garantie",
+      text: `${formatRate(doc.retention_pct)} du montant ${doc.retention_base === "ht" ? "HT" : "TTC"} de chaque facture concernée${cap}.`,
+    });
+  }
+
+  // Retenue de garantie et net à payer
+  const retentionCents = Number(doc.retention_cents ?? 0);
+  const retention =
+    doc.type === "facture" && retentionCents > 0 && doc.retention_pct !== null && doc.retention_base
+      ? { label: `Retenue de garantie ${formatRate(doc.retention_pct)} (base ${doc.retention_base === "ht" ? "HT" : "TTC"})`, value: `-${formatCents(retentionCents)}` }
+      : null;
+  const netToPay = retention ? { label: "Net à payer (MAD)", value: formatCents(totals.ttcCents - retentionCents) } : null;
+
+  // Situation de travaux : avancement cumulé par ligne
+  let situation: PdfSituation | null = null;
+  if (doc.invoice_kind === "situation" && full.situationLines.length) {
+    let sum = { marche: 0, cumul: 0, previous: 0, period: 0 };
+    const rows = full.situationLines.map((l) => {
+      sum = {
+        marche: sum.marche + Number(l.line_ht_cents),
+        cumul: sum.cumul + Number(l.cumul_ht_cents),
+        previous: sum.previous + Number(l.previous_ht_cents),
+        period: sum.period + Number(l.period_ht_cents),
+      };
+      return {
+        section: null,
+        designation: l.designation,
+        marche: formatCents(Number(l.line_ht_cents)),
+        progress: formatRate(l.progress_pct),
+        cumul: formatCents(Number(l.cumul_ht_cents)),
+        previous: formatCents(Number(l.previous_ht_cents)),
+        period: formatCents(Number(l.period_ht_cents)),
+      };
+    });
+    const deductions = lines.filter((l) => l.kind === "deduction").reduce((s, l) => s + Number(l.unit_price_cents) * Number(l.quantity), 0);
+    const progress = sum.marche > 0 ? Math.round((sum.cumul / sum.marche) * 10000) / 100 : 0;
+    situation = {
+      rows,
+      totals: [
+        { label: "Montant du marché HT (devis et avenants acceptés)", value: formatCents(sum.marche) },
+        { label: `Travaux cumulés HT (avancement global ${formatRate(progress)})`, value: formatCents(sum.cumul) },
+        { label: "À déduire : situations précédentes HT", value: formatCents(-sum.previous) },
+        { label: "Travaux de la période HT", value: formatCents(sum.period) },
+        ...(deductions ? [{ label: "Remboursement des acomptes au prorata de l'avancement HT", value: formatCents(deductions) }] : []),
+      ],
+    };
+  }
+
+  // Échéancier de paiement
+  let schedule: PdfSchedule | null = null;
+  if (full.schedule.length) {
+    const showAmounts = doc.type === "devis" || doc.type === "bon_commande";
+    schedule = {
+      title: doc.type === "facture" ? "Échéancier de paiement du devis" : "Échéancier de paiement",
+      rows: full.schedule.map((l) => ({
+        label: scheduleTriggerLabel({ trigger: l.trigger, trigger_percent: l.trigger_percent === null ? null : String(l.trigger_percent), trigger_days: l.trigger_days, label: l.label }),
+        percent: formatRate(l.percent),
+        amount: showAmounts ? `${formatCents(percentOf(totals.ttcCents, l.percent))} TTC` : null,
+        current: false,
+      })),
+      note: null,
+    };
+    if (doc.invoice_kind === "acompte" && doc.schedule_line_id) {
+      const sched = full.contractSchedule.find((l) => l.id === doc.schedule_line_id);
+      if (sched) {
+        const row = schedule.rows[sched.position - 1];
+        if (row && full.schedule[sched.position - 1]?.trigger === sched.trigger) row.current = true;
+        schedule.note = "La ligne repérée est l'objet de la présente facture.";
+      }
+    }
+  }
 
   return {
     type: doc.type,
-    heading: config.label.toUpperCase(),
+    heading: heading(doc, lines.some((l) => l.kind === "deduction")).toUpperCase(),
     number: doc.number,
     draftNotice,
     meta,
@@ -200,10 +327,24 @@ export function buildPdfData(full: DocumentFull, liveSettings: CompanySettingsRo
       vat: totals.vat.map((b) => ({ label: `TVA ${formatRate(b.rate)} sur ${formatCents(b.baseCents)}`, value: formatCents(b.vatCents) })),
       ttc: formatCents(totals.ttcCents),
       ttcLabel: "Total TTC (MAD)",
+      retention,
+      netToPay,
     },
+    situation,
+    schedule,
     amountSentence: AMOUNT_SENTENCE[doc.type],
     amountWords: `${amountInWords(totals.ttcCents)} TTC.`,
     blocks,
     footerNote: company.document_footer,
   };
+}
+
+function heading(doc: DocumentFull["doc"], hasDeductions: boolean): string {
+  if (doc.type === "facture") {
+    const kind = doc.invoice_kind === "solde" && !hasDeductions ? "standard" : (doc.invoice_kind ?? "standard");
+    if (kind === "situation" && doc.situation_index) return `${INVOICE_KIND_LABELS.situation} n° ${doc.situation_index}`;
+    return INVOICE_KIND_LABELS[kind];
+  }
+  if (doc.type === "devis" && doc.amendment_index) return `Avenant n° ${doc.amendment_index}`;
+  return DOCUMENT_TYPES[doc.type].label;
 }

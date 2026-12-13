@@ -3,12 +3,25 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { saveDocumentAction, type DraftInput } from "@/lib/admin/actions/documents.ts";
-import { DOCUMENT_TYPES, PAYMENT_METHOD_LABELS, TRADE_LABELS, UNITS, VAT_RATES, type DocumentType, type Trade } from "@/lib/admin/documents.ts";
+import {
+  DOCUMENT_TYPES,
+  INVOICE_KIND_LABELS,
+  PAYMENT_METHOD_LABELS,
+  TRADE_LABELS,
+  UNITS,
+  VAT_RATES,
+  type DocumentType,
+  type InvoiceKind,
+  type Trade,
+} from "@/lib/admin/documents.ts";
+import { RETENTION_BASE_LABELS, type RetentionBase } from "@/lib/admin/retention.ts";
+import { validateSchedule } from "@/lib/admin/schedule.ts";
 import { addDays } from "@/lib/admin/format.ts";
 import { centsToInput, formatCents, formatRate, parseCents } from "@/lib/admin/money.ts";
 import { parseScaled, scaledToString } from "@/lib/admin/decimal.ts";
 import { computeTotals, type LineKind } from "@/lib/admin/totals.ts";
 import type { CatalogItemRow } from "@/lib/admin/types.ts";
+import { ScheduleEditor, scheduleStateFrom } from "./ScheduleEditor";
 import { Alert, Field, buttonClass, inputClass } from "./ui";
 
 export interface EditorLine {
@@ -26,6 +39,12 @@ export interface EditorLine {
 export interface EditorInitial extends Omit<DraftInput, "lines"> {
   number: string | null;
   lines: EditorLine[];
+  /** Facture calculée par la base (acompte, situation, solde) : lignes en lecture seule */
+  invoiceKind?: InvoiceKind | null;
+  /** Avenant : chantier et client fixés par le devis d'origine */
+  amendmentOf?: string | null;
+  /** Facture d'un marché : retenue prévue au devis d'origine */
+  contractRetention?: { pct: string; capPct: string | null; base: RetentionBase } | null;
 }
 
 interface LineState {
@@ -57,9 +76,9 @@ function toState(l: EditorLine): LineState {
     designation: l.designation,
     description: l.description ?? "",
     showDescription: !!l.description,
-    quantity: l.kind === "article" ? decimalInput(l.quantity) : "1",
+    quantity: l.kind === "article" || l.kind === "deduction" ? decimalInput(l.quantity) : "1",
     unit: l.unit ?? "",
-    price: l.kind === "article" ? centsToInput(l.unit_price_cents) : "",
+    price: l.kind === "article" || l.kind === "deduction" ? centsToInput(l.unit_price_cents) : "",
     discount: Number(l.discount_pct) ? decimalInput(l.discount_pct) : "",
     vat: decimalInput(l.vat_rate),
     catalogItemId: l.catalog_item_id,
@@ -114,6 +133,18 @@ export function DocumentEditor({
     internal_note: initial.internal_note ?? "",
   });
   const [touched, setTouched] = useState({ valid_until: !!initial.id, due_date: !!initial.id });
+  const computedKind = initial.invoiceKind && initial.invoiceKind !== "standard" ? initial.invoiceKind : null;
+  const locked = !!initial.amendmentOf || !!computedKind;
+  const withSchedule = (type === "devis" || type === "bon_commande" || (type === "facture" && !computedKind));
+  const [schedule, setSchedule] = useState(() => scheduleStateFrom(initial.schedule_model, initial.schedule));
+  const [retention, setRetention] = useState({
+    enabled: !!initial.retention_pct,
+    pct: initial.retention_pct ? decimalInput(initial.retention_pct) : "",
+    cap: initial.retention_cap_pct ? decimalInput(initial.retention_cap_pct) : "",
+    base: (initial.retention_base ?? "ttc") as RetentionBase,
+  });
+  const [retentionEnabled, setRetentionEnabled] = useState(!!initial.retention_enabled);
+  const [order, setOrder] = useState({ number: initial.client_order_number ?? "", date: initial.client_order_date ?? "" });
   const [lines, setLines] = useState<LineState[]>(() => (initial.lines.length ? initial.lines.map(toState) : [blank("article")]));
   const [error, setError] = useState<string | null>(null);
   const [invalid, setInvalid] = useState<Set<string>>(new Set());
@@ -137,7 +168,7 @@ export function DocumentEditor({
       lines.map((l) => ({
         kind: l.kind,
         quantity: parseScaled(l.quantity, 3) === null ? "0" : l.quantity,
-        unitPriceCents: Math.max(0, parseCents(l.price) ?? 0),
+        unitPriceCents: l.kind === "deduction" ? (parseCents(l.price) ?? 0) : Math.max(0, parseCents(l.price) ?? 0),
         discountPct: parseScaled(l.discount || "0", 2) === null ? "0" : l.discount || "0",
         vatRate: parseScaled(l.vat || "0", 2) === null ? "0" : l.vat || "0",
       })),
@@ -190,7 +221,7 @@ export function DocumentEditor({
   function validate(): string | null {
     const bad = new Set<string>();
     if (!header.client_id) bad.add("client_id");
-    lines.forEach((l) => {
+    if (!computedKind) lines.forEach((l) => {
       if (l.kind !== "texte" && !l.designation.trim()) bad.add(`${l.key}:designation`);
       if (l.kind === "article") {
         const q = parseScaled(l.quantity, 3);
@@ -206,7 +237,17 @@ export function DocumentEditor({
     setInvalid(bad);
     if (bad.has("client_id")) return "Choisissez un client.";
     if (bad.size) return "Vérifiez les cellules signalées en rouge.";
-    if (!lines.some((l) => l.kind === "article")) return "Ajoutez au moins une ligne chiffrée.";
+    if (!computedKind && !lines.some((l) => l.kind === "article")) return "Ajoutez au moins une ligne chiffrée.";
+    if (withSchedule) {
+      const errors = validateSchedule(schedule.lines);
+      if (errors.length) return errors[0].message;
+    }
+    if (retention.enabled && type === "devis" && !initial.amendmentOf) {
+      const p = parseScaled(retention.pct, 2);
+      if (p === null || p <= 0n || p > 10000n) return "Retenue de garantie : taux entre 0,01 et 100 %.";
+      const c = retention.cap ? parseScaled(retention.cap, 2) : 1n;
+      if (c === null || c <= 0n || c > 10000n) return "Retenue de garantie : plafond entre 0,01 et 100 %.";
+    }
     return null;
   }
 
@@ -222,7 +263,14 @@ export function DocumentEditor({
       type,
       ...header,
       project_id: header.project_id || null,
-      lines: lines.map((l) => ({
+      ...(withSchedule ? { schedule: schedule.lines, schedule_model: schedule.model || null } : {}),
+      ...(type === "devis" && !initial.amendmentOf
+        ? { retention_pct: retention.enabled ? retention.pct : null, retention_cap_pct: retention.enabled ? retention.cap || null : null, retention_base: retention.base }
+        : {}),
+      ...(initial.contractRetention ? { retention_enabled: retentionEnabled } : {}),
+      client_order_number: order.number || null,
+      client_order_date: order.date || null,
+      lines: computedKind ? null : lines.map((l) => ({
         kind: l.kind,
         designation: l.designation,
         description: l.showDescription ? l.description : null,
@@ -256,7 +304,7 @@ export function DocumentEditor({
     >
       <div className="grid gap-4 lg:grid-cols-3">
         <Field label="Client *" name="client_id" hint={<Link href="/lyrtechadmin/clients/nouveau" target="_blank" className="underline">Nouveau client (nouvel onglet)</Link>}>
-          <select id="client_id" className={inputClass} value={header.client_id} aria-invalid={bad("client_id")} onChange={(e) => set("client_id", e.target.value)}>
+          <select id="client_id" className={inputClass} value={header.client_id} aria-invalid={bad("client_id")} onChange={(e) => set("client_id", e.target.value)} disabled={locked}>
             <option value="">Choisir…</option>
             {clients
               .filter((c) => !c.archived || c.id === header.client_id)
@@ -268,7 +316,7 @@ export function DocumentEditor({
           </select>
         </Field>
         <Field label="Chantier" name="project_id" hint={header.client_id && !clientProjects.length ? "Aucun chantier pour ce client." : undefined}>
-          <select id="project_id" className={inputClass} value={header.project_id} onChange={(e) => set("project_id", e.target.value)} disabled={!header.client_id}>
+          <select id="project_id" className={inputClass} value={header.project_id} onChange={(e) => set("project_id", e.target.value)} disabled={!header.client_id || locked}>
             <option value="">—</option>
             {clientProjects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -331,16 +379,35 @@ export function DocumentEditor({
             </select>
           </Field>
         ) : null}
-        <Field label="Référence client" name="client_reference" hint="Bon de commande du client…">
+        <Field label="Référence client" name="client_reference" hint="Référence interne du client">
           <input id="client_reference" className={inputClass} value={header.client_reference} onChange={(e) => set("client_reference", e.target.value)} />
         </Field>
       </div>
+
+      {type === "bon_commande" || type === "facture" ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <Field label="N° du bon de commande du client" name="client_order_number">
+            <input id="client_order_number" className={inputClass} value={order.number} onChange={(e) => setOrder((o) => ({ ...o, number: e.target.value }))} />
+          </Field>
+          <Field label="Date du bon de commande" name="client_order_date">
+            <input id="client_order_date" type="date" className={inputClass} value={order.date} onChange={(e) => setOrder((o) => ({ ...o, date: e.target.value }))} />
+          </Field>
+        </div>
+      ) : null}
 
       <Field label="Introduction (imprimée avant les lignes)" name="intro">
         <textarea id="intro" rows={2} className={inputClass} value={header.intro} onChange={(e) => set("intro", e.target.value)} />
       </Field>
 
-      <section aria-label="Lignes" className="rounded-[2px] border border-beton-3">
+      {computedKind ? (
+        <Alert tone="info">
+          {INVOICE_KIND_LABELS[computedKind]} : les lignes et les montants sont calculés à partir du devis
+          {computedKind === "situation" ? " et de l'avancement saisi" : computedKind === "acompte" ? " et de son échéancier" : ", de ses avenants et des factures déjà émises"} ; seuls
+          l&apos;en-tête, les textes et la retenue se modifient ici.
+        </Alert>
+      ) : null}
+
+      <section aria-label="Lignes" className={`rounded-[2px] border border-beton-3 ${computedKind ? "hidden" : ""}`}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[56rem] border-collapse text-left">
             <thead className="bg-beton-2 text-xs text-encre-2">
@@ -507,6 +574,48 @@ export function DocumentEditor({
           )}
         </div>
       </section>
+
+      {withSchedule ? <ScheduleEditor value={schedule} onChange={setSchedule} ttcCents={totals.ttcCents} /> : null}
+
+      {type === "devis" && !initial.amendmentOf ? (
+        <fieldset className="grid gap-3 rounded-[2px] border border-beton-3 p-4">
+          <legend className="px-1 font-semibold">Retenue de garantie</legend>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="accent-lime" checked={retention.enabled} onChange={(e) => setRetention((r) => ({ ...r, enabled: e.target.checked }))} />
+            Prévoir une retenue de garantie sur les factures de ce marché
+          </label>
+          {retention.enabled ? (
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Taux (%)" name="retention_pct">
+                <input id="retention_pct" inputMode="decimal" className={inputClass} value={retention.pct} onChange={(e) => setRetention((r) => ({ ...r, pct: e.target.value }))} />
+              </Field>
+              <Field label="Plafond (% du marché, facultatif)" name="retention_cap_pct">
+                <input id="retention_cap_pct" inputMode="decimal" className={inputClass} value={retention.cap} onChange={(e) => setRetention((r) => ({ ...r, cap: e.target.value }))} />
+              </Field>
+              <Field label="Base de calcul" name="retention_base" hint="TTC par défaut : la retenue est prélevée sur la somme payée par le client.">
+                <select id="retention_base" className={inputClass} value={retention.base} onChange={(e) => setRetention((r) => ({ ...r, base: e.target.value as RetentionBase }))}>
+                  {Object.entries(RETENTION_BASE_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          ) : (
+            <p className="text-xs text-encre-2">Aucune retenue tant que la case n&apos;est pas cochée.</p>
+          )}
+        </fieldset>
+      ) : null}
+
+      {initial.contractRetention ? (
+        <label className="flex items-center gap-2 rounded-[2px] border border-beton-3 p-3">
+          <input type="checkbox" className="accent-lime" checked={retentionEnabled} onChange={(e) => setRetentionEnabled(e.target.checked)} />
+          Appliquer la retenue de garantie du marché sur cette facture ({formatRate(initial.contractRetention.pct)}, base{" "}
+          {initial.contractRetention.base === "ht" ? "HT" : "TTC"}
+          {initial.contractRetention.capPct ? `, plafond ${formatRate(initial.contractRetention.capPct)} du marché` : ""})
+        </label>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
         <div className="grid gap-4">

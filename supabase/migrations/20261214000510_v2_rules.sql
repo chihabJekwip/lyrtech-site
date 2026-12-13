@@ -1950,3 +1950,51 @@ as $$
     limit 30
   );
 $$;
+
+-- Données de saisie d'une situation : lignes du marché (avec leur lot), avancement et cumul de la dernière
+-- situation émise, acomptes et remboursements déjà déduits, par taux. Sert à l'aperçu de l'écran de saisie.
+create or replace function public.situation_context(p_contract_id uuid)
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'lines', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', c.line_id,
+        'document_id', c.document_id,
+        'ord', c.ord,
+        'section', sec.designation,
+        'designation', c.designation,
+        'vat_rate', c.vat_rate,
+        'line_ht', c.line_ht,
+        'previous_pct', coalesce(prev.progress_pct, 0),
+        'previous_ht', coalesce(prev.cumul_ht_cents, 0)
+      ) order by c.ord, c.line_position)
+      from private.contract_lines(p_contract_id) c
+      left join lateral (
+        select s.designation from public.document_lines s
+        where s.document_id = c.document_id and s.kind = 'section' and s.position < c.line_position
+        order by s.position desc limit 1
+      ) sec on true
+      left join lateral (
+        select s.progress_pct, s.cumul_ht_cents
+        from public.situation_lines s join public.documents d on d.id = s.document_id
+        where s.source_line_id = c.line_id and d.status = 'emis' and d.invoice_kind = 'situation'
+        order by d.situation_index desc limit 1
+      ) prev on true
+    ), '[]'::jsonb),
+    'deposits', private.deposits_json(p_contract_id),
+    'previous_deductions', coalesce((
+      select jsonb_object_agg(trim_scale(x.vat_rate)::text, x.deja)
+      from (
+        select l.vat_rate, -sum(private.line_ht(l.quantity, l.unit_price_cents, l.discount_pct)) as deja
+        from public.document_lines l join public.documents d on d.id = l.document_id
+        where d.contract_id = p_contract_id and d.invoice_kind = 'situation' and d.status = 'emis' and l.kind = 'deduction'
+        group by l.vat_rate
+      ) x
+    ), '{}'::jsonb)
+  )
+  where private.is_authorized();
+$$;

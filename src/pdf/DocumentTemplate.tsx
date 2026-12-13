@@ -3,6 +3,7 @@
  * Lyrtech fournira ses propres modèles : remplacer ce fichier (ou en créer un autre et le brancher dans render.tsx).
  * Le gabarit ne fait aucun calcul : il affiche PdfData (voir data.ts), déjà calculé et formaté.
  * Polices : Helvetica intégrée au PDF (accents français pris en charge).
+ * V2 : lignes de déduction, tableau d'avancement des situations, échéancier, retenue de garantie et net à payer.
  */
 import { Document, G, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { BASE, BRAIN, BULB, HANDS, WORDMARK } from "@/components/brand/Logo";
@@ -59,6 +60,14 @@ const s = StyleSheet.create({
   signatures: { flexDirection: "row", justifyContent: "space-between", marginTop: 22 },
   signatureBox: { width: "46%", height: 70, borderWidth: 1, borderColor: RULE, padding: 6, fontSize: 8, color: MUTED },
   footer: { position: "absolute", left: 40, right: 40, bottom: 30, borderTopWidth: 0.5, borderTopColor: RULE, paddingTop: 5, fontSize: 7, color: MUTED, textAlign: "center" },
+  scheduleRow: { flexDirection: "row", paddingVertical: 2, borderBottomWidth: 0.5, borderBottomColor: RULE },
+  schedulePct: { width: 50, textAlign: "right", paddingRight: 8 },
+  scheduleLabel: { flexGrow: 1, flexBasis: 0 },
+  scheduleAmount: { width: 110, textAlign: "right" },
+  sitHead: { flexDirection: "row", backgroundColor: GREEN, color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 7.5, paddingVertical: 4 },
+  sitRow: { flexDirection: "row", paddingVertical: 3, borderBottomWidth: 0.5, borderBottomColor: RULE, fontSize: 8 },
+  sitNum: { width: 62, textAlign: "right", paddingHorizontal: 3 },
+  sitPct: { width: 40, textAlign: "right", paddingHorizontal: 3 },
   pageNumber: { position: "absolute", left: 40, right: 40, bottom: 18, fontSize: 7, color: MUTED, textAlign: "center" },
 });
 
@@ -98,6 +107,18 @@ function LineRow({ line, showDiscount, index }: { line: PdfLine; showDiscount: b
       </View>
     );
   }
+  if (line.kind === "deduction") {
+    return (
+      <View style={s.row} wrap={false}>
+        <View style={s.cDesignation}>
+          <Text style={{ fontFamily: "Helvetica-Oblique" }}>{line.designation}</Text>
+          {line.description ? <Text style={s.description}>{line.description}</Text> : null}
+        </View>
+        <Text style={s.cVat}>{line.vat}</Text>
+        <Text style={s.cTotal}>{line.total}</Text>
+      </View>
+    );
+  }
   if (line.kind === "texte") {
     return (
       <View style={s.row} wrap={false}>
@@ -120,6 +141,41 @@ function LineRow({ line, showDiscount, index }: { line: PdfLine; showDiscount: b
       {showDiscount ? <Text style={s.cDiscount}>{line.discount}</Text> : null}
       <Text style={s.cVat}>{line.vat}</Text>
       <Text style={s.cTotal}>{line.total}</Text>
+    </View>
+  );
+}
+
+/** Facture de situation : avancement cumulé ligne par ligne, puis récapitulatif */
+function SituationTable({ situation }: { situation: NonNullable<PdfData["situation"]> }) {
+  return (
+    <View style={s.table}>
+      <Text style={s.blockTitle}>Avancement des travaux</Text>
+      <View style={s.sitHead} fixed>
+        <Text style={s.cDesignation}>Désignation</Text>
+        <Text style={s.sitNum}>Marché HT</Text>
+        <Text style={s.sitPct}>% cumulé</Text>
+        <Text style={s.sitNum}>Cumul HT</Text>
+        <Text style={s.sitNum}>Précédent HT</Text>
+        <Text style={s.sitNum}>Période HT</Text>
+      </View>
+      {situation.rows.map((r, i) => (
+        <View key={i} style={[s.sitRow, i % 2 === 1 ? { backgroundColor: ZEBRA } : {}]} wrap={false}>
+          <Text style={s.cDesignation}>{r.designation}</Text>
+          <Text style={s.sitNum}>{r.marche}</Text>
+          <Text style={s.sitPct}>{r.progress}</Text>
+          <Text style={s.sitNum}>{r.cumul}</Text>
+          <Text style={s.sitNum}>{r.previous}</Text>
+          <Text style={s.sitNum}>{r.period}</Text>
+        </View>
+      ))}
+      <View style={{ marginTop: 6, marginLeft: "40%" }} wrap={false}>
+        {situation.totals.map((t) => (
+          <View key={t.label} style={s.totalRow}>
+            <Text style={{ flexGrow: 1, flexBasis: 0, paddingRight: 6 }}>{t.label}</Text>
+            <Text>{t.value}</Text>
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -177,7 +233,10 @@ export function DocumentTemplate({ data }: { data: PdfData }) {
         ) : null}
         {data.intro ? <Text style={s.intro}>{data.intro}</Text> : null}
 
+        {data.situation ? <SituationTable situation={data.situation} /> : null}
+
         <View style={s.table}>
+          {data.situation ? <Text style={[s.blockTitle, { marginTop: 4 }]}>Montants facturés</Text> : null}
           <View style={s.thead} fixed>
             <Text style={s.cDesignation}>Désignation</Text>
             <Text style={s.cQty}>Qté</Text>
@@ -212,8 +271,34 @@ export function DocumentTemplate({ data }: { data: PdfData }) {
               <Text>{data.totals.ttcLabel}</Text>
               <Text>{data.totals.ttc}</Text>
             </View>
+            {data.totals.retention ? (
+              <View style={s.totalRow}>
+                <Text>{data.totals.retention.label}</Text>
+                <Text>{data.totals.retention.value}</Text>
+              </View>
+            ) : null}
+            {data.totals.netToPay ? (
+              <View style={[s.totalRow, s.bold]}>
+                <Text>{data.totals.netToPay.label}</Text>
+                <Text>{data.totals.netToPay.value}</Text>
+              </View>
+            ) : null}
           </View>
         </View>
+
+        {data.schedule ? (
+          <View style={s.block} wrap={false}>
+            <Text style={s.blockTitle}>{data.schedule.title}</Text>
+            {data.schedule.rows.map((r, i) => (
+              <View key={i} style={[s.scheduleRow, r.current ? { backgroundColor: ZEBRA, fontFamily: "Helvetica-Bold" } : {}]}>
+                <Text style={s.schedulePct}>{r.percent}</Text>
+                <Text style={s.scheduleLabel}>{r.label}</Text>
+                {r.amount ? <Text style={s.scheduleAmount}>{r.amount}</Text> : null}
+              </View>
+            ))}
+            {data.schedule.note ? <Text style={[s.small, { marginTop: 2 }]}>{data.schedule.note}</Text> : null}
+          </View>
+        ) : null}
 
         {data.blocks.map((b) => (
           <View key={b.title} style={s.block} wrap={false}>

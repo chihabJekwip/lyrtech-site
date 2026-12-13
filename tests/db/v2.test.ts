@@ -9,6 +9,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 import pg from "pg";
+import { computeSituation } from "../../src/lib/admin/situation.ts";
+import { scheduleTriggerLabel, type ScheduleTrigger } from "../../src/lib/admin/schedule.ts";
 import { ADMIN, ADMIN_URL, as, createDatabase, dropDatabase, getDoc, migrationFiles, rpc, runSql, saveDocument, type Line } from "./helpers.ts";
 
 const DB = `lyrtech_v2_${process.pid}`;
@@ -235,6 +237,25 @@ describe("V2", { skip: !ADMIN_URL && "TEST_DATABASE_URL non défini" }, () => {
       assert.equal(Number(d.total_ttc_cents), 497000);
       assert.equal(Number(d.retention_cents), 49700, "10 % du TTC");
       await assert.rejects(as(p, ADMIN, (c) => rpc(c, "save_progress_invoice($1, null, $2)", [m, JSON.stringify({ mode: "global", pct: "60" })])), /déjà en brouillon/);
+
+      // L'aperçu de l'écran de saisie (src/lib/admin/situation.ts) donne les mêmes montants que la base
+      const ctx = await as(p, ADMIN, (c) =>
+        rpc<{ lines: { id: string; designation: string; vat_rate: number; line_ht: number; previous_pct: number; previous_ht: number }[]; deposits: Record<string, number>; previous_deductions: Record<string, number> }>(
+          c,
+          "situation_context($1)",
+          [m],
+        ),
+      );
+      const preview = computeSituation(
+        ctx.lines.map((l) => ({ id: l.id, designation: l.designation, vatRate: String(l.vat_rate), lineHtCents: Number(l.line_ht), previousPct: String(l.previous_pct), previousHtCents: Number(l.previous_ht) })),
+        Object.fromEntries(progress.lines.map((l) => [l.line_id, l.pct])),
+        ctx.deposits,
+        ctx.previous_deductions,
+      );
+      assert.deepEqual(
+        { ht: preview.totals.htCents, vat: preview.totals.vatCents, ttc: preview.totals.ttcCents },
+        { ht: Number(d.total_ht_cents), vat: Number(d.total_vat_cents), ttc: Number(d.total_ttc_cents) },
+      );
       await setStatus(sit1, "emis");
     });
 
@@ -435,6 +456,24 @@ describe("V2", { skip: !ADMIN_URL && "TEST_DATABASE_URL non défini" }, () => {
     it("refuse un BC signé hors document", async () => {
       await upload("projects/bc.pdf");
       await assert.rejects(q("insert into attachments (project_id, category, storage_path, file_name) values ($1, 'bc_signe', 'projects/bc.pdf', 'bc.pdf')", [projectId]), /se joint à un document/);
+    });
+  });
+
+  describe("libellés communs à la base et à l'application", () => {
+    it("libellé des échéances identique en SQL et en TypeScript", async () => {
+      const cases: [ScheduleTrigger, string | null, number | null, string | null][] = [
+        ["commande", null, null, null],
+        ["demarrage", null, null, "lot 1"],
+        ["avancement", "33.5", null, null],
+        ["livraison", null, null, null],
+        ["reception_provisoire", null, null, null],
+        ["jours", null, 60, "date de facture"],
+        ["libre", null, null, "À la mise en service"],
+      ];
+      for (const [trigger, pct, days, label] of cases) {
+        const sql = await as(p, ADMIN, (c) => rpc<string>(c, "private.schedule_trigger_label($1, $2::numeric, $3::integer, $4)", [trigger, pct, days, label]));
+        assert.equal(scheduleTriggerLabel({ trigger, trigger_percent: pct, trigger_days: days, label }), sql, trigger);
+      }
     });
   });
 

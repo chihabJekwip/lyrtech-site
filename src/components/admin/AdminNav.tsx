@@ -12,6 +12,8 @@ const LINKS = [
   { href: "/lyrtechadmin/clients", label: "Clients" },
   { href: "/lyrtechadmin/chantiers", label: "Chantiers" },
   { href: "/lyrtechadmin/catalogue", label: "Catalogue" },
+  { href: "/lyrtechadmin/recherche", label: "Recherche" },
+  { href: "/lyrtechadmin/comptabilite", label: "Comptabilité" },
   { href: "/lyrtechadmin/parametres", label: "Paramètres" },
 ];
 

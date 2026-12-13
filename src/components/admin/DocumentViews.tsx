@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth.ts";
 import { getDocumentFull, getSettings, listCatalog, listClients, listDocuments, listProjects, todayInMorocco, type DocumentListItem } from "@/lib/admin/data.ts";
 import {
   DOCUMENT_TYPES,
+  INVOICE_KIND_LABELS,
   PAYMENT_STATUS_LABELS,
   paymentTone,
   statusLabel,
@@ -14,7 +15,18 @@ import {
 } from "@/lib/admin/documents.ts";
 import { addDays, formatDate } from "@/lib/admin/format.ts";
 import { isUuid } from "@/lib/admin/actions/shared.ts";
+import type { ScheduleLine } from "@/lib/admin/schedule.ts";
 import { Badge, Empty, Money, PageHeader, Table, buttonClass } from "./ui";
+
+/** Libellé court d'un document : « Facture de situation n° 2 », « Avenant n° 1 »… */
+export function documentKindLabel(d: Pick<DocumentListItem, "type" | "invoice_kind" | "situation_index" | "amendment_index">): string {
+  if (d.type === "facture" && d.invoice_kind) {
+    const label = INVOICE_KIND_LABELS[d.invoice_kind];
+    return d.invoice_kind === "situation" && d.situation_index ? `${label} n° ${d.situation_index}` : label;
+  }
+  if (d.type === "devis" && d.amendment_index) return `Avenant n° ${d.amendment_index}`;
+  return DOCUMENT_TYPES[d.type].label;
+}
 
 /** Tableau de documents (listes, fiches client et chantier, tableau de bord) */
 export function DocumentTable({ docs, showType = false, today }: { docs: DocumentListItem[]; showType?: boolean; today?: string }) {
@@ -46,10 +58,13 @@ export function DocumentTable({ docs, showType = false, today }: { docs: Documen
                   {d.number ?? <span className="text-encre-2">Brouillon</span>}
                 </Link>
               </td>
-              {showType ? <td className="whitespace-nowrap text-encre-2">{DOCUMENT_TYPES[d.type].label}</td> : null}
+              {showType ? <td className="whitespace-nowrap text-encre-2">{documentKindLabel(d)}</td> : null}
               <td className="whitespace-nowrap tabular-nums">{formatDate(d.issue_date)}</td>
               <td>{d.client?.name}</td>
-              <td className="text-encre-2">{[d.title, d.project?.name].filter(Boolean).join(" · ")}</td>
+              <td className="text-encre-2">
+                {!showType && ((d.invoice_kind && d.invoice_kind !== "standard") || d.amendment_index) ? <span className="text-encre">{documentKindLabel(d)} · </span> : null}
+                {[d.title, d.project?.name].filter(Boolean).join(" · ")}
+              </td>
               <td className="text-right">
                 <Money cents={d.total_ht_cents} />
               </td>
@@ -77,7 +92,7 @@ export async function DocumentListPage({ type, searchParams }: { type: DocumentT
   const config = DOCUMENT_TYPES[type];
   const params = await searchParams;
   const status = typeof params.statut === "string" && config.statuses.includes(params.statut as DocumentStatus) ? (params.statut as DocumentStatus) : undefined;
-  const docs = await listDocuments(supabase, { type, status });
+  const docs = await listDocuments(supabase, { type, status, hideReplaced: type === "devis" });
   const today = todayInMorocco();
   const base = `/lyrtechadmin/${config.path}`;
   const canCreate = type === "devis" || type === "facture";
@@ -112,6 +127,7 @@ export async function DocumentListPage({ type, searchParams }: { type: DocumentT
         ))}
       </nav>
       <DocumentTable docs={docs} today={today} />
+      {type === "devis" && !status ? <p className="mt-2 text-xs text-encre-2">Les versions remplacées par une révision sont masquées (filtre « Remplacé »).</p> : null}
     </>
   );
 }
@@ -145,6 +161,10 @@ export async function DocumentNewPage({ type, searchParams }: { type: "devis" | 
     due_date: type === "facture" ? addDays(today, due) : null,
     conditions: type === "devis" ? (settings?.default_quote_conditions ?? null) : null,
     payment_terms: settings?.default_payment_terms ?? null,
+    // Retenue de garantie : valeurs par défaut du chantier, s'il en a
+    retention_pct: type === "devis" && project?.retention_pct ? String(project.retention_pct) : null,
+    retention_cap_pct: type === "devis" && project?.retention_cap_pct ? String(project.retention_cap_pct) : null,
+    retention_base: type === "devis" ? project?.retention_base ?? null : null,
     lines: [],
   };
 
@@ -174,7 +194,7 @@ export async function DocumentEditPage({ id }: { id: string }) {
     listCatalog(supabase, { activeOnly: true }),
   ]);
   if (!full) notFound();
-  const { doc, lines } = full;
+  const { doc, lines, contract } = full;
   const config = DOCUMENT_TYPES[doc.type];
   const label = `${config.label} ${doc.number ?? "(brouillon)"}`;
 
@@ -185,7 +205,11 @@ export async function DocumentEditPage({ id }: { id: string }) {
         <p className="text-encre-2">
           {doc.type === "facture" || doc.type === "avoir"
             ? "Une pièce émise ne se modifie plus. Pour corriger une facture, établissez un avoir."
-            : "Repassez le document en brouillon pour le modifier."}
+            : doc.status === "accepte"
+              ? "Un devis accepté est figé. Pour des travaux supplémentaires, établissez un avenant."
+              : doc.status === "remplace"
+                ? "Cette version est remplacée par une révision : elle reste consultable en lecture seule."
+                : "Repassez le document en brouillon pour le modifier."}
         </p>
       </>
     );
@@ -209,6 +233,26 @@ export async function DocumentEditPage({ id }: { id: string }) {
     payment_terms: doc.payment_terms,
     notes: doc.notes,
     internal_note: doc.internal_note,
+    schedule_model: doc.schedule_model,
+    schedule: full.schedule.map<ScheduleLine>((l) => ({
+      percent: String(l.percent),
+      trigger: l.trigger,
+      trigger_percent: l.trigger_percent === null ? null : String(l.trigger_percent),
+      trigger_days: l.trigger_days,
+      label: l.label,
+    })),
+    retention_pct: doc.retention_pct === null ? null : String(doc.retention_pct),
+    retention_cap_pct: doc.retention_cap_pct === null ? null : String(doc.retention_cap_pct),
+    retention_base: doc.retention_base,
+    retention_enabled: doc.retention_pct !== null,
+    client_order_number: doc.client_order_number,
+    client_order_date: doc.client_order_date,
+    invoiceKind: doc.invoice_kind,
+    amendmentOf: doc.type === "devis" ? doc.contract_id : null,
+    contractRetention:
+      doc.type === "facture" && contract && contract.retention_pct !== null && contract.retention_base
+        ? { pct: String(contract.retention_pct), capPct: contract.retention_cap_pct === null ? null : String(contract.retention_cap_pct), base: contract.retention_base }
+        : null,
     lines: lines.map((l) => ({
       kind: l.kind,
       designation: l.designation,

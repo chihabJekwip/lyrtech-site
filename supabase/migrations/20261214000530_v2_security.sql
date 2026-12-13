@@ -66,5 +66,6 @@ grant execute on function public.create_amendment(uuid) to authenticated;
 grant execute on function public.release_project_retention(uuid, date, text) to authenticated;
 grant execute on function public.contract_status(uuid) to authenticated;
 grant execute on function public.search_admin(text, bigint) to authenticated;
+grant execute on function public.situation_context(uuid) to authenticated;
 
 -- Le hook d'inscription reste réservé à supabase_auth_admin (droits posés par 20261212000300, inchangés)

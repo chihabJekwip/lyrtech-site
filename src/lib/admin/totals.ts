@@ -6,10 +6,17 @@ import { divRound, parseScaled } from "./decimal.ts";
  * - HT de ligne = arrondi(quantité × PU HT × (1 − remise %)) au centime ;
  * - TVA = pour chaque taux, arrondi(somme des HT du taux × taux %) au centime ;
  * - TTC = HT + TVA.
+ * Les lignes de déduction (acomptes remboursés, factures précédentes déduites : V2) ont un prix négatif et entrent
+ * dans le HT de leur taux.
  * Les arrondis se font au plus proche, les demis s'éloignant de zéro.
  */
 
-export type LineKind = "article" | "section" | "texte";
+export type LineKind = "article" | "section" | "texte" | "deduction";
+
+/** Lignes chiffrées : elles entrent dans les totaux */
+export function isPricedLine(kind: LineKind): boolean {
+  return kind === "article" || kind === "deduction";
+}
 
 export interface LineAmountsInput {
   kind: LineKind;
@@ -46,7 +53,7 @@ function scaled(value: string | number | null | undefined, scale: number): bigin
 
 /** HT d'une ligne, en centimes */
 export function lineHtCents(line: LineAmountsInput): number {
-  if (line.kind !== "article") return 0;
+  if (!isPricedLine(line.kind)) return 0;
   const qty = scaled(line.quantity, QTY_SCALE); // millièmes
   const discount = scaled(line.discountPct, PCT_SCALE); // centièmes de pour cent
   const price = BigInt(line.unitPriceCents);
@@ -76,7 +83,7 @@ export function computeTotals(lines: LineAmountsInput[]): DocumentTotals {
     }
     const ht = lineHtCents(line);
     lineHt.push(ht);
-    if (line.kind !== "article") return;
+    if (!isPricedLine(line.kind)) return;
     if (currentSection !== null) sectionSubtotals[currentSection] += ht;
     const { key, bp } = rateKey(line.vatRate);
     const bucket = buckets.get(key) ?? { bp, base: 0n };

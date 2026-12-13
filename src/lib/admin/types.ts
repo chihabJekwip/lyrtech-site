@@ -1,4 +1,6 @@
-import type { DocumentStatus, DocumentType, PaymentMethod, PaymentStatus, ProjectStatus, Trade } from "./documents.ts";
+import type { AttachmentCategory, DocumentStatus, DocumentType, InvoiceKind, PaymentMethod, PaymentStatus, ProjectStatus, Trade } from "./documents.ts";
+import type { RetentionBase } from "./retention.ts";
+import type { ScheduleModel, ScheduleTrigger } from "./schedule.ts";
 import type { LineKind } from "./totals.ts";
 
 /** Lignes des tables Supabase (voir supabase/migrations). Montants en centimes, numeric renvoyés en chaînes ou nombres. */
@@ -81,6 +83,11 @@ export interface ProjectRow {
   end_date: string | null;
   notes: string | null;
   created_at: string;
+  provisional_acceptance_on: string | null;
+  final_acceptance_on: string | null;
+  retention_pct: string | number | null;
+  retention_cap_pct: string | number | null;
+  retention_base: RetentionBase | null;
 }
 
 export interface DocumentRow {
@@ -115,6 +122,24 @@ export interface DocumentRow {
   decided_at: string | null;
   created_at: string;
   updated_at: string;
+  // V2
+  revision: number;
+  revision_root_id: string | null;
+  contract_id: string | null;
+  amendment_index: number | null;
+  invoice_kind: InvoiceKind | null;
+  schedule_model: ScheduleModel | null;
+  schedule_line_id: string | null;
+  situation_index: number | null;
+  progress_mode: "global" | "ligne" | null;
+  progress_deposits: Record<string, number> | null;
+  retention_pct: string | number | null;
+  retention_cap_pct: string | number | null;
+  retention_base: RetentionBase | null;
+  retention_cents: number;
+  client_order_number: string | null;
+  client_order_date: string | null;
+  currency: string;
 }
 
 export interface DocumentLineRow {
@@ -130,6 +155,8 @@ export interface DocumentLineRow {
   discount_pct: string | number;
   vat_rate: string | number;
   catalog_item_id: string | null;
+  source_line_id: string | null;
+  unit_code: string | null;
 }
 
 export interface PaymentRow {
@@ -151,4 +178,94 @@ export interface InvoiceBalanceRow {
   balance_cents: number;
   payment_status: PaymentStatus;
   last_paid_on: string | null;
+  retention_cents: number;
+  retention_released_cents: number;
+  retention_held_cents: number;
+}
+
+export interface PaymentScheduleLineRow {
+  id: string;
+  document_id: string;
+  position: number;
+  percent: string | number;
+  trigger: ScheduleTrigger;
+  trigger_percent: string | number | null;
+  trigger_days: number | null;
+  label: string | null;
+}
+
+export interface SituationLineRow {
+  id: string;
+  document_id: string;
+  position: number;
+  source_line_id: string;
+  source_document_id: string;
+  designation: string;
+  vat_rate: string | number;
+  line_ht_cents: number;
+  progress_pct: string | number;
+  cumul_ht_cents: number;
+  previous_pct: string | number;
+  previous_ht_cents: number;
+  period_ht_cents: number;
+}
+
+export interface AttachmentRow {
+  id: string;
+  project_id: string | null;
+  document_id: string | null;
+  category: AttachmentCategory;
+  storage_path: string;
+  file_name: string;
+  mime_type: string | null;
+  size_bytes: number | null;
+  document_date: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+export interface RetentionReleaseRow {
+  id: string;
+  invoice_id: string;
+  released_on: string;
+  amount_cents: number;
+  attachment_id: string;
+  note: string | null;
+  created_at: string;
+}
+
+export interface ClosedPeriodRow {
+  month: string;
+  closed_at: string;
+  closed_by: string | null;
+  note: string | null;
+}
+
+export interface AuditLogRow {
+  id: number;
+  at: string;
+  actor_email: string | null;
+  table_name: string;
+  row_id: string | null;
+  action: "insert" | "update" | "delete";
+  document_id: string | null;
+  changes: Record<string, unknown> | null;
+}
+
+/** Résultat de public.contract_status : montants en centimes */
+export interface ContractStatus {
+  contract_ht: number;
+  contract_ttc: number;
+  invoiced_ht: number;
+  invoiced_ttc: number;
+  remaining_ht: number;
+  remaining_ttc: number;
+  deposits_ht: number;
+  amendments_ht: number;
+  retention_cents: number;
+  retention_released_cents: number;
+  paid_cents: number;
+  balance_cents: number;
+  progress_pct: number | null;
+  draft_invoices: number;
 }

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveCatalogItem } from "@/lib/admin/actions/catalog.ts";
 import { saveClient } from "@/lib/admin/actions/clients.ts";
-import { addPayment, saveInternalNote } from "@/lib/admin/actions/documents.ts";
+import { closePeriod } from "@/lib/admin/actions/accounting.ts";
+import { addPayment, releaseRetention, saveClientOrder, saveInternalNote } from "@/lib/admin/actions/documents.ts";
 import { saveProject } from "@/lib/admin/actions/projects.ts";
 import { addAdminUser, saveSettings } from "@/lib/admin/actions/settings.ts";
 import type { FormState } from "@/lib/admin/actions/shared.ts";
@@ -209,6 +210,23 @@ export function ProjectForm({
       <Field label="Notes" name="notes">
         <Textarea name="notes" defaultValue={project?.notes ?? ""} />
       </Field>
+      <fieldset className="grid gap-3">
+        <legend className="mb-1 text-xs font-medium text-encre-2">Retenue de garantie proposée aux nouveaux devis du chantier (facultatif)</legend>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Taux (%)" name="retention_pct" error={f.retention_pct}>
+            <Input name="retention_pct" inputMode="decimal" defaultValue={project?.retention_pct ? String(Number(project.retention_pct)).replace(".", ",") : ""} invalid={!!f.retention_pct} />
+          </Field>
+          <Field label="Plafond (% du marché)" name="retention_cap_pct" error={f.retention_cap_pct}>
+            <Input name="retention_cap_pct" inputMode="decimal" defaultValue={project?.retention_cap_pct ? String(Number(project.retention_cap_pct)).replace(".", ",") : ""} invalid={!!f.retention_cap_pct} />
+          </Field>
+          <Field label="Base" name="retention_base">
+            <Select name="retention_base" defaultValue={project?.retention_base ?? "ttc"}>
+              <option value="ttc">Montant TTC</option>
+              <option value="ht">Montant HT</option>
+            </Select>
+          </Field>
+        </div>
+      </fieldset>
       <div className="flex gap-2">
         <Submit pending={pending} />
         <Link href="/lyrtechadmin/chantiers" className={buttonClass.secondary}>
@@ -367,6 +385,78 @@ export function InternalNoteForm({ documentId, note }: { documentId: string; not
       <Feedback state={state} />
       <div>
         <Submit pending={pending}>Enregistrer la note</Submit>
+      </div>
+    </form>
+  );
+}
+
+/** Bon de commande du client sur le BC Lyrtech (modifiable même après validation) */
+export function ClientOrderForm({ documentId, number, date }: { documentId: string; number: string | null; date: string | null }) {
+  const [state, action, pending] = useActionState(saveClientOrder, initial);
+  return (
+    <form action={action} className="grid gap-3" noValidate>
+      <input type="hidden" name="id" value={documentId} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="N° du BC du client" name="client_order_number">
+          <Input name="client_order_number" defaultValue={number ?? ""} />
+        </Field>
+        <Field label="Date du BC" name="client_order_date" error={state.fields?.client_order_date}>
+          <Input name="client_order_date" type="date" defaultValue={date ?? ""} />
+        </Field>
+      </div>
+      <Feedback state={state} />
+      <div>
+        <Submit pending={pending}>Enregistrer la référence</Submit>
+      </div>
+    </form>
+  );
+}
+
+/** Libération de la retenue de garantie d'un chantier (PV de réception définitive exigé par la base) */
+export function ReleaseRetentionForm({ projectId, today }: { projectId: string; today: string }) {
+  const [state, action, pending] = useActionState(releaseRetention, initial);
+  return (
+    <form action={action} className="grid gap-3" noValidate>
+      <input type="hidden" name="project_id" value={projectId} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Date de libération" name="released_on" error={state.fields?.released_on}>
+          <Input name="released_on" type="date" defaultValue={today} />
+        </Field>
+        <Field label="Note" name="note">
+          <Input name="note" />
+        </Field>
+      </div>
+      <Feedback state={state} />
+      <div>
+        <Submit pending={pending}>Libérer la retenue de garantie</Submit>
+      </div>
+    </form>
+  );
+}
+
+/** Clôture d'un mois échu (définitive) */
+export function ClosePeriodForm({ defaultMonth }: { defaultMonth: string }) {
+  const [state, action, pending] = useActionState(closePeriod, initial);
+  return (
+    <form action={action} className="grid gap-3" noValidate>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Mois à clôturer" name="month" error={state.fields?.month}>
+          <Input name="month" type="month" defaultValue={defaultMonth} />
+        </Field>
+        <Field label="Note" name="note">
+          <Input name="note" />
+        </Field>
+      </div>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" name="confirm" className="mt-1 accent-lime" />
+        <span>
+          Je confirme : plus aucune facture ni aucun avoir ne pourra être émis à une date de ce mois, et aucun paiement daté de ce mois ne pourra
+          être ajouté, modifié ou supprimé. La clôture est définitive.
+        </span>
+      </label>
+      <Feedback state={state} />
+      <div>
+        <Submit pending={pending}>Clôturer le mois</Submit>
       </div>
     </form>
   );

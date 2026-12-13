@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
-import { InternalNoteForm, PaymentForm } from "@/components/admin/forms";
+import { Attachments } from "@/components/admin/Attachments";
+import { AuditTable, ContractPanel } from "@/components/admin/ContractPanel";
+import { documentKindLabel } from "@/components/admin/DocumentViews";
+import { ClientOrderForm, InternalNoteForm, PaymentForm } from "@/components/admin/forms";
 import { Alert, Badge, Card, Money, PageHeader, Table, buttonClass } from "@/components/admin/ui";
-import { convertDocument, deleteDocument, deletePayment, setDocumentStatus } from "@/lib/admin/actions/documents.ts";
+import { convertDocument, deleteDocument, deletePayment, deleteRetentionRelease, duplicateDocument, reviseDocument, setDocumentStatus } from "@/lib/admin/actions/documents.ts";
 import { isUuid } from "@/lib/admin/actions/shared.ts";
 import { requireAdmin } from "@/lib/admin/auth.ts";
-import { getDocumentFull, todayInMorocco } from "@/lib/admin/data.ts";
+import { getDocumentFull, signedUrls, todayInMorocco } from "@/lib/admin/data.ts";
+import { isImage } from "@/lib/admin/attachments.ts";
+import { scheduleLineLabel } from "@/lib/admin/schedule.ts";
+import { getSupabaseEnv } from "@/lib/admin/supabase/env.ts";
 import {
+  attachmentCategoriesFor,
   conversions,
   DOCUMENT_TYPES,
   nextStatuses,
@@ -20,7 +27,7 @@ import {
   transitionLabel,
 } from "@/lib/admin/documents.ts";
 import { formatDate, formatDateTime } from "@/lib/admin/format.ts";
-import { formatDecimal, formatRate } from "@/lib/admin/money.ts";
+import { formatDecimal, formatRate, percentOf } from "@/lib/admin/money.ts";
 import { amountInWords } from "@/lib/admin/amount-in-words.ts";
 import { computeTotals } from "@/lib/admin/totals.ts";
 
@@ -30,16 +37,26 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
   const { id } = await params;
   const { supabase } = await requireAdmin();
   if (!isUuid(id)) notFound();
-  const full = await getDocumentFull(supabase, id);
+  const full = await getDocumentFull(supabase, id, { audit: true });
   if (!full) notFound();
-  const { doc, lines, client, project, source, derived, payments, balance } = full;
+  const { doc, lines, client, project, source, derived, payments, balance, versions, situationLines, releases } = full;
+  const thumbs = await signedUrls(
+    supabase,
+    full.attachments.filter((a) => isImage(a.mime_type)).map((a) => a.storage_path),
+  );
   const config = DOCUMENT_TYPES[doc.type];
   const totals = computeTotals(lines.map((l) => ({ kind: l.kind, quantity: l.quantity, unitPriceCents: l.unit_price_cents, discountPct: l.discount_pct, vatRate: l.vat_rate })));
   const today = todayInMorocco();
   const draft = doc.status === "brouillon";
   const transitions = nextStatuses(doc.type, doc.status);
   const convertTo = conversions(doc.type, doc.status);
-  const deletable = draft && derived.length === 0;
+  const deletable = draft && derived.length === 0 && doc.revision === 0 && !full.attachments.length;
+  const latest = versions[versions.length - 1];
+  const isLatest = !latest || latest.id === doc.id;
+  const revisable = doc.type === "devis" && isLatest && ["brouillon", "envoye", "refuse", "expire"].includes(doc.status);
+  const isContract = doc.type === "devis" && doc.status === "accepte" && !doc.contract_id;
+  const locked = (doc.type === "facture" || doc.type === "avoir") && doc.status === "emis";
+  const retention = Number(doc.retention_cents ?? 0);
   const clientInfo = doc.client_snapshot ?? client;
   const emitWarning =
     (doc.type === "facture" || doc.type === "avoir") && draft
@@ -52,7 +69,7 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
         back={{ href: `/lyrtechadmin/${config.path}`, label: config.plural }}
         title={
           <span className="flex flex-wrap items-center gap-2">
-            {config.label} {doc.number ?? <span className="text-encre-2">brouillon</span>}
+            {documentKindLabel(doc)} {doc.number ?? <span className="text-encre-2">brouillon</span>}
             <Badge tone={statusTone(doc.status)}>{statusLabel(doc.type, doc.status)}</Badge>
             {balance ? <Badge tone={paymentTone(balance.payment_status)}>{PAYMENT_STATUS_LABELS[balance.payment_status]}</Badge> : null}
           </span>
@@ -68,6 +85,19 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                 Modifier
               </Link>
             ) : null}
+            {draft && doc.invoice_kind === "situation" && doc.contract_id ? (
+              <Link href={`/lyrtechadmin/documents/${doc.contract_id}/situation?facture=${doc.id}`} className={buttonClass.secondary}>
+                Modifier l&apos;avancement
+              </Link>
+            ) : null}
+            {revisable ? (
+              <ActionButton action={reviseDocument.bind(null, doc.id)} confirm="Créer une révision ? Cette version sera marquée « remplacée » et restera consultable en lecture seule.">
+                Réviser
+              </ActionButton>
+            ) : null}
+            {doc.type === "devis" ? (
+              <ActionButton action={duplicateDocument.bind(null, doc.id)}>Dupliquer</ActionButton>
+            ) : null}
             {transitions.map((to) => (
               <ActionButton
                 key={to}
@@ -78,11 +108,13 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                 {transitionLabel(doc.type, to)}
               </ActionButton>
             ))}
-            {convertTo.map((t) => (
-              <ActionButton key={t} action={convertDocument.bind(null, doc.id, t)} variant="primary">
-                {t === "avoir" ? "Établir un avoir" : `Créer ${t === "facture" ? "la facture" : "le bon de commande"}`}
-              </ActionButton>
-            ))}
+            {convertTo
+              .filter((t) => !(isContract && t === "facture"))
+              .map((t) => (
+                <ActionButton key={t} action={convertDocument.bind(null, doc.id, t)} variant="primary">
+                  {t === "avoir" ? "Établir un avoir" : t === "facture" ? "Facture de solde" : "Créer le bon de commande"}
+                </ActionButton>
+              ))}
             {deletable ? (
               <ActionButton action={deleteDocument.bind(null, doc.id, doc.type)} variant="danger" confirm="Supprimer définitivement ce brouillon ?">
                 Supprimer
@@ -92,6 +124,22 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
         }
       />
 
+      {doc.status === "remplace" && latest ? (
+        <div className="mb-4">
+          <Alert tone="warning">
+            Version remplacée, consultable en lecture seule. Dernière version :{" "}
+            <Link href={`/lyrtechadmin/documents/${latest.id}`} className="underline">
+              {latest.number}
+            </Link>
+            .
+          </Alert>
+        </div>
+      ) : null}
+      {isContract ? (
+        <div className="mb-4">
+          <Alert tone="info">Devis accepté : il est figé. Les travaux supplémentaires font l&apos;objet d&apos;un avenant.</Alert>
+        </div>
+      ) : null}
       {doc.type === "devis" && doc.status === "envoye" && doc.valid_until && doc.valid_until < today ? (
         <div className="mb-4">
           <Alert tone="warning">La date de validité est dépassée : relancez le client ou marquez le devis comme expiré.</Alert>
@@ -108,6 +156,40 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
 
       <div className="grid gap-5 xl:grid-cols-[1fr_20rem]">
         <div className="grid min-w-0 gap-5">
+          {situationLines.length ? (
+            <Card title={`Avancement (${doc.progress_mode === "global" ? "global" : "ligne par ligne"})`}>
+              <Table>
+                <thead>
+                  <tr>
+                    <th>Désignation</th>
+                    <th className="text-right">Marché HT</th>
+                    <th className="text-right">Précédent</th>
+                    <th className="text-right">Cumulé</th>
+                    <th className="text-right">Cumul HT</th>
+                    <th className="text-right">Période HT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {situationLines.map((l) => (
+                    <tr key={l.id}>
+                      <td>{l.designation}</td>
+                      <td className="text-right">
+                        <Money cents={l.line_ht_cents} />
+                      </td>
+                      <td className="text-right tabular-nums">{formatRate(l.previous_pct)}</td>
+                      <td className="text-right tabular-nums">{formatRate(l.progress_pct)}</td>
+                      <td className="text-right">
+                        <Money cents={l.cumul_ht_cents} />
+                      </td>
+                      <td className="text-right">
+                        <Money cents={l.period_ht_cents} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </Card>
+          ) : null}
           <Table>
             <thead>
               <tr>
@@ -129,6 +211,16 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                     </td>
                     <td className="text-right font-semibold">
                       <Money cents={totals.sectionSubtotals[i] ?? 0} />
+                    </td>
+                  </tr>
+                ) : l.kind === "deduction" ? (
+                  <tr key={l.id}>
+                    <td colSpan={5} className="italic text-encre-2">
+                      {l.designation}
+                    </td>
+                    <td className="text-right tabular-nums">{formatRate(l.vat_rate)}</td>
+                    <td className="text-right">
+                      <Money cents={totals.lineHtCents[i]} />
                     </td>
                   </tr>
                 ) : l.kind === "texte" ? (
@@ -187,6 +279,24 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                   <Money cents={doc.total_ttc_cents} /> MAD
                 </dd>
               </div>
+              {retention > 0 ? (
+                <>
+                  <div className="flex justify-between text-encre-2">
+                    <dt>
+                      Retenue de garantie {doc.retention_pct !== null ? formatRate(doc.retention_pct) : ""} {draft ? "(estimée)" : ""}
+                    </dt>
+                    <dd>
+                      <Money cents={-retention} />
+                    </dd>
+                  </div>
+                  <div className="flex justify-between font-semibold">
+                    <dt>Net à payer</dt>
+                    <dd>
+                      <Money cents={doc.total_ttc_cents - retention} /> MAD
+                    </dd>
+                  </div>
+                </>
+              ) : null}
             </dl>
           </div>
 
@@ -204,6 +314,33 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
               </div>
             ))}
 
+          {full.schedule.length ? (
+            <Card title={doc.type === "facture" ? "Échéancier du devis" : "Échéancier de paiement"}>
+              <ul className="grid gap-1">
+                {full.schedule.map((l) => (
+                  <li key={l.id} className="flex justify-between gap-3">
+                    <span>
+                      {scheduleLineLabel({
+                        percent: String(l.percent),
+                        trigger: l.trigger,
+                        trigger_percent: l.trigger_percent === null ? null : String(l.trigger_percent),
+                        trigger_days: l.trigger_days,
+                        label: l.label,
+                      })}
+                    </span>
+                    {doc.type !== "facture" ? (
+                      <span className="text-encre-2">
+                        <Money cents={percentOf(doc.total_ttc_cents, l.percent)} /> TTC
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+
+          {full.contract ? <ContractPanel full={full} isContractPage={isContract} /> : null}
+
           {doc.type === "facture" && doc.status === "emis" && balance ? (
             <Card title="Paiements">
               <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -211,7 +348,27 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                 <Stat label="Avoirs" cents={balance.credited_cents} />
                 <Stat label="Encaissé" cents={balance.paid_cents} />
                 <Stat label="Reste dû" cents={balance.balance_cents} strong />
+                {balance.retention_cents ? (
+                  <>
+                    <Stat label="Retenue de garantie" cents={balance.retention_cents} />
+                    <Stat label="Retenue non libérée" cents={balance.retention_held_cents} />
+                  </>
+                ) : null}
               </dl>
+              {releases.length ? (
+                <ul className="mb-4 grid gap-1 text-encre-2">
+                  {releases.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2">
+                      <span>
+                        Retenue libérée le {formatDate(r.released_on)} : <Money cents={r.amount_cents} /> MAD
+                      </span>
+                      <ActionButton action={deleteRetentionRelease.bind(null, r.id)} variant="ghost" confirm="Annuler cette libération de retenue ?">
+                        Annuler
+                      </ActionButton>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {payments.length ? (
                 <div className="mb-4">
                   <Table>
@@ -244,9 +401,29 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                   </Table>
                 </div>
               ) : null}
-              {balance.balance_cents > 0 ? <PaymentForm documentId={doc.id} balanceCents={balance.balance_cents} today={today} /> : <Alert tone="success">Facture soldée.</Alert>}
+              {balance.balance_cents > 0 ? (
+                <PaymentForm documentId={doc.id} balanceCents={balance.balance_cents} today={today} />
+              ) : (
+                <Alert tone="success">{balance.retention_held_cents > 0 ? "Facture soldée, hors retenue de garantie non libérée." : "Facture soldée."}</Alert>
+              )}
             </Card>
           ) : null}
+
+          <Card title="Pièces jointes">
+            <Attachments
+              items={full.attachments.map((a) => ({ ...a, thumbUrl: thumbs.get(a.storage_path) ?? null, locked }))}
+              target={{ documentId: doc.id, projectId: doc.project_id }}
+              categories={attachmentCategoriesFor({ documentType: doc.type })}
+              supabase={getSupabaseEnv()}
+            />
+          </Card>
+
+          <details className="rounded-[2px] border border-beton-3">
+            <summary className="cursor-pointer px-4 py-2.5 font-semibold">Historique des modifications</summary>
+            <div className="p-4 pt-0">
+              <AuditTable rows={full.audit} />
+            </div>
+          </details>
         </div>
 
         <div className="grid h-fit gap-5">
@@ -298,6 +475,15 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                   <dd>{doc.client_reference}</dd>
                 </>
               ) : null}
+              {doc.client_order_number && doc.type !== "bon_commande" ? (
+                <>
+                  <dt className="text-encre-2">BC client</dt>
+                  <dd>
+                    {doc.client_order_number}
+                    {doc.client_order_date ? ` du ${formatDate(doc.client_order_date)}` : ""}
+                  </dd>
+                </>
+              ) : null}
               {project ? (
                 <>
                   <dt className="text-encre-2">Chantier</dt>
@@ -322,6 +508,33 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
               ) : null}
             </dl>
           </Card>
+          {doc.type === "bon_commande" && doc.status !== "annule" ? (
+            <Card title="Bon de commande du client">
+              <ClientOrderForm documentId={doc.id} number={doc.client_order_number} date={doc.client_order_date} />
+              <p className="mt-2 text-xs text-encre-2">Joignez le BC signé dans « Pièces jointes » (nature : bon de commande signé).</p>
+            </Card>
+          ) : null}
+          {versions.length > 1 ? (
+            <Card title="Versions du devis">
+              <ul className="grid gap-1">
+                {versions.map((v) => (
+                  <li key={v.id} className="flex items-center justify-between gap-2">
+                    {v.id === doc.id ? (
+                      <span className="font-medium">{v.number}</span>
+                    ) : (
+                      <Link href={`/lyrtechadmin/documents/${v.id}`} className="hover:text-lime">
+                        {v.number}
+                      </Link>
+                    )}
+                    <span className="flex items-center gap-2">
+                      <Money cents={v.total_ttc_cents} className="text-encre-2" />
+                      <Badge tone={statusTone(v.status)}>{statusLabel("devis", v.status)}</Badge>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
           {source || derived.length ? (
             <Card title="Documents liés">
               <ul className="grid gap-1">
@@ -336,7 +549,7 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
                 {derived.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-2">
                     <Link href={`/lyrtechadmin/documents/${d.id}`} className="hover:text-lime">
-                      {DOCUMENT_TYPES[d.type].label} {d.number ?? "brouillon"}
+                      {documentKindLabel(d)} {d.number ?? "brouillon"}
                     </Link>
                     <Badge tone={statusTone(d.status)}>{statusLabel(d.type, d.status)}</Badge>
                   </li>
