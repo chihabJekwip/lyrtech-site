@@ -7,13 +7,13 @@ import {
   EXTRACTION_SCHEMA,
   ExtractionError,
   buildExtractionRequest,
-  estimateCostUsd,
   normalizeUnit,
   parseExtractionResponse,
   readStoredExtraction,
   readUsage,
   validateExtraction,
 } from "../src/lib/admin/capture/extraction.ts";
+import { estimateCostUsd } from "../src/lib/admin/capture/pricing.ts";
 
 type Json = Record<string, unknown>;
 

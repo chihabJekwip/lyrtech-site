@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# banc d'essai de la capture photo (scripts/bench-capture.ts) : résultats et photos de test (données de clients)
+/bench-out/
+/bench-images/

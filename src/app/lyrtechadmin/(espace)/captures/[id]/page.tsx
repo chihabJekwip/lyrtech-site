@@ -10,8 +10,9 @@ import { isUuid } from "@/lib/admin/actions/shared.ts";
 import { requireAdmin } from "@/lib/admin/auth.ts";
 import { CAPTURE_STATUS_LABELS, CAPTURE_STATUS_TONES, captureKindLabel } from "@/lib/admin/capture/constants.ts";
 import { getCapture } from "@/lib/admin/capture/data.ts";
-import { estimateCostUsd, readStoredExtraction } from "@/lib/admin/capture/extraction.ts";
+import { readStoredExtraction } from "@/lib/admin/capture/extraction.ts";
 import { matchCatalog, matchClient } from "@/lib/admin/capture/matching.ts";
+import { estimateCostUsd, formatUsd } from "@/lib/admin/capture/pricing.ts";
 import { isAiConfigured } from "@/lib/admin/capture/server.ts";
 import { listCatalog, listClients } from "@/lib/admin/data.ts";
 import { formatDateTime } from "@/lib/admin/format.ts";
@@ -33,7 +34,16 @@ export default async function CapturePage({ params }: PageProps<"/lyrtechadmin/c
 
   const extraction = readStoredExtraction(capture.extraction);
   const ai = isAiConfigured();
-  const cost = estimateCostUsd(capture.model, capture.input_tokens, capture.output_tokens);
+  // Coût enregistré au moment de la lecture ; à défaut (captures antérieures), recalculé avec la table de prix
+  const storedCost = capture.cost_usd === null || capture.cost_usd === undefined ? null : Number(capture.cost_usd);
+  const cost = storedCost !== null && Number.isFinite(storedCost) ? storedCost : estimateCostUsd(capture.model, capture.input_tokens, capture.output_tokens);
+  const providerLabel = capture.provider === "anthropic" ? "Anthropic" : capture.provider === "openai" ? (capture.api_host ?? "API compatible OpenAI") : null;
+  const usageText =
+    capture.model && capture.input_tokens !== null && capture.output_tokens !== null
+      ? `· lecture : ${[providerLabel, capture.model].filter(Boolean).join(", ")}, ${capture.input_tokens} + ${capture.output_tokens} jetons, ${cost === null ? "coût inconnu" : `≈ ${formatUsd(cost)}`}`
+      : capture.model && capture.status === "echec"
+        ? `· ${[providerLabel, capture.model].filter(Boolean).join(", ")}`
+        : null;
   const canReview = capture.status === "extraite" || capture.status === "echec" || capture.status === "recue";
 
   let review: React.ReactNode = null;
@@ -103,7 +113,7 @@ export default async function CapturePage({ params }: PageProps<"/lyrtechadmin/c
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={CAPTURE_STATUS_TONES[capture.status]}>{CAPTURE_STATUS_LABELS[capture.status]}</Badge>
             <span>Envoyée le {formatDateTime(capture.created_at)}</span>
-            {cost !== null ? <span className="text-xs">· lecture : {capture.input_tokens} + {capture.output_tokens} jetons, ≈ {cost.toFixed(3)} $</span> : null}
+            {usageText ? <span className="text-xs">{usageText}</span> : null}
           </span>
         }
         back={{ href: "/lyrtechadmin/captures", label: "Captures" }}

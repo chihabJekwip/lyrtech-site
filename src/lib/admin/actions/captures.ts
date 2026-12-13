@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../auth.ts";
-import { CAPTURE_BUCKET, isAiConfigured, runExtraction, AI_NOT_CONFIGURED } from "../capture/server.ts";
+import { CAPTURE_BUCKET, aiNotConfiguredMessage, runExtraction } from "../capture/server.ts";
 import { parseScaled, scaledToString } from "../decimal.ts";
 import { addDays } from "../format.ts";
 import { getSettings, todayInMorocco } from "../data.ts";
@@ -30,11 +30,12 @@ export interface CaptureDraftInput {
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-/** Relance la lecture par l'IA (après un échec, ou une fois la clé ANTHROPIC_API_KEY ajoutée). */
+/** Relance la lecture par l'IA (après un échec, ou une fois le fournisseur d'IA configuré). */
 export async function retryCaptureExtraction(id: string): Promise<FormState> {
   const { supabase } = await requireAdmin();
   if (!isUuid(id)) return { error: "Capture invalide." };
-  if (!isAiConfigured()) return { error: AI_NOT_CONFIGURED };
+  const notConfigured = aiNotConfiguredMessage();
+  if (notConfigured) return { error: notConfigured };
   await runExtraction(supabase, id);
   revalidatePath("/lyrtechadmin/captures", "layout");
   return { ok: true };

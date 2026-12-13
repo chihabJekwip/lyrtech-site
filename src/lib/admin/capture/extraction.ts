@@ -1,9 +1,10 @@
 /**
- * Extraction d'un document photographié par l'API d'Anthropic (modèle vision) : requête, puis analyse STRICTE
- * de la réponse. Module pur (sans réseau ni dépendance serveur) : testé avec des réponses simulées
- * (tests/capture-extraction.test.ts).
+ * Extraction d'un document photographié par un modèle vision : consignes, schéma JSON, requête au format de l'API
+ * Messages d'Anthropic, puis analyse STRICTE de la réponse. Les mêmes consignes, le même schéma et la même validation
+ * servent aux API compatibles OpenAI (providers.ts). Module pur (sans réseau ni dépendance serveur) : testé avec des
+ * réponses simulées (tests/capture-extraction.test.ts, tests/capture-providers.test.ts).
  *
- * Ce qui part chez Anthropic : l'image (réduite, sans métadonnées) et des consignes fixes, plus le type de
+ * Ce qui part chez le fournisseur d'IA : l'image (réduite, sans métadonnées) et des consignes fixes, plus le type de
  * document choisi sur le téléphone. Ni la note saisie, ni la liste des clients, ni le catalogue.
  * Le rapprochement avec les clients et le catalogue se fait ensuite sur le serveur (matching.ts).
  *
@@ -16,8 +17,11 @@
 import { divRound, parseScaled, scaledToString } from "../decimal.ts";
 import { isCaptureKind, type CaptureKind } from "./constants.ts";
 
-/** Modèle par défaut : bon compromis lecture d'écriture manuscrite / coût. Remplaçable par ANTHROPIC_MODEL. */
-export const DEFAULT_MODEL = "claude-sonnet-5-5";
+/**
+ * Modèle Anthropic par défaut (fournisseur « anthropic » sans CAPTURE_MODEL ni ANTHROPIC_MODEL) : le moins cher de la
+ * gamme. claude-sonnet-5-5 (environ 20 fois plus cher) reste possible par CAPTURE_MODEL ou ANTHROPIC_MODEL.
+ */
+export const DEFAULT_MODEL = "claude-haiku-5-5";
 /** Version d'API documentée par Anthropic (décembre 2026) */
 export const ANTHROPIC_VERSION = "2026-10-21";
 /** Plafond de la réponse (raisonnement compris) : borne aussi le coût d'une capture */
@@ -81,7 +85,12 @@ export interface ExtractionUsage {
   outputTokens: number | null;
 }
 
-export type ExtractionErrorCode = "format" | "tronquee" | "refus" | "api" | "trop_de_lignes";
+/**
+ * format : structure hors schéma ; json : pas de JSON lisible ; tronquee : réponse coupée (plafond de jetons) ;
+ * refus : le modèle refuse ; api : erreur du service ; delai : pas de réponse à temps ; limite : quota, crédit ou
+ * débit dépassé (429, 402) ; auth : clé refusée ; trop_de_lignes : document à photographier en plusieurs parties.
+ */
+export type ExtractionErrorCode = "format" | "json" | "tronquee" | "refus" | "api" | "delai" | "limite" | "auth" | "trop_de_lignes";
 
 export class ExtractionError extends Error {
   readonly code: ExtractionErrorCode;
@@ -165,6 +174,11 @@ But : préparer un brouillon de devis qu'une personne relira. Recopie fidèlemen
 - Ne recopie pas les signatures, ni les numéros de compte bancaire.
 - Si le document est illisible ou n'a rien à voir avec des travaux, lisible = false et lignes = [].`;
 
+/** Consigne jointe à l'image : seul le type de document choisi sur le téléphone varie. */
+export function userInstruction(kind: CaptureKind): string {
+  return `Selon l'utilisateur, la photo montre ${KIND_HINTS[kind] ?? KIND_HINTS.autre}. Extrais les informations selon le schéma.`;
+}
+
 export function buildExtractionRequest(opts: { model: string; kind: CaptureKind; mediaType: "image/jpeg" | "image/png"; imageBase64: string }) {
   return {
     model: opts.model,
@@ -179,10 +193,7 @@ export function buildExtractionRequest(opts: { model: string; kind: CaptureKind;
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: opts.mediaType, data: opts.imageBase64 } },
-          {
-            type: "text",
-            text: `Selon l'utilisateur, la photo montre ${KIND_HINTS[opts.kind]}. Extrais les informations selon le schéma.`,
-          },
+          { type: "text", text: userInstruction(opts.kind) },
         ],
       },
     ],
@@ -211,24 +222,23 @@ export function readUsage(body: unknown): ExtractionUsage {
 }
 
 /**
- * Corps JSON d'une réponse de POST /v1/messages -> extraction validée.
- * Lève ExtractionError si la réponse est tronquée, refusée ou hors format.
+ * Corps JSON d'une réponse de POST /v1/messages -> texte de la réponse (bloc texte unique).
+ * Lève ExtractionError si la réponse est en erreur, tronquée, refusée ou hors format.
  */
-export function parseExtractionResponse(body: unknown): { extraction: CaptureExtraction; usage: ExtractionUsage } {
+export function readAnthropicText(body: unknown): string {
   if (!isObject(body)) throw new ExtractionError("Réponse de l'IA illisible.", "api");
   if (body.type === "error") {
     const err = isObject(body.error) ? body.error : {};
     throw new ExtractionError(`Service d'IA : ${typeof err.message === "string" ? err.message.slice(0, 200) : "erreur"}.`, "api");
   }
-  const usage = readUsage(body);
   if (body.type !== "message" || !Array.isArray(body.content)) throw new ExtractionError("Réponse de l'IA hors format.", "api");
   switch (body.stop_reason) {
     case "end_turn":
       break;
     case "max_tokens":
-      throw new ExtractionError("La réponse de l'IA a été tronquée (document trop long) : photographiez-le en plusieurs parties.", "tronquee");
+      throw new ExtractionError(TRUNCATED_MESSAGE, "tronquee");
     case "refusal":
-      throw new ExtractionError("L'IA a refusé de traiter cette image.", "refus");
+      throw new ExtractionError(REFUSAL_MESSAGE, "refus");
     default:
       throw new ExtractionError(`Réponse de l'IA inattendue (${String(body.stop_reason).slice(0, 40)}).`, "api");
   }
@@ -237,15 +247,62 @@ export function parseExtractionResponse(body: unknown): { extraction: CaptureExt
   if (texts.length !== 1 || typeof (texts[0] as { text?: unknown }).text !== "string") {
     throw new ExtractionError("Réponse de l'IA hors format (un seul bloc de texte attendu).");
   }
-  const text = (texts[0] as { text: string }).text;
-  if (text.length > 200_000) throw new ExtractionError("Réponse de l'IA trop longue.");
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new ExtractionError("Réponse de l'IA : JSON invalide.");
+  return (texts[0] as { text: string }).text;
+}
+
+export const TRUNCATED_MESSAGE = "La réponse de l'IA a été tronquée (document trop long) : photographiez-le en plusieurs parties.";
+export const REFUSAL_MESSAGE = "L'IA a refusé de traiter cette image.";
+const MAX_TEXT = 200_000;
+
+/**
+ * Texte de la réponse -> valeur JSON.
+ * - strict (sorties structurées garanties, API Anthropic) : le texte entier doit être du JSON ;
+ * - tolérant (API compatibles OpenAI, où le format demandé n'est pas toujours respecté par le modèle) : accepte aussi
+ *   un objet JSON entouré de texte, d'un bloc ```json, d'un raisonnement <think>…</think> ou des balises
+ *   <|begin_of_box|> de GLM. Un seul objet est accepté ; la structure est ensuite validée strictement.
+ */
+export function parseJsonText(text: string, tolerant: boolean): unknown {
+  if (text.length > MAX_TEXT) throw new ExtractionError("Réponse de l'IA trop longue.", "json");
+  const attempt = (t: string): { ok: true; value: unknown } | { ok: false } => {
+    try {
+      return { ok: true, value: JSON.parse(t) };
+    } catch {
+      return { ok: false };
+    }
+  };
+  const direct = attempt(text);
+  if (direct.ok) return direct.value;
+  if (!tolerant) throw new ExtractionError("Réponse de l'IA : JSON invalide.", "json");
+
+  const cleaned = text
+    .replace(/<think>[\s\S]*?<\/think>/gi, " ")
+    .replace(/<\|(?:begin|end)_of_box\|>/g, " ")
+    .trim();
+  const plain = attempt(cleaned);
+  if (plain.ok) return plain.value;
+  const fences = [...cleaned.matchAll(/```[a-zA-Z]*[ \t]*\r?\n?([\s\S]*?)```/g)];
+  if (fences.length > 1) throw new ExtractionError("Réponse de l'IA : plusieurs blocs JSON, réponse ambiguë.", "json");
+  if (fences.length === 1) {
+    const fenced = attempt(fences[0][1].trim());
+    if (fenced.ok) return fenced.value;
+    throw new ExtractionError("Réponse de l'IA : JSON invalide.", "json");
   }
-  return { extraction: validateExtraction(data), usage };
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    const inner = attempt(cleaned.slice(start, end + 1));
+    if (inner.ok) return inner.value;
+  }
+  throw new ExtractionError("Réponse de l'IA : JSON invalide.", "json");
+}
+
+/**
+ * Corps JSON d'une réponse de POST /v1/messages -> extraction validée.
+ * Lève ExtractionError si la réponse est tronquée, refusée ou hors format.
+ */
+export function parseExtractionResponse(body: unknown): { extraction: CaptureExtraction; usage: ExtractionUsage } {
+  const text = readAnthropicText(body);
+  return { extraction: validateExtraction(parseJsonText(text, false)), usage: readUsage(body) };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -472,22 +529,4 @@ export function validateExtraction(data: unknown): CaptureExtraction {
 export function readStoredExtraction(v: unknown): CaptureExtraction | null {
   if (!isObject(v) || v.version !== 1 || !Array.isArray(v.lines) || !isObject(v.client) || !Array.isArray(v.warnings)) return null;
   return v as unknown as CaptureExtraction;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Coût indicatif
-// ---------------------------------------------------------------------------------------------
-
-/** Prix publics en dollars par million de jetons (entrée, sortie), relevés sur la documentation d'Anthropic le 13/12/2026. */
-export const MODEL_PRICES_USD: Record<string, { input: number; output: number }> = {
-  "claude-sonnet-5-5": { input: 2, output: 10 },
-  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
-  "claude-opus-5-5": { input: 4, output: 20 },
-};
-
-/** Coût d'une capture en dollars d'après les jetons facturés ; null si le modèle n'est pas dans la table. */
-export function estimateCostUsd(model: string | null, inputTokens: number | null, outputTokens: number | null): number | null {
-  const price = model ? MODEL_PRICES_USD[Object.keys(MODEL_PRICES_USD).find((m) => model.startsWith(m)) ?? ""] : undefined;
-  if (!price || inputTokens === null || outputTokens === null) return null;
-  return (inputTokens * price.input + outputTokens * price.output) / 1_000_000;
 }
