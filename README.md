@@ -96,7 +96,9 @@ connecter une fois avec Google.
 
 **Capture d'un document** : bouton *Capturer* (barre du bas sur téléphone). Photo d'un bon de commande, d'une liste
 manuscrite, d'un plan annoté ou d'un devis fournisseur → lecture par l'IA → relecture (client, lignes, article du
-catalogue proposé) → brouillon de devis, puis éditeur habituel. Configuration (`ANTHROPIC_API_KEY`), coût et contrôles :
+catalogue proposé) → brouillon de devis, puis éditeur habituel. Fournisseur d'IA interchangeable par variables
+(`CAPTURE_PROVIDER`, `CAPTURE_BASE_URL`, `CAPTURE_API_KEY`, `CAPTURE_MODEL`, ou l'ancienne `ANTHROPIC_API_KEY`), coût, banc
+d'essai des modèles (`npm run bench:capture`), données hors du Maroc et contrôles :
 [supabase/README.md](supabase/README.md#6-capture-photo-de-documents-ia).
 
 **Hors ligne** : la page de capture reste utilisable sans réseau ; les photos attendent sur le téléphone et partent au

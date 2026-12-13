@@ -134,6 +134,75 @@ describe("captures photo (base de données)", { skip: !ADMIN_URL && "TEST_DATABA
     await assert.rejects(as(ADMIN, (c) => insertCapture(c, capture({ client_key: key }))), /captures_client_key_key/);
   });
 
+  it("migration 700 : fournisseur, hôte de l'API et coût estimé enregistrés avec contraintes", async () => {
+    const row = capture({
+      status: "extraite",
+      provider: "openai",
+      api_host: "ai-gateway.vercel.sh",
+      model: "anthropic/claude-haiku-5.5",
+      input_tokens: 5200,
+      output_tokens: 900,
+      cost_usd: 0.00097,
+    });
+    await as(ADMIN, (c) => insertCapture(c, row));
+    const saved = (await pool.query("select provider, api_host, model, cost_usd from captures where id = $1", [row.id])).rows[0];
+    assert.deepEqual({ ...saved, cost_usd: Number(saved.cost_usd) }, { provider: "openai", api_host: "ai-gateway.vercel.sh", model: "anthropic/claude-haiku-5.5", cost_usd: 0.00097 });
+    // Hôte local avec port (banc d'essai, tests) accepté
+    await as(ADMIN, (c) => insertCapture(c, capture({ provider: "anthropic", api_host: "127.0.0.1:4010" })));
+    // Colonnes facultatives : une capture sans lecture reste valide
+    await as(ADMIN, (c) => insertCapture(c, capture()));
+    await assert.rejects(as(ADMIN, (c) => insertCapture(c, capture({ provider: "gemini" }))), /captures_provider_check/);
+    await assert.rejects(as(ADMIN, (c) => insertCapture(c, capture({ api_host: "https://api.example.com/v1" }))), /captures_api_host_check/);
+    await assert.rejects(as(ADMIN, (c) => insertCapture(c, capture({ cost_usd: -1 }))), /captures_cost_usd_check/);
+    await assert.rejects(as(ADMIN, (c) => insertCapture(c, capture({ model: "m".repeat(121) }))), /captures_model_check/);
+    // Le visiteur et les comptes hors liste blanche ne lisent toujours rien
+    assert.equal((await as(OUTSIDER, (c) => c.query("select provider, cost_usd from captures"))).rows.length, 0);
+  });
+
+  it("migration 700 : les lectures faites avant elle sont attribuées à Anthropic, les autres données ne changent pas", async () => {
+    // Base appliquée jusqu'à la migration 600, lectures existantes, puis migration 700
+    const name = `${DB_NAME}_reprise`;
+    const admin = new pg.Client({ connectionString: ADMIN_URL });
+    await admin.connect();
+    await admin.query(`drop database if exists ${name}`);
+    await admin.query(`create database ${name}`);
+    await admin.end();
+    const url = new URL(ADMIN_URL!);
+    url.pathname = `/${name}`;
+    const c = new pg.Client({ connectionString: url.toString() });
+    await c.connect();
+    try {
+      await c.query(readFileSync(join(ROOT, "tests/db/supabase-stub.sql"), "utf8"));
+      await c.query(readFileSync(join(ROOT, "tests/db/supabase-stub-storage.sql"), "utf8"));
+      const dir = join(ROOT, "supabase/migrations");
+      const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+      for (const f of files.filter((f) => f < "20261214000700")) await c.query(readFileSync(join(dir, f), "utf8"));
+      const read = capture({ status: "extraite", model: "claude-sonnet-5-5", input_tokens: 5200, output_tokens: 900, extraction: JSON.stringify({ version: 1, lines: [] }) });
+      const unread = capture();
+      for (const r of [read, unread]) {
+        const keys = Object.keys(r);
+        await c.query(`insert into captures (${keys.join(", ")}) values (${keys.map((_, i) => `$${i + 1}`).join(", ")})`, Object.values(r));
+      }
+      const before = (await c.query("select id, status, model, input_tokens, output_tokens, extraction from captures order by id")).rows;
+      for (const f of files.filter((f) => f >= "20261214000700")) await c.query(readFileSync(join(dir, f), "utf8"));
+      const after = (await c.query("select id, status, model, input_tokens, output_tokens, extraction, provider, api_host, cost_usd from captures order by id")).rows;
+      const unchanged = ["id", "status", "model", "input_tokens", "output_tokens", "extraction"];
+      assert.deepEqual(
+        after.map((r) => Object.fromEntries(unchanged.map((k) => [k, r[k]]))),
+        before,
+      );
+      const byId = Object.fromEntries(after.map((r) => [r.id, r]));
+      assert.deepEqual([byId[read.id].provider, byId[read.id].api_host, byId[read.id].cost_usd], ["anthropic", "api.anthropic.com", null]);
+      assert.deepEqual([byId[unread.id].provider, byId[unread.id].api_host], [null, null]);
+    } finally {
+      await c.end();
+      const a = new pg.Client({ connectionString: ADMIN_URL });
+      await a.connect();
+      await a.query(`drop database if exists ${name} with (force)`);
+      await a.end();
+    }
+  });
+
   it("relie la capture au brouillon de devis créé par save_document, sans rien émettre", async () => {
     const row = capture({ status: "extraite", extraction: JSON.stringify({ version: 1, lines: [] }) });
     const docId = await as(ADMIN, async (c) => {

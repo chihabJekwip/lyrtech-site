@@ -1,0 +1,104 @@
+{
+  "_commentaire": "Configurations du banc d'essai (node scripts/bench-capture.ts). Aucune clé ici : « variable_cle » est le NOM de la variable d'environnement qui la porte. Une configuration dont la variable est absente est ignorée ; « actif »: false la désactive. Identifiants de modèles relevés le 13/12/2026 : voir « remarque », et vérifier dans le catalogue du fournisseur avant un essai.",
+  "configurations": [
+    {
+      "nom": "anthropic-claude-haiku-5-5",
+      "fournisseur": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "modele": "claude-haiku-5-5",
+      "variable_cle": "ANTHROPIC_API_KEY",
+      "remarque": "API d'Anthropic en direct (référence actuelle de l'application)."
+    },
+    {
+      "nom": "gateway-claude-haiku-5.5",
+      "fournisseur": "openai",
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "modele": "anthropic/claude-haiku-5.5",
+      "variable_cle": "AI_GATEWAY_API_KEY",
+      "remarque": "Identifiant vérifié dans la documentation de Vercel (annonce « Claude Haiku 5.5 now available on AI Gateway »)."
+    },
+    {
+      "nom": "gateway-qwen3-vl-flash",
+      "fournisseur": "openai",
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "modele": "alibaba/qwen3-vl-flash",
+      "variable_cle": "AI_GATEWAY_API_KEY",
+      "remarque": "Identifiant À VÉRIFIER : absent du catalogue de Vercel consulté le 13/12/2026 (Qwen vision présents : alibaba/qwen3-vl-instruct, alibaba/qwen3-vl-thinking). Si l'appel répond « modèle introuvable », utiliser la configuration gateway-qwen3-vl-instruct ou Alibaba en direct."
+    },
+    {
+      "nom": "gateway-qwen3-vl-plus",
+      "fournisseur": "openai",
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "modele": "alibaba/qwen3-vl-plus",
+      "variable_cle": "AI_GATEWAY_API_KEY",
+      "remarque": "Identifiant À VÉRIFIER : absent du catalogue de Vercel consulté le 13/12/2026."
+    },
+    {
+      "nom": "gateway-qwen3-vl-instruct",
+      "fournisseur": "openai",
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "modele": "alibaba/qwen3-vl-instruct",
+      "variable_cle": "AI_GATEWAY_API_KEY",
+      "prix_usd_par_million": { "entree": 0.2, "sortie": 0.88 },
+      "remarque": "Qwen3 VL 235B A22B Instruct, présent dans le catalogue de Vercel (prix affiché par Vercel le 13/12/2026, repris ici car absent de la table de l'application)."
+    },
+    {
+      "nom": "gateway-glm-4.6v",
+      "fournisseur": "openai",
+      "base_url": "https://ai-gateway.vercel.sh/v1",
+      "modele": "zai/glm-4.6v",
+      "variable_cle": "AI_GATEWAY_API_KEY",
+      "remarque": "Identifiant vérifié sur la page du modèle chez Vercel (zai/glm-4.6v, entrée image)."
+    },
+    {
+      "nom": "openrouter-claude-haiku-5.5",
+      "fournisseur": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "modele": "anthropic/claude-haiku-5.5",
+      "variable_cle": "OPENROUTER_API_KEY",
+      "remarque": "Identifiant vérifié dans la collection « vision models » d'OpenRouter le 13/12/2026."
+    },
+    {
+      "nom": "openrouter-qwen3-vl-flash",
+      "fournisseur": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "modele": "qwen/qwen3-vl-flash",
+      "variable_cle": "OPENROUTER_API_KEY",
+      "remarque": "Identifiant À VÉRIFIER : non trouvé sur openrouter.ai le 13/12/2026."
+    },
+    {
+      "nom": "openrouter-qwen3-vl-plus",
+      "fournisseur": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "modele": "qwen/qwen3-vl-plus",
+      "variable_cle": "OPENROUTER_API_KEY",
+      "remarque": "Identifiant À VÉRIFIER : non trouvé sur openrouter.ai le 13/12/2026."
+    },
+    {
+      "nom": "openrouter-glm-4.6v",
+      "fournisseur": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "modele": "z-ai/glm-4.6v",
+      "variable_cle": "OPENROUTER_API_KEY",
+      "remarque": "Identifiant vérifié sur openrouter.ai (Z.ai: GLM 4.6V, 0,30 $ / 0,90 $ par million de jetons le 13/12/2026)."
+    },
+    {
+      "nom": "alibaba-qwen3-vl-flash",
+      "fournisseur": "openai",
+      "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "modele": "qwen3-vl-flash",
+      "variable_cle": "DASHSCOPE_API_KEY",
+      "mode_json": "json_object",
+      "remarque": "Alibaba Model Studio en direct, région Singapour (adresse relevée dans la documentation d'Alibaba Cloud). Nom du modèle à vérifier dans la console."
+    },
+    {
+      "nom": "alibaba-qwen3-vl-plus",
+      "fournisseur": "openai",
+      "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "modele": "qwen3-vl-plus",
+      "variable_cle": "DASHSCOPE_API_KEY",
+      "mode_json": "json_object",
+      "remarque": "Alibaba Model Studio en direct, région Singapour. Une région Allemagne (Francfort) existe avec une adresse propre à l'espace de travail."
+    }
+  ]
+}

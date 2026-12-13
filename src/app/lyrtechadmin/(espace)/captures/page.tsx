@@ -6,7 +6,7 @@ import { Alert, Badge, Empty, PageHeader, buttonClass } from "@/components/admin
 import { requireAdmin } from "@/lib/admin/auth.ts";
 import { CAPTURE_STATUS_LABELS, CAPTURE_STATUS_TONES, captureKindLabel } from "@/lib/admin/capture/constants.ts";
 import { listCaptures } from "@/lib/admin/capture/data.ts";
-import { AI_NOT_CONFIGURED, isAiConfigured } from "@/lib/admin/capture/server.ts";
+import { aiNotConfiguredMessage, isAiConfigured } from "@/lib/admin/capture/server.ts";
 import { formatDateTime } from "@/lib/admin/format.ts";
 
 export const metadata: Metadata = { title: "Captures" };
@@ -28,7 +28,7 @@ export default async function CapturesPage() {
         }
       />
       <div className="grid gap-4">
-        {!ai ? <Alert tone="warning">{AI_NOT_CONFIGURED}</Alert> : null}
+        {!ai ? <Alert tone="warning">{aiNotConfiguredMessage()}</Alert> : null}
         <LocalQueue />
         {captures.length ? (
           <ul className="grid gap-2">

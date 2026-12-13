@@ -1,15 +1,8 @@
 import "server-only";
 import type { SupabaseServerClient } from "../supabase/server.ts";
 import type { CaptureKind, CaptureStatus } from "./constants.ts";
-import {
-  ANTHROPIC_VERSION,
-  DEFAULT_MODEL,
-  ExtractionError,
-  buildExtractionRequest,
-  parseExtractionResponse,
-  readUsage,
-  type ExtractionUsage,
-} from "./extraction.ts";
+import { ExtractionError } from "./extraction.ts";
+import { extractWithProvider, resolveCaptureConfig, type CaptureProvider, type ConfigResult } from "./providers.ts";
 
 export const CAPTURE_BUCKET = "captures";
 
@@ -26,61 +19,57 @@ export interface CaptureRow {
   status: CaptureStatus;
   extraction: unknown;
   error: string | null;
+  /** Fournisseur et hôte de l'API appelée (migration 20261214000700) */
+  provider: CaptureProvider | null;
+  api_host: string | null;
   model: string | null;
   input_tokens: number | null;
   output_tokens: number | null;
+  /** Coût estimé au moment de la lecture (table de prix indicative), en dollars ; null si inconnu */
+  cost_usd: number | string | null;
   extraction_started_at: string | null;
   extracted_at: string | null;
   document_id: string | null;
   created_at: string;
 }
 
-export const AI_NOT_CONFIGURED = "Capture IA non configurée : la photo est conservée, l'extraction automatique est désactivée (variable ANTHROPIC_API_KEY absente).";
+/**
+ * Configuration du fournisseur d'IA, lue à chaque appel dans les variables d'environnement du serveur
+ * (CAPTURE_PROVIDER, CAPTURE_BASE_URL, CAPTURE_API_KEY, CAPTURE_MODEL, CAPTURE_JSON_MODE ; ou ANTHROPIC_API_KEY et
+ * ANTHROPIC_MODEL). La clé n'est jamais exposée au navigateur.
+ */
+export function captureAiConfig(): ConfigResult {
+  return resolveCaptureConfig(process.env);
+}
 
-/** La clé n'est lue que sur le serveur ; jamais exposée au navigateur. */
 export function isAiConfigured(): boolean {
-  return !!process.env.ANTHROPIC_API_KEY?.trim();
+  return captureAiConfig().ok;
 }
 
-function model(): string {
-  const m = process.env.ANTHROPIC_MODEL?.trim();
-  return m && /^[a-z0-9.-]{3,80}$/.test(m) ? m : DEFAULT_MODEL;
+/** Message affiché quand l'extraction automatique est désactivée (variables absentes ou incohérentes) */
+export function aiNotConfiguredMessage(): string {
+  const c = captureAiConfig();
+  return c.ok ? "" : c.message;
 }
 
-/** Appel de l'API Messages d'Anthropic. Ne transmet que l'image et des consignes fixes. */
-async function callAnthropic(bytes: Uint8Array, mime: "image/jpeg" | "image/png", kind: CaptureKind): Promise<unknown> {
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!key) throw new ExtractionError(AI_NOT_CONFIGURED, "api");
-  const body = buildExtractionRequest({ model: model(), kind, mediaType: mime, imageBase64: Buffer.from(bytes).toString("base64") });
-  let res: Response;
-  try {
-    res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": ANTHROPIC_VERSION },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(110_000),
-      cache: "no-store",
-    });
-  } catch (e) {
-    throw new ExtractionError(e instanceof Error && e.name === "TimeoutError" ? "Le service d'IA n'a pas répondu à temps." : "Service d'IA injoignable.", "api");
+/** Colonnes ajoutées par la migration 20261214000700 */
+const PROVIDER_COLUMNS = ["provider", "api_host", "cost_usd"];
+
+/**
+ * Mise à jour d'une capture. Si la migration 20261214000700 n'est pas encore appliquée (colonne inconnue), la mise à
+ * jour est refaite sans les colonnes nouvelles : la capture ne reste jamais bloquée « en cours » pour autant.
+ */
+async function updateCapture(db: SupabaseServerClient, id: string, fields: Record<string, unknown>): Promise<void> {
+  const { error } = await db.from("captures").update(fields).eq("id", id);
+  if (!error) return;
+  const missingColumn = error.code === "PGRST204" || error.code === "42703";
+  if (!missingColumn) {
+    console.error("Capture : enregistrement du résultat impossible", error.message);
+    return;
   }
-  const json: unknown = await res.json().catch(() => null);
-  if (!res.ok) {
-    const apiMessage =
-      json && typeof json === "object" && "error" in json && json.error && typeof json.error === "object" && "message" in json.error
-        ? String((json.error as { message: unknown }).message).slice(0, 200)
-        : "";
-    const reason =
-      res.status === 401 || res.status === 403
-        ? "clé ANTHROPIC_API_KEY refusée"
-        : res.status === 429
-          ? "limite d'utilisation atteinte, réessayez plus tard"
-          : res.status === 529 || res.status >= 500
-            ? "service momentanément surchargé, réessayez plus tard"
-            : apiMessage || `erreur ${res.status}`;
-    throw new ExtractionError(`Service d'IA : ${reason}.`, "api");
-  }
-  return json;
+  const legacy = Object.fromEntries(Object.entries(fields).filter(([k]) => !PROVIDER_COLUMNS.includes(k)));
+  const retry = await db.from("captures").update(legacy).eq("id", id);
+  if (retry.error) console.error("Capture : enregistrement du résultat impossible", retry.error.message);
 }
 
 /**
@@ -88,10 +77,12 @@ async function callAnthropic(bytes: Uint8Array, mime: "image/jpeg" | "image/png"
  * (depuis moins de 3 minutes). Sans clé d'API : la capture reste « reçue », avec le message « capture IA non configurée ».
  */
 export async function runExtraction(db: SupabaseServerClient, captureId: string, image?: { bytes: Uint8Array; mime: "image/jpeg" | "image/png" }): Promise<void> {
-  if (!isAiConfigured()) {
-    await db.from("captures").update({ status: "recue", error: AI_NOT_CONFIGURED }).eq("id", captureId).neq("status", "convertie");
+  const cfg = captureAiConfig();
+  if (!cfg.ok) {
+    await db.from("captures").update({ status: "recue", error: cfg.message }).eq("id", captureId).neq("status", "convertie");
     return;
   }
+  const config = cfg.config;
   const staleBefore = new Date(Date.now() - 3 * 60_000).toISOString();
   // Verrou optimiste : seule la requête qui fait passer la capture à « en_cours » poursuit
   const { data: claimed } = await db
@@ -104,7 +95,8 @@ export async function runExtraction(db: SupabaseServerClient, captureId: string,
   if (!claimed) return;
   const row = claimed as Pick<CaptureRow, "id" | "kind" | "storage_path" | "mime_type">;
 
-  let usage: ExtractionUsage = { model: null, inputTokens: null, outputTokens: null };
+  // Fournisseur et modèle enregistrés même si l'appel échoue (savoir où l'image est partie et ce qui a échoué)
+  let trace: Record<string, unknown> = { provider: config.provider, api_host: null, model: config.model, input_tokens: null, output_tokens: null, cost_usd: null };
   try {
     let bytes = image?.bytes;
     let mime = image?.mime ?? row.mime_type;
@@ -114,28 +106,22 @@ export async function runExtraction(db: SupabaseServerClient, captureId: string,
       bytes = new Uint8Array(await data.arrayBuffer());
       mime = row.mime_type;
     }
-    const body = await callAnthropic(bytes, mime, row.kind);
-    usage = readUsage(body);
-    const parsed = parseExtractionResponse(body);
-    await db
-      .from("captures")
-      .update({
-        status: "extraite",
-        extraction: parsed.extraction,
-        error: null,
-        model: usage.model,
-        input_tokens: usage.inputTokens,
-        output_tokens: usage.outputTokens,
-        extracted_at: new Date().toISOString(),
-      })
-      .eq("id", captureId);
+    const outcome = await extractWithProvider(config, { bytes, mime }, row.kind, { init: { cache: "no-store" } });
+    const u = outcome.usage;
+    trace = {
+      provider: u.provider,
+      api_host: u.apiHost,
+      model: u.model,
+      input_tokens: u.inputTokens,
+      output_tokens: u.outputTokens,
+      cost_usd: u.costUsd === null ? null : Number(u.costUsd.toFixed(6)),
+    };
+    if (!outcome.ok) throw outcome.error;
+    await updateCapture(db, captureId, { status: "extraite", extraction: outcome.extraction, error: null, ...trace, extracted_at: new Date().toISOString() });
   } catch (e) {
     // Les jetons d'une réponse rejetée restent facturés : ils sont gardés pour le suivi du coût
     const message = e instanceof ExtractionError ? e.message : "Erreur pendant la lecture de la photo.";
     if (!(e instanceof ExtractionError)) console.error("Capture : extraction en échec", e);
-    await db
-      .from("captures")
-      .update({ status: "echec", error: message, model: usage.model, input_tokens: usage.inputTokens, output_tokens: usage.outputTokens })
-      .eq("id", captureId);
+    await updateCapture(db, captureId, { status: "echec", error: message, ...trace });
   }
 }
