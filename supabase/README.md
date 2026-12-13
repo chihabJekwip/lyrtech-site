@@ -29,6 +29,7 @@ Les fichiers de `supabase/migrations/` s'appliquent dans l'ordre :
 2. `…000200_documents.sql` : documents, lignes, paiements, numérotation, règles de gestion
 3. `…000300_security.sql` : Row Level Security, droits, hook d'inscription
 4. `…000400_seed.sql` : les deux administrateurs et les informations légales connues
+5. `20261214000600_captures.sql` : captures photo (table `captures`, bucket Storage privé `captures` et ses politiques)
 
 Puis les migrations de la V2, **dans cet ordre**, sur une base où les quatre premières sont déjà appliquées :
 
@@ -94,7 +95,74 @@ Dans [Google Cloud Console](https://console.cloud.google.com) (compte de l'entre
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | clé publique (*anon* ou *publishable*) |
 | `SUPABASE_SERVICE_ROLE_KEY` | facultative, non utilisée par la V1 ; si ajoutée : clé *service_role* / *secret*, marquée *Sensitive*, jamais préfixée `NEXT_PUBLIC_` |
 
+| `ANTHROPIC_API_KEY` | facultative : clé d'API Anthropic pour la capture photo (voir plus bas). Marquée *Sensitive*, jamais préfixée `NEXT_PUBLIC_` |
+| `ANTHROPIC_MODEL` | facultative : modèle de lecture, `claude-sonnet-5-5` par défaut |
+
 Puis **redéployer** : les variables `NEXT_PUBLIC_` sont intégrées au moment du build.
+
+## 6. Capture photo de documents (IA)
+
+Depuis le téléphone, `/lyrtechadmin/capture` photographie un bon de commande client, une liste manuscrite, un plan
+annoté ou un devis fournisseur. La photo est lue par l'API d'Anthropic (modèle vision), puis l'utilisateur relit les
+lignes proposées (client, quantités, unités, prix, article du catalogue rapproché) avant de créer un **brouillon** de
+devis avec `public.save_document`. Rien n'est émis ni envoyé automatiquement. Le brouillon reçoit son numéro DEV dès sa
+création, comme tout devis.
+
+### Clé d'API à créer par Lyrtech
+
+1. Créer un compte d'organisation sur [platform.claude.com](https://platform.claude.com) (compte de l'entreprise),
+   acheter des crédits (*Billing* ; pas d'offre gratuite pour l'API, achat minimal 5 $ selon la documentation
+   d'Anthropic consultée le 13/12/2026) et fixer une limite de dépense mensuelle.
+2. *API keys* > *Create key* (nom : « lyrtech-admin-vercel »).
+3. Vercel > *Settings > Environment Variables* : `ANTHROPIC_API_KEY` (Production et Preview, *Sensitive*), puis
+   redéployer.
+
+Sans cette variable, la capture fonctionne quand même : la photo est enregistrée et l'écran affiche « Capture IA non
+configurée » ; les lignes se saisissent alors à la main, photo à l'appui. Une fois la clé ajoutée, le bouton
+*Relancer la lecture* traite les photos déjà reçues.
+
+### Ce qui part chez Anthropic
+
+L'image seule, réduite à 2 000 px de côté sur le téléphone et débarrassée de ses métadonnées (EXIF, position GPS, XMP ;
+nettoyage refait sur le serveur), avec des consignes fixes et le type de document choisi. La note saisie, la liste des
+clients et le catalogue ne sont **pas** transmis : le rapprochement client / catalogue se fait sur le serveur
+(`src/lib/admin/capture/matching.ts`). La documentation d'Anthropic indique que les images envoyées à l'API ne servent
+pas à entraîner les modèles ; la durée de conservation relève de leur politique de données
+(*API and data retention*).
+
+### Contrôles
+
+- Seuls les administrateurs autorisés (session Google + domaine + liste blanche) peuvent envoyer une photo ou lancer la
+  lecture : route `/lyrtechadmin/captures/envoi` et actions serveur, puis RLS sur `captures` et `storage.objects`.
+- Taille : 6 Mo au plus à l'envoi (10 Mo au plus dans le bucket). Type vérifié sur les octets : JPEG ou PNG uniquement ;
+  dimensions entre 200 et 8 000 px.
+- Réponse de l'IA : format JSON imposé (sorties structurées) puis **revalidé strictement** par
+  `src/lib/admin/capture/extraction.ts` (clé inconnue ou manquante, type inattendu, texte hors JSON : rejet). Les valeurs
+  aberrantes (quantité négative ou démesurée, prix hors bornes ou au millime, taux de TVA non marocain, ICE mal formé,
+  devise étrangère) sont refusées et signalées à la relecture. Montants convertis en centimes sans flottants.
+- Bucket `captures` **privé** : aucune URL publique ; la photo est servie par `/lyrtechadmin/captures/[id]/photo`
+  (session vérifiée, `Cache-Control: private, no-store`).
+
+### Coût indicatif par capture
+
+Calcul fait à partir de la documentation d'Anthropic consultée le 13/12/2026 (pages *Pricing* et *Vision*) :
+
+- Modèle par défaut `claude-sonnet-5-5` : 2 $ par million de jetons en entrée, 10 $ par million en sortie.
+- Image : ⌈largeur/28⌉ × ⌈hauteur/28⌉ jetons. Une photo 2 000 × 1 500 px (format 4:3 après réduction) = 3 888 jetons,
+  soit environ 0,008 $.
+- Consignes et schéma : environ 3 500 caractères de texte, donc au plus quelques milliers de jetons (moins de 0,01 $).
+- Réponse (raisonnement compris) plafonnée à 8 000 jetons, soit au plus 0,08 $.
+
+**Plafond : environ 0,10 $ par capture.** Le coût réel dépend surtout de la longueur de la réponse : chaque capture
+enregistre les jetons facturés renvoyés par l'API et sa page affiche le coût correspondant. Aucun appel réel n'a été
+fait pendant le développement (pas de clé) : le coût moyen reste à constater sur les premières captures.
+
+### File d'attente hors ligne
+
+Une photo prise sans réseau reste sur le téléphone (IndexedDB, base `lyrtech-admin`) et part au retour de la connexion :
+dès qu'une page de l'administration est ouverte, et en arrière-plan sur Android (Background Sync de Chrome). L'envoi est
+idempotent (`client_key` unique) : une photo renvoyée après une coupure ne crée pas de doublon. La photo est effacée du
+téléphone dès que le serveur l'a reçue.
 
 ## Sécurité : trois verrous indépendants
 
@@ -258,3 +326,4 @@ facture → avoir, paiements et concordance des totaux SQL / TypeScript (`databa
 bloquant de la V2 (`v2.test.ts`) : échéancier à 100 %, révisions, avenants, plafond facturé, avancement non
 décroissant, retenue et sa libération, clôture, pièces jointes non supprimables, journal d'audit, recherche,
 concordance de l'aperçu des situations avec la base, reprise des données de la V1.
+`tests/db/captures.test.ts` vérifie les captures photo (bucket privé, politiques de stockage, contraintes, lien avec le brouillon).

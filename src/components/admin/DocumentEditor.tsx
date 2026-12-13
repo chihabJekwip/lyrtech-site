@@ -409,7 +409,7 @@ export function DocumentEditor({
 
       <section aria-label="Lignes" className={`rounded-[2px] border border-beton-3 ${computedKind ? "hidden" : ""}`}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[56rem] border-collapse text-left">
+          <table className="admin-lines w-full min-w-[56rem] border-collapse text-left">
             <thead className="bg-beton-2 text-xs text-encre-2">
               <tr>
                 <th className="w-14 px-2 py-2 font-medium" />
@@ -425,7 +425,7 @@ export function DocumentEditor({
             </thead>
             <tbody>
               {lines.map((l, i) => (
-                <tr key={l.key} className={`border-t border-beton-3/70 align-top ${l.kind === "section" ? "bg-beton-2/80" : ""}`}>
+                <tr key={l.key} data-kind={l.kind} className={`border-t border-beton-3/70 align-top ${l.kind === "section" ? "bg-beton-2/80" : ""}`}>
                   <td className="px-1 py-1.5">
                     <div className="flex items-center justify-center text-[0.625rem] text-encre-2">
                       <button type="button" className={`${buttonClass.ghost} px-1 disabled:opacity-30`} onClick={() => move(i, -1)} aria-label="Monter la ligne" disabled={i === 0}>
@@ -545,10 +545,10 @@ export function DocumentEditor({
             + Texte
           </button>
           {catalog.length ? (
-            <label className="ml-auto flex items-center gap-2">
+            <label className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
               <span className="text-xs text-encre-2">Depuis le catalogue</span>
               <select
-                className={`${inputClass} w-72`}
+                className={`${inputClass} w-full sm:w-72`}
                 value={catalogPick}
                 onChange={(e) => {
                   setCatalogPick(e.target.value);

@@ -23,6 +23,9 @@ export default async function Dashboard() {
             <Link href="/lyrtechadmin/factures/nouveau" className={buttonClass.secondary}>
               Nouvelle facture
             </Link>
+            <a href="/lyrtechadmin/capture" className={buttonClass.secondary}>
+              Capturer un document
+            </a>
           </>
         }
       />

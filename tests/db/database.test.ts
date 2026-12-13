@@ -89,6 +89,7 @@ describe("base de données", { skip: !ADMIN_URL && "TEST_DATABASE_URL non défin
     const setup = new pg.Client({ connectionString: dbUrl });
     await setup.connect();
     await setup.query(readFileSync(join(ROOT, "tests/db/supabase-stub.sql"), "utf8"));
+    await setup.query(readFileSync(join(ROOT, "tests/db/supabase-stub-storage.sql"), "utf8"));
     const dir = join(ROOT, "supabase/migrations");
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
       await setup.query(readFileSync(join(dir, file), "utf8"));

@@ -12,7 +12,7 @@ cp .env.example .env.local   # puis compléter les variables
 npm run dev                  # http://localhost:3000
 npm run build && npm start   # version de production
 npm run lint
-npm test                     # tests unitaires (calculs de devis et factures) ; tests de la base si TEST_DATABASE_URL est défini
+npm test                     # tests unitaires (calculs, capture photo) ; tests de la base si TEST_DATABASE_URL est défini
 ```
 
 Node.js 20.9 ou plus récent.
@@ -31,7 +31,7 @@ Node.js 20.9 ou plus récent.
 | `/contact` | Demande de devis (formulaire, téléphone, WhatsApp) ; `?metier=audiovisuel` précoche le métier |
 | `/mentions-legales` | Modèle à compléter |
 | page 404 | Message et liens vers les métiers |
-| `/lyrtechadmin` | Administration (non indexée) : devis (révisions, avenants, échéancier), bons de commande, factures d'acompte, de situation et de solde, avoirs, retenue de garantie, dossiers de chantier et pièces jointes, recherche, export comptable et clôture. Voir [supabase/README.md](supabase/README.md) |
+| `/lyrtechadmin` | Administration (non indexée, installable sur téléphone) : devis (révisions, avenants, échéancier), bons de commande, factures d'acompte, de situation et de solde, avoirs, retenue de garantie, dossiers de chantier et pièces jointes, recherche, export comptable et clôture, capture photo de documents. Voir [supabase/README.md](supabase/README.md) |
 
 ## Modifier le contenu
 
@@ -79,6 +79,42 @@ V2 (migrations `20261214000500` à `…0530`, détail des règles dans [supabase
 - **Recherche globale** (`/lyrtechadmin/recherche`) et **comptabilité** (`/lyrtechadmin/comptabilite`) : export ZIP
   d'une période (PDF + ventes et paiements en CSV et XLSX), clôture des mois, journal d'audit.
 
+### Application mobile (PWA) et capture photo
+
+L'administration s'installe comme une application sur le téléphone (« Lyrtech Admin »). Le manifeste
+(`public/lyrtechadmin/manifest.webmanifest`) et le service worker (`public/lyrtechadmin/sw.js`) sont limités à la
+portée `/lyrtechadmin` : le site public n'est ni contrôlé par ce service worker, ni concerné par ce manifeste.
+Icônes : `public/lyrtechadmin/icons/`, générées depuis le symbole du logo par `python3 scripts/gen_admin_icons.py`.
+
+**Installer sur Android (Chrome)** : ouvrir `https://www.lyrtech.ma/lyrtechadmin`, se connecter, puis menu ⋮ >
+*Installer l'application* (ou *Ajouter à l'écran d'accueil*). L'icône « Lyrtech Admin » s'ouvre en plein écran ; un appui
+long propose les raccourcis *Capturer* et *Nouveau devis*.
+
+**Installer sur iPhone (Safari)** : ouvrir `https://www.lyrtech.ma/lyrtechadmin` dans Safari, bouton *Partager* >
+*Sur l'écran d'accueil* > *Ajouter*. L'application installée a ses propres cookies, séparés de Safari : il faut s'y
+connecter une fois avec Google.
+
+**Capture d'un document** : bouton *Capturer* (barre du bas sur téléphone). Photo d'un bon de commande, d'une liste
+manuscrite, d'un plan annoté ou d'un devis fournisseur → lecture par l'IA → relecture (client, lignes, article du
+catalogue proposé) → brouillon de devis, puis éditeur habituel. Configuration (`ANTHROPIC_API_KEY`), coût et contrôles :
+[supabase/README.md](supabase/README.md#6-capture-photo-de-documents-ia).
+
+**Hors ligne** : la page de capture reste utilisable sans réseau ; les photos attendent sur le téléphone et partent au
+retour de la connexion. Les autres pages affichent « Pas de connexion ».
+
+Ce que le service worker garde en cache : uniquement les fichiers `/_next/static` (code public), les icônes et la page de
+capture (sans aucune donnée). Jamais les pages de données, les PDF, les photos envoyées ni les réponses de Supabase. Les
+caches sont vidés à la déconnexion. Les connexions Google et Supabase ne passent pas par le service worker.
+
+Limites connues :
+
+- **iPhone** : pas d'envoi en arrière-plan (Background Sync absent de Safari) : les photos en attente partent quand
+  l'application est ouverte. Les données d'un site *non installé* peuvent être effacées par Safari après quelques jours
+  sans visite : installer l'application et envoyer les photos sans tarder.
+- **Android** : l'envoi en arrière-plan dépend de Chrome (Background Sync) ; sinon, envoi à la prochaine ouverture.
+- La connexion Google depuis l'application installée n'a pas pu être essayée sur de vrais téléphones pendant le
+  développement (essais faits dans Chrome en émulation de téléphone) : à vérifier sur un Android et un iPhone.
+
 Le gabarit PDF est provisoire et isolé dans `src/pdf/DocumentTemplate.tsx` : il ne fait qu'afficher les données
 préparées par `src/pdf/data.ts`, ce qui permet de le remplacer par les modèles de Lyrtech sans toucher aux calculs.
 `PdfData` fournit aussi l'échéancier, la retenue de garantie et le net à payer, le tableau d'avancement des
@@ -94,6 +130,7 @@ src/
   proxy.ts                garde de /lyrtechadmin (session Supabase, domaine, Google)
   lib/admin/              calculs (totaux, échéancier, situations, retenue, montants en lettres), accès aux données,
                           actions serveur, export comptable (lib/admin/export : ZIP, CSV, XLSX sans dépendance)
+  lib/admin/capture/      capture photo : contrôle d'image, appel et validation de l'IA, rapprochement, file hors ligne
   pdf/                    données imprimables et gabarit PDF (react-pdf)
   content/site.ts         tout le contenu éditorial
   components/
@@ -105,7 +142,9 @@ src/
     contact/, realisations/
   hooks/                  visibilité à l'écran, préférences (mouvement réduit, pointeur)
 scripts/gen_brand.py      régénère logo, icônes et image Open Graph
+scripts/gen_admin_icons.py  icônes de l'application installable /lyrtechadmin
 public/brand/             fichiers du logo (SVG) pour les autres supports
+public/lyrtechadmin/      manifeste, service worker et icônes de l'application installable
 supabase/migrations/      schéma SQL versionné (RLS, numérotation, règles de gestion)
 tests/                    tests unitaires (node --test) et tests de la base (tests/db)
 ```

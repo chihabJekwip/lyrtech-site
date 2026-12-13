@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
 import { Attachments } from "@/components/admin/Attachments";
+import { CaptureSource } from "@/components/admin/capture/CaptureSource";
 import { AuditTable, ContractPanel } from "@/components/admin/ContractPanel";
 import { documentKindLabel } from "@/components/admin/DocumentViews";
 import { ClientOrderForm, InternalNoteForm, PaymentForm } from "@/components/admin/forms";
@@ -154,6 +155,7 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
         </div>
       ) : null}
 
+      <CaptureSource db={supabase} documentId={doc.id} />
       <div className="grid gap-5 xl:grid-cols-[1fr_20rem]">
         <div className="grid min-w-0 gap-5">
           {situationLines.length ? (
