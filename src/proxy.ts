@@ -9,6 +9,9 @@ import { getSupabaseEnv } from "@/lib/admin/supabase/env.ts";
  * La liste blanche est vérifiée ensuite côté serveur (src/lib/admin/auth.ts) et par la RLS de la base.
  */
 export async function proxy(request: NextRequest) {
+  // Fichiers de l'application installable (manifeste, service worker, icônes) : sans donnée, chargés par le
+  // navigateur sans les cookies de session (manifeste, icônes) ou au moment d'une mise à jour. Pas de redirection.
+  if (isPwaFile(request.nextUrl.pathname)) return NextResponse.next();
   const env = getSupabaseEnv();
   let response = NextResponse.next({ request });
   // Projet Supabase non configuré : la page de connexion l'indique
@@ -49,6 +52,10 @@ export async function proxy(request: NextRequest) {
   if (provider !== "google") return redirectTo("/lyrtechadmin/auth/deconnexion", { erreur: "google" });
 
   return response;
+}
+
+function isPwaFile(path: string): boolean {
+  return path === "/lyrtechadmin/sw.js" || path === "/lyrtechadmin/manifest.webmanifest" || /^\/lyrtechadmin\/icons\/[a-z0-9-]+\.png$/.test(path);
 }
 
 export const config = {

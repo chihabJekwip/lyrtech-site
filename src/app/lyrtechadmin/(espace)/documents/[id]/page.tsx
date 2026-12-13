@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
+import { CaptureSource } from "@/components/admin/capture/CaptureSource";
 import { InternalNoteForm, PaymentForm } from "@/components/admin/forms";
 import { Alert, Badge, Card, Money, PageHeader, Table, buttonClass } from "@/components/admin/ui";
 import { convertDocument, deleteDocument, deletePayment, setDocumentStatus } from "@/lib/admin/actions/documents.ts";
@@ -106,6 +107,7 @@ export default async function DocumentPage({ params }: PageProps<"/lyrtechadmin/
         </div>
       ) : null}
 
+      <CaptureSource db={supabase} documentId={doc.id} />
       <div className="grid gap-5 xl:grid-cols-[1fr_20rem]">
         <div className="grid min-w-0 gap-5">
           <Table>

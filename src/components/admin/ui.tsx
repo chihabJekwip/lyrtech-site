@@ -126,7 +126,7 @@ export function Empty({ children }: { children: ReactNode }) {
 export function Table({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-[2px] border border-beton-3">
-      <table className="w-full border-collapse text-left [&_td]:border-t [&_td]:border-beton-3/70 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:bg-beton-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-medium [&_th]:text-encre-2 [&_tbody_tr:hover]:bg-beton-2/70">
+      <table className="admin-table w-full border-collapse text-left [&_td]:border-t [&_td]:border-beton-3/70 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:bg-beton-2 [&_th]:px-3 [&_th]:py-2 [&_th]:text-xs [&_th]:font-medium [&_th]:text-encre-2 [&_tbody_tr:hover]:bg-beton-2/70">
         {children}
       </table>
     </div>

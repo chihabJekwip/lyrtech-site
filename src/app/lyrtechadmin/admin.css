@@ -1,0 +1,112 @@
+/*
+ * Administration : ajustements pour le téléphone. CSS hors couche (« unlayered ») : prioritaire sur les
+ * utilitaires Tailwind, sans !important. Couleurs de la charte écrites en clair (mêmes valeurs que @theme).
+ */
+
+/* iOS agrandit la page à chaque saisie si le texte d'un champ fait moins de 16 px */
+@media (max-width: 47.99rem) {
+  .admin-root :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* Cibles tactiles d'au moins 40 px sur écran tactile */
+@media (pointer: coarse) {
+  .admin-root :is(button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="file"])) {
+    min-height: 2.5rem;
+  }
+}
+
+/* Tableaux : la première colonne reste visible pendant le défilement horizontal */
+@media (max-width: 47.99rem) {
+  .admin-table :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #0a1a14;
+    box-shadow: 1px 0 0 #1c3028;
+  }
+}
+
+/*
+ * Éditeur de devis et factures : sur téléphone, chaque ligne devient une fiche
+ * (désignation en entier, puis quantité, unité, prix, remise, TVA, total), au lieu d'un tableau à faire défiler.
+ * Colonnes du tableau : 1 ordre, 2 désignation, 3 qté, 4 unité, 5 PU HT, 6 remise, 7 TVA, 8 total, 9 actions.
+ */
+@media (max-width: 47.99rem) {
+  .admin-lines {
+    display: block;
+    min-width: 0;
+  }
+  .admin-lines thead {
+    display: none;
+  }
+  .admin-lines tbody {
+    display: block;
+  }
+  .admin-lines tr {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem 0.5rem;
+    padding: 0.75rem 0.5rem;
+  }
+  .admin-lines td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+  .admin-lines tr > td {
+    grid-column: 1 / -1;
+  }
+  .admin-lines tr[data-kind="article"] > td:nth-child(3),
+  .admin-lines tr[data-kind="article"] > td:nth-child(4),
+  .admin-lines tr[data-kind="article"] > td:nth-child(5) {
+    grid-column: span 2;
+  }
+  .admin-lines tr[data-kind="article"] > td:nth-child(6),
+  .admin-lines tr[data-kind="article"] > td:nth-child(7),
+  .admin-lines tr[data-kind="article"] > td:nth-child(8) {
+    grid-column: span 2;
+  }
+  .admin-lines tr[data-kind="article"] > td:nth-child(2) {
+    order: -1;
+  }
+  .admin-lines tr[data-kind="article"] > td:nth-child(n + 3):nth-child(-n + 8)::before {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.6875rem;
+    color: #a3b3aa;
+  }
+  .admin-lines tr[data-kind="article"] > td:nth-child(3)::before { content: "Quantité"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(4)::before { content: "Unité"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(5)::before { content: "PU HT"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(6)::before { content: "Remise %"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(7)::before { content: "TVA %"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(8)::before { content: "Total HT"; }
+  .admin-lines tr[data-kind="article"] > td:nth-child(8) {
+    text-align: right;
+    align-self: end;
+  }
+  /* Champs visibles (bordure) : sur téléphone, pas de survol pour les révéler */
+  .admin-lines :is(input, textarea) {
+    border-color: #1c3028;
+    background: #0a1a14;
+  }
+  /* Ordre et actions : sur une même rangée, en bas de la fiche */
+  .admin-lines tr > td:first-child {
+    grid-column: 1 / 4;
+    order: 10;
+  }
+  .admin-lines tr > td:last-child {
+    grid-column: 4 / -1;
+    order: 10;
+  }
+  .admin-lines tr > td:first-child > div {
+    justify-content: flex-start;
+  }
+}
+
+/* Barre d'onglets du téléphone : la page garde de la place au-dessous du contenu */
+.admin-tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}

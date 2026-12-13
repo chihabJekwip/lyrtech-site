@@ -38,6 +38,27 @@ const nextConfig: NextConfig = {
         source: "/lyrtechadmin/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
+      {
+        // Capture photo : appareil photo autorisé pour cette seule page (le reste du site le refuse)
+        source: "/lyrtechadmin/capture",
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" }],
+      },
+      {
+        // Service worker de l'application installable : portée limitée à /lyrtechadmin, toujours revalidé
+        source: "/lyrtechadmin/sw.js",
+        headers: [
+          { key: "Service-Worker-Allowed", value: "/lyrtechadmin" },
+          { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+      {
+        source: "/lyrtechadmin/manifest.webmanifest",
+        headers: [
+          { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, max-age=0, must-revalidate" },
+        ],
+      },
     ];
   },
 };

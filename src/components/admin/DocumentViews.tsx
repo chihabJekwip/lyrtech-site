@@ -20,6 +20,58 @@ import { Badge, Empty, Money, PageHeader, Table, buttonClass } from "./ui";
 export function DocumentTable({ docs, showType = false, today }: { docs: DocumentListItem[]; showType?: boolean; today?: string }) {
   if (!docs.length) return <Empty>Aucun document.</Empty>;
   return (
+    <>
+      <DocumentCards docs={docs} showType={showType} today={today} />
+      <div className="hidden sm:block">
+        <DocumentRows docs={docs} showType={showType} today={today} />
+      </div>
+    </>
+  );
+}
+
+function isLate(d: DocumentListItem, today?: string) {
+  return (
+    !!today &&
+    ((d.type === "devis" && d.status === "envoye" && !!d.valid_until && d.valid_until < today) ||
+      (d.type === "facture" && !!d.balance && d.balance.payment_status !== "payee" && !!d.due_date && d.due_date < today))
+  );
+}
+
+/** Téléphone : une fiche par document (numéro, client, montant, statut), sans tableau à faire défiler */
+function DocumentCards({ docs, showType, today }: { docs: DocumentListItem[]; showType: boolean; today?: string }) {
+  return (
+    <ul className="grid gap-2 sm:hidden">
+      {docs.map((d) => (
+        <li key={d.id}>
+          <Link href={`/lyrtechadmin/documents/${d.id}`} className="block rounded-[2px] border border-beton-3 bg-beton-2/60 px-3 py-2.5 active:bg-beton-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-semibold">
+                {showType ? `${DOCUMENT_TYPES[d.type].label} ` : ""}
+                {d.number ?? <span className="text-encre-2">Brouillon</span>}
+              </span>
+              <span className="font-semibold">
+                <Money cents={d.total_ttc_cents} /> <span className="text-xs font-normal text-encre-2">TTC</span>
+              </span>
+            </div>
+            <div className="mt-0.5 flex items-baseline justify-between gap-3 text-encre-2">
+              <span className="min-w-0 truncate">{d.client?.name}</span>
+              <span className="shrink-0 tabular-nums text-xs">{formatDate(d.issue_date)}</span>
+            </div>
+            {d.title || d.project ? <p className="truncate text-xs text-encre-2">{[d.title, d.project?.name].filter(Boolean).join(" · ")}</p> : null}
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              <Badge tone={statusTone(d.status)}>{statusLabel(d.type, d.status)}</Badge>
+              {d.balance ? <Badge tone={paymentTone(d.balance.payment_status)}>{PAYMENT_STATUS_LABELS[d.balance.payment_status]}</Badge> : null}
+              {isLate(d, today) ? <Badge tone="warning">{d.type === "devis" ? "Validité dépassée" : "En retard"}</Badge> : null}
+            </div>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DocumentRows({ docs, showType, today }: { docs: DocumentListItem[]; showType: boolean; today?: string }) {
+  return (
     <Table>
       <thead>
         <tr>

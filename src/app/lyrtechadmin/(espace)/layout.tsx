@@ -1,46 +1,66 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminNav, NavLinks } from "@/components/admin/AdminNav";
+import { AdminNav, MobileTabBar, NavLinks } from "@/components/admin/AdminNav";
 import { Loading } from "@/components/admin/ui";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { requireAdmin } from "@/lib/admin/auth.ts";
 
-/** Espace connecté : menu latéral, puis la page. Chaque page vérifie elle-même l'accès (requireAdmin). */
+/**
+ * Espace connecté. Ordinateur : menu latéral. Téléphone : en-tête compact et barre d'onglets en bas (MobileTabBar).
+ * Chaque page vérifie elle-même l'accès (requireAdmin).
+ */
 export default function EspaceLayout({ children }: LayoutProps<"/lyrtechadmin">) {
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <aside className="border-b border-beton-3 bg-beton-2/50 lg:sticky lg:top-0 lg:h-svh lg:w-56 lg:shrink-0 lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:py-5">
-          <Link href="/lyrtechadmin" className="flex items-center gap-2">
-            <LogoSymbol className="h-8 w-auto text-encre" />
-            <span className="font-semibold">
-              Lyrtech <span className="font-normal text-encre-2">admin</span>
-            </span>
-          </Link>
-          <Suspense fallback={null}>
-            <UserBox className="lg:hidden" />
-          </Suspense>
+      <aside className="hidden border-r border-beton-3 bg-beton-2/50 lg:sticky lg:top-0 lg:block lg:h-svh lg:w-56 lg:shrink-0">
+        <div className="px-4 py-5">
+          <Brand />
         </div>
-        <div className="px-2 pb-2 lg:pb-0">
+        <div className="px-2">
           <Suspense fallback={<NavLinks />}>
             <AdminNav />
           </Suspense>
         </div>
         <Suspense fallback={null}>
-          <UserBox className="hidden lg:absolute lg:inset-x-0 lg:bottom-0 lg:block lg:border-t lg:border-beton-3 lg:px-4 lg:py-3" />
+          <div className="absolute inset-x-0 bottom-0 border-t border-beton-3 px-4 py-3">
+            <UserBox />
+          </div>
         </Suspense>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-5 lg:px-8 lg:py-7">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-beton-3 bg-beton/95 px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur lg:hidden">
+        <Brand />
+      </header>
+      <main className="min-w-0 flex-1 px-4 pb-28 pt-5 lg:px-8 lg:py-7">
         <Suspense fallback={<Loading />}>{children}</Suspense>
       </main>
+      <Suspense fallback={null}>
+        <MobileTabBar
+          account={
+            <Suspense fallback={null}>
+              <UserBox />
+            </Suspense>
+          }
+        />
+      </Suspense>
     </div>
   );
 }
 
-async function UserBox({ className }: { className: string }) {
+function Brand() {
+  return (
+    <Link href="/lyrtechadmin" className="flex items-center gap-2">
+      <LogoSymbol className="h-8 w-auto text-encre" />
+      <span className="font-semibold">
+        Lyrtech <span className="font-normal text-encre-2">admin</span>
+      </span>
+    </Link>
+  );
+}
+
+async function UserBox() {
   const { session } = await requireAdmin();
   return (
-    <div className={className}>
+    <>
       <p className="truncate text-xs text-encre-2" title={session.email}>
         {session.email}
       </p>
@@ -49,6 +69,6 @@ async function UserBox({ className }: { className: string }) {
           Se déconnecter
         </button>
       </form>
-    </div>
+    </>
   );
 }
