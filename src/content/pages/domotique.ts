@@ -96,7 +96,7 @@ export const domotiquePages: ContentPage[] = [
               "Tableau électrique dimensionné pour les modules domotiques.",
               "Câble bus et câbles de puissance posés avec l'électricité, avant les enduits.",
               "Pose de l'appareillage et des modules après les finitions.",
-              "Programmation, essais pièce par pièce, prise en main de l'application.",
+              "Programmation, réglages et mise en service.",
             ],
           },
           "La domotique est câblée par la même équipe que l'électricité de la maison : les circuits sont pensés pour être pilotés dès le départ.",
@@ -125,7 +125,7 @@ export const domotiquePages: ContentPage[] = [
       },
       {
         q: "Peut-on faire évoluer l'installation plus tard ?",
-        a: "Oui. Une installation sur un standard ouvert s'enrichit de nouvelles fonctions sans tout reprendre, à condition de disposer du fichier de programmation.",
+        a: "Oui. Une installation sur un standard ouvert s'enrichit de nouvelles fonctions sans tout reprendre.",
       },
       {
         q: "Combien coûte la domotique d'une villa ?",
@@ -134,7 +134,7 @@ export const domotiquePages: ContentPage[] = [
     ],
     related: ["/domotique/knx", "/domotique/prix-domotique", "/domotique/gtb-batiments-tertiaires"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/domotique/gtb-batiments-tertiaires",
@@ -242,7 +242,7 @@ export const domotiquePages: ContentPage[] = [
               "Architecture, liste des points et choix des automates et de la supervision.",
               "Câblage du bus et des équipements, raccordement des compteurs.",
               "Programmation, vues de supervision, essais point par point.",
-              "Formation des exploitants et remise du dossier : liste des points, programmes, sauvegardes.",
+              "Mise en service avec les exploitants.",
             ],
           },
         ],
@@ -268,7 +268,7 @@ export const domotiquePages: ContentPage[] = [
     ],
     related: ["/domotique/knx", "/domotique/villa"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/domotique/knx",
@@ -286,12 +286,12 @@ export const domotiquePages: ContentPage[] = [
     },
     h1: "Domotique KNX : le standard ouvert du bâtiment",
     lead:
-      "KNX est un standard international de domotique et de gestion du bâtiment (ISO/CEI 14543-3) : les interrupteurs, capteurs et actionneurs de centaines de fabricants communiquent sur un même bus. Lyrtech conçoit et installe des projets KNX pour les villas et les bâtiments tertiaires, et remet le fichier de programmation au propriétaire.",
+      "KNX est un standard international de domotique et de gestion du bâtiment (ISO/CEI 14543-3) : les interrupteurs, capteurs et actionneurs de centaines de fabricants communiquent sur un même bus. Lyrtech conçoit et installe des projets KNX pour les villas et les bâtiments tertiaires.",
     essentials: [
       "Standard ouvert : des produits de nombreux fabricants sur un même bus",
       "Système décentralisé : pas de boîtier central dont tout dépend",
       "Bus filaire en très basse tension, posé avec l'électricité",
-      "Programmation avec le logiciel ETS ; le fichier du projet doit vous être remis",
+      "Programmation avec le logiciel ETS, sans toucher aux câbles",
     ],
     sections: [
       {
@@ -318,7 +318,7 @@ export const domotiquePages: ContentPage[] = [
               "interopérabilité : les produits certifiés KNX de fabricants différents fonctionnent ensemble ;",
               "pérennité : un standard ouvert, international, adopté depuis des décennies dans le bâtiment ;",
               "fiabilité : chaque participant a sa propre intelligence, la panne d'un module n'arrête pas le reste ;",
-              "indépendance : un autre intégrateur peut reprendre l'installation avec le fichier de projet ;",
+              "indépendance : un autre intégrateur KNX peut faire évoluer l'installation ;",
               "étendue : de la villa au bâtiment tertiaire, avec les mêmes principes.",
             ],
           },
@@ -351,10 +351,9 @@ export const domotiquePages: ContentPage[] = [
       },
       {
         id: "programmation",
-        title: "La programmation ETS et le fichier du projet",
+        title: "La programmation ETS",
         blocks: [
-          "Une installation KNX se programme avec ETS, le logiciel de l'association KNX. Le fichier du projet contient toute la logique de l'installation : participants, adresses, paramètres. Sans lui, modifier l'installation devient très difficile.",
-          { note: "Exigez la remise du fichier ETS de votre projet à la fin du chantier, avec la liste des adresses de groupe. C'est ce qui garantit votre indépendance vis-à-vis de l'intégrateur." },
+          "Une installation KNX se programme avec ETS, le logiciel de l'association KNX. La programmation définit les participants, leurs adresses et leurs paramètres : c'est elle qui permet de changer le rôle d'un bouton ou d'ajouter un scénario sans toucher aux câbles.",
         ],
       },
       {
@@ -379,13 +378,13 @@ export const domotiquePages: ContentPage[] = [
         a: "Oui en rénovation lourde, lorsque les circuits sont refaits. En rénovation légère, KNX RF ou d'autres solutions radio sont plus adaptés.",
       },
       {
-        q: "Que se passe-t-il si mon installateur n'est plus disponible ?",
-        a: "Avec le fichier ETS du projet, n'importe quel intégrateur KNX peut reprendre et faire évoluer l'installation. C'est pourquoi ce fichier doit vous être remis.",
+        q: "Comment se programme une installation KNX ?",
+        a: "Avec ETS, le logiciel de l'association KNX. La programmation relie les boutons et les capteurs aux actionneurs qu'ils commandent, et se modifie sans intervenir sur le câblage.",
       },
     ],
     related: ["/domotique/villa", "/domotique/gtb-batiments-tertiaires", "/domotique/prix-domotique"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/domotique/prix-domotique",
@@ -396,9 +395,9 @@ export const domotiquePages: ContentPage[] = [
     keyword: "domotique maroc prix",
     audience: "Particuliers",
     seo: {
-      title: "Domotique au Maroc : prix et budget, le guide",
+      title: "Prix de la domotique : ce qui fait varier le budget",
       description:
-        "Prix de la domotique au Maroc : ce qui fait varier le budget d'une maison connectée, filaire ou radio, niveaux d'équipement et questions pour comparer les devis.",
+        "Prix de la domotique au Maroc : ce qui fait varier le budget d'une maison connectée, filaire ou radio, niveaux d'équipement et comment obtenir un devis.",
     },
     h1: "Prix de la domotique : ce qui fait varier le budget d'une maison connectée",
     lead:
@@ -406,7 +405,7 @@ export const domotiquePages: ContentPage[] = [
     essentials: [
       "Le nombre de points pilotés est le premier facteur de prix",
       "Radio en rénovation légère, filaire en construction : deux budgets différents",
-      "La programmation et la documentation font partie du prix, et de la qualité",
+      "La programmation fait partie du prix, et de la qualité",
       "Comparer des devis à liste de fonctions identique",
     ],
     sections: [
@@ -464,8 +463,7 @@ export const domotiquePages: ContentPage[] = [
               "les commandes : nombre de boutons, d'écrans, application ;",
               "les intégrations comprises (alarme, caméras, visiophone, multiroom, énergie) ;",
               "la programmation des scénarios et les ajustements après la mise en service ;",
-              "la remise du fichier de programmation et de la documentation ;",
-              "la prise en main et les conditions d'évolution future.",
+              "les conditions d'évolution future.",
             ],
           },
         ],
@@ -474,7 +472,7 @@ export const domotiquePages: ContentPage[] = [
         id: "devis",
         title: "Obtenir un devis précis",
         blocks: [
-          "Le devis se construit à partir de la liste des fonctions souhaitées, pièce par pièce. Envoyez-nous les plans de la maison et ce que vous voulez piloter ; après une visite, vous recevez une proposition détaillée par fonction. Pour l'ensemble du métier, voir notre page [domotique et GTB](/metiers/domotique).",
+          "Le devis se construit à partir de la liste des fonctions souhaitées, pièce par pièce. Envoyez-nous les plans de la maison et ce que vous voulez piloter : nous vous proposons un devis adapté. Pour l'ensemble du métier, voir notre page [domotique et GTB](/metiers/domotique).",
         ],
       },
     ],
@@ -489,7 +487,7 @@ export const domotiquePages: ContentPage[] = [
       },
       {
         q: "La programmation est-elle comprise dans le prix ?",
-        a: "Elle doit l'être, avec les essais et la prise en main : c'est une part importante du travail. Vérifiez ce point dans toute offre, ainsi que la remise du fichier de programmation.",
+        a: "Elle doit l'être : c'est une part importante du travail. Vérifiez ce point dans toute offre.",
       },
       {
         q: "Quel est le poste le plus important dans le budget ?",
@@ -498,6 +496,6 @@ export const domotiquePages: ContentPage[] = [
     ],
     related: ["/domotique/villa", "/domotique/knx"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
 ];

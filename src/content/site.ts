@@ -35,7 +35,7 @@ export const company = {
 } as const;
 
 /** Date de la dernière révision éditoriale des pages sans date propre (accueil, à propos, contact) */
-export const SITE_UPDATED = "2026-12-13";
+export const SITE_UPDATED = "2026-12-14";
 
 export function whatsappLink(message = "Bonjour Lyrtech, je souhaite un devis pour mon projet.") {
   return `https://wa.me/${company.whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -70,8 +70,6 @@ export interface Metier {
   publics: { title: string; text: string }[];
   /** Approche technique : ce qui fait la qualité d'une installation de ce métier */
   approach: { title: string; intro: string; points: { title: string; text: string }[] };
-  /** Ce que le client reçoit à la fin du chantier */
-  deliverables: string[];
   faq: Faq[];
   seo: { title: string; description: string };
 }
@@ -83,16 +81,26 @@ export const metiers: Metier[] = withTypo<Metier[]>([
     color: "#F0B062",
     keyword: "société électricité industrielle",
     audience: "Promoteurs, industriels, bureaux d'études et entreprises générales",
-    title: "Courant fort : l'électricité de vos bâtiments, du TGBT au dernier départ.",
+    title: "Courant fort : l'électricité de vos bâtiments, du poste de transformation au dernier départ.",
     intro:
-      "Lyrtech réalise le lot électricité courant fort des bâtiments tertiaires, industriels et résidentiels collectifs : tableau général basse tension, distribution, éclairage, alimentation des équipements techniques et mise en conformité. Nous travaillons sur plans d'exécution, avec bilan de puissance, choix justifié des protections, essais avant mise sous tension et dossier des ouvrages exécutés à la réception.",
-    summary: "TGBT, distribution, électricité industrielle et tertiaire, mise en conformité.",
+      "Lyrtech réalise le lot électricité courant fort des bâtiments tertiaires, industriels et résidentiels collectifs, en moyenne et en basse tension : postes de transformation MT/BT, cellules et réseaux moyenne tension, tableau général basse tension, distribution, éclairage, alimentation des équipements techniques et mise en conformité. Une seule équipe, de l'étude à la mise en service.",
+    summary: "Postes MT/BT, moyenne tension, TGBT, distribution, électricité industrielle, conformité.",
     step: {
-      title: "L'énergie part du TGBT et alimente chaque étage.",
-      text: "Tableaux, distribution, éclairage et alimentation des équipements : le lot qui fait fonctionner tous les autres.",
-      items: ["TGBT et tableaux divisionnaires", "Distribution et chemins de câbles", "Électricité industrielle et tertiaire", "Mise en conformité"],
+      title: "L'énergie arrive en moyenne tension et alimente chaque étage.",
+      text: "Poste de transformation, tableaux, distribution et alimentation des équipements : le lot qui fait fonctionner tous les autres.",
+      items: ["Postes de transformation MT/BT", "TGBT et tableaux divisionnaires", "Électricité industrielle et tertiaire", "Mise en conformité"],
     },
     prestations: [
+      {
+        title: "Postes de transformation MT/BT",
+        text: "Postes de livraison et de transformation en cabine ou préfabriqués : cellules, transformateur, liaisons, mise à la terre et mise sous tension avec le distributeur.",
+        href: "/courant-fort/postes-de-transformation",
+      },
+      {
+        title: "Cellules et réseaux moyenne tension",
+        text: "Cellules MT d'arrivée, de protection et de comptage, câbles et boucles moyenne tension des grands sites, protections et sélectivité.",
+        href: "/courant-fort/moyenne-tension",
+      },
       {
         title: "TGBT et tableaux divisionnaires",
         text: "Conception, montage et raccordement du tableau général basse tension et des tableaux d'étage ou de zone, avec repérage complet des départs.",
@@ -126,15 +134,15 @@ export const metiers: Metier[] = withTypo<Metier[]>([
     publics: [
       {
         title: "Promoteurs et maîtres d'ouvrage",
-        text: "Un lot électricité tenu dans le planning du gros œuvre et des corps d'état secondaires, des réservations jusqu'à la réception, avec un seul interlocuteur pour le courant fort et le courant faible.",
+        text: "Un lot électricité coordonné avec le gros œuvre et les autres corps d'état, avec un seul interlocuteur pour le courant fort et le courant faible.",
       },
       {
         title: "Industriels et exploitants de sites",
-        text: "Des installations pensées pour la continuité de production : sélectivité des protections, départs dédiés aux machines, interventions planifiées en site occupé.",
+        text: "Des installations pensées pour la continuité de production, du poste de transformation aux machines : sélectivité des protections, départs dédiés, interventions planifiées en site occupé.",
       },
       {
         title: "Bureaux d'études et architectes",
-        text: "Une exécution fidèle aux pièces écrites et aux plans, des questions techniques posées tôt, et des plans d'exécution soumis au visa avant les travaux.",
+        text: "Une exécution fidèle aux pièces écrites et aux plans, et des questions techniques posées tôt, avant les travaux.",
       },
       {
         title: "Entreprises générales",
@@ -144,15 +152,15 @@ export const metiers: Metier[] = withTypo<Metier[]>([
     approach: {
       title: "Ce qui fait une installation courant fort fiable",
       intro:
-        "Une installation électrique de bâtiment se juge rarement le jour de la réception : elle se juge à la première extension, au premier défaut, au premier contrôle. Ces points sont traités dès l'exécution.",
+        "Une installation électrique de bâtiment se juge rarement le jour de la mise en service : elle se juge à la première extension, au premier défaut, au premier contrôle.",
       points: [
         {
           title: "Bilan de puissance",
-          text: "Puissances installées, coefficients d'utilisation et de simultanéité, réserve pour les extensions : la base du choix de l'arrivée, du TGBT et des sections.",
+          text: "Une puissance estimée avec une réserve pour les extensions : elle oriente le raccordement, le transformateur, le TGBT et les câbles.",
         },
         {
           title: "Court-circuit et sélectivité",
-          text: "Courants de court-circuit calculés à chaque niveau, pouvoirs de coupure adaptés, et sélectivité entre protections pour qu'un défaut ne coupe que le départ concerné.",
+          text: "Courants de court-circuit calculés à chaque niveau, pouvoirs de coupure adaptés, et sélectivité entre les protections moyenne et basse tension pour qu'un défaut ne coupe que le départ concerné.",
         },
         {
           title: "Sections et chutes de tension",
@@ -160,32 +168,18 @@ export const metiers: Metier[] = withTypo<Metier[]>([
         },
         {
           title: "Protection des personnes",
-          text: "Schéma des liaisons à la terre respecté, prise de terre et liaisons équipotentielles mesurées, dispositifs différentiels adaptés à chaque usage.",
-        },
-        {
-          title: "Repérage et documentation",
-          text: "Chaque départ repéré au tableau et sur le câble, schémas mis à jour en fin de chantier : une installation que n'importe quel électricien peut reprendre.",
-        },
-        {
-          title: "Essais avant mise sous tension",
-          text: "Continuité des conducteurs de protection, résistance d'isolement, mesure de la prise de terre, déclenchement des différentiels : chaque essai est consigné.",
+          text: "Schéma des liaisons à la terre respecté, prise de terre et liaisons équipotentielles soignées, dispositifs différentiels adaptés à chaque usage.",
         },
       ],
     },
-    deliverables: [
-      "Plans d'exécution et synoptique de distribution soumis au visa",
-      "Schémas électriques des tableaux, mis à jour selon l'exécution",
-      "Procès-verbaux d'essais et de mesures",
-      "Dossier des ouvrages exécutés remis à la réception",
-    ],
     faq: [
       {
-        q: "Pouvez-vous chiffrer un lot électricité à partir d'un dossier de consultation ?",
-        a: "Oui. Transmettez-nous le CPS ou le CCTP, le bordereau des prix (BPDE ou DPGF) et les plans. Nous vérifions la cohérence des quantités et des pièces écrites, nous posons nos questions techniques avant la remise de l'offre et nous chiffrons poste par poste.",
+        q: "Réalisez-vous la moyenne tension et les postes de transformation ?",
+        a: "Oui. Lyrtech réalise les postes de transformation MT/BT, les cellules et les réseaux moyenne tension des sites raccordés au réseau de distribution, puis tout ce qui se trouve en aval : TGBT, distribution et équipements. Voir nos pages [postes de transformation](/courant-fort/postes-de-transformation) et [cellules et réseaux moyenne tension](/courant-fort/moyenne-tension).",
       },
       {
-        q: "Réalisez-vous les plans d'exécution ?",
-        a: "Oui. À partir du dossier du bureau d'études, nous établissons les plans d'exécution, le synoptique de distribution et les schémas de tableaux, puis nous les soumettons au visa avant de lancer la fabrication et les travaux.",
+        q: "Pouvez-vous chiffrer un lot électricité à partir d'un dossier de consultation ?",
+        a: "Oui. Transmettez-nous le CPS ou le CCTP, le bordereau des prix (BPDE ou DPGF) et les plans. Nous étudions le dossier et revenons vers vous avec notre offre.",
       },
       {
         q: "Intervenez-vous sur un site en activité ?",
@@ -199,15 +193,11 @@ export const metiers: Metier[] = withTypo<Metier[]>([
         q: "Un TGBT ancien doit-il être remplacé ?",
         a: "Pas systématiquement. Un diagnostic dit si le tableau peut être conservé et complété, ou s'il faut le remplacer : état des appareillages, pouvoir de coupure face au courant de court-circuit actuel, place disponible, échauffements. Voir notre page sur la [mise en conformité électrique](/courant-fort/mise-en-conformite).",
       },
-      {
-        q: "Que contient le dossier remis à la réception ?",
-        a: "Les plans et schémas conformes à l'exécution, les procès-verbaux d'essais, la liste des équipements installés avec leurs documentations, et le repérage des circuits. C'est la base de toute maintenance et de toute extension future.",
-      },
     ],
     seo: {
       title: "Société d'électricité industrielle et tertiaire",
       description:
-        "Lot électricité courant fort pour promoteurs, industriels et bureaux d'études : TGBT, distribution, éclairage, mise en conformité. Partout au Maroc.",
+        "Lot électricité courant fort pour promoteurs, industriels et bureaux d'études : postes MT/BT, moyenne tension, TGBT, distribution, conformité. Partout au Maroc.",
     },
   },
   {
@@ -248,7 +238,7 @@ export const metiers: Metier[] = withTypo<Metier[]>([
       },
       {
         title: "Câblage informatique",
-        text: "Câblage structuré cuivre et fibre, baies de brassage, repérage et recette de chaque lien.",
+        text: "Câblage structuré cuivre et fibre, baies de brassage et repérage.",
         href: "/courant-faible/cablage-informatique",
       },
       {
@@ -301,17 +291,11 @@ export const metiers: Metier[] = withTypo<Metier[]>([
           text: "Vidéosurveillance en entreprise ou en copropriété : déclaration à la CNDP, affichage et durée de conservation sont prévus dès l'étude. Voir notre [guide CNDP de la vidéosurveillance](/guides/camera-surveillance-cndp).",
         },
         {
-          title: "Recette",
-          text: "Chaque lien testé, chaque caméra vérifiée de jour et de nuit, chaque badge essayé : la recette se fait avec vous, sur place.",
+          title: "Mise en service",
+          text: "Les équipements sont réglés et mis en service avec vous, sur place.",
         },
       ],
     },
-    deliverables: [
-      "Plan d'implantation des équipements et repérage de la baie",
-      "Rapport de recette des liaisons et des équipements",
-      "Comptes administrateur et utilisateurs remis de façon sécurisée",
-      "Prise en main des applications avec les utilisateurs",
-    ],
     faq: [
       {
         q: "Que regroupe le courant faible dans un bâtiment ?",
@@ -413,20 +397,10 @@ export const metiers: Metier[] = withTypo<Metier[]>([
         },
         {
           title: "Réglage sur place",
-          text: "Niveaux, égalisation et délais réglés dans la pièce, avec les portes fermées et le mobilier en place, puis vérifiés à l'écoute.",
-        },
-        {
-          title: "Prise en main",
-          text: "La mise en service se termine par une démonstration avec les personnes qui utiliseront l'installation au quotidien.",
+          text: "Le son est réglé dans la pièce elle-même, dans ses conditions réelles d'utilisation.",
         },
       ],
     },
-    deliverables: [
-      "Synoptique du système et repérage des liaisons",
-      "Réglages sauvegardés des processeurs et des amplificateurs",
-      "Notice d'utilisation simple pour les utilisateurs",
-      "Prise en main sur place",
-    ],
     faq: [
       {
         q: "Une salle de réunion peut-elle fonctionner avec Teams, Zoom et Meet ?",
@@ -446,7 +420,7 @@ export const metiers: Metier[] = withTypo<Metier[]>([
       },
       {
         q: "Formez-vous les utilisateurs ?",
-        a: "Oui. La mise en service se termine par une prise en main avec les personnes qui utiliseront l'installation, et une notice simple reste dans la salle.",
+        a: "Oui. La mise en service se fait avec les personnes qui utiliseront l'installation.",
       },
     ],
     seo: {
@@ -537,12 +511,6 @@ export const metiers: Metier[] = withTypo<Metier[]>([
         },
       ],
     },
-    deliverables: [
-      "Note de dimensionnement : puissance, production estimée, part autoconsommée",
-      "Plan de calepinage et schéma électrique de la centrale",
-      "Procès-verbal de mise en service et réglages de l'onduleur",
-      "Accès à l'application de suivi de la production",
-    ],
     faq: [
       {
         q: "Comment dimensionnez-vous une installation solaire ?",
@@ -558,7 +526,7 @@ export const metiers: Metier[] = withTypo<Metier[]>([
       },
       {
         q: "Combien coûte une installation solaire ?",
-        a: "Le prix dépend de la puissance, du stockage, de la toiture et des équipements choisis. Notre [guide des prix d'installation solaire](/solaire/prix-installation-panneaux-solaires) détaille ce qui fait varier le budget et cite des fourchettes publiées dans la presse marocaine.",
+        a: "Le prix dépend de la puissance, du stockage, de la toiture et des équipements choisis. Notre [guide du prix d'une installation solaire](/solaire/prix-installation-panneaux-solaires) détaille ce qui fait varier le budget ; le prix de votre projet est établi sur devis.",
       },
       {
         q: "La production solaire peut-elle être pilotée avec la domotique ?",
@@ -648,18 +616,8 @@ export const metiers: Metier[] = withTypo<Metier[]>([
           title: "Tableau et câblage anticipés",
           text: "Un tableau dimensionné pour les modules, des câbles bus et des boîtes prévus au bon endroit dès le gros œuvre.",
         },
-        {
-          title: "Documentation et sauvegarde",
-          text: "Plan des adresses, liste des fonctions et fichier de programmation remis à la fin du chantier.",
-        },
       ],
     },
-    deliverables: [
-      "Liste des fonctions et des scénarios validée avant programmation",
-      "Schémas du tableau et plan d'implantation des commandes",
-      "Sauvegarde de la programmation remise au propriétaire",
-      "Prise en main de l'application et des commandes",
-    ],
     faq: [
       {
         q: "La domotique impose-t-elle de refaire l'électricité ?",
@@ -708,11 +666,9 @@ export function getMetier(slug: string) {
 }
 
 export const methode = withTypo([
-  { title: "Visite et relevé", text: "Nous venons sur place, écoutons votre besoin, relevons l'existant et les contraintes du chantier." },
-  { title: "Étude et devis", text: "Dimensionnement, choix du matériel, plans et devis détaillé poste par poste, avant tout engagement." },
-  { title: "Exécution", text: "Pose, câblage et raccordement par nos équipes, coordonnés avec les autres corps d'état selon le planning convenu." },
-  { title: "Essais et mise en service", text: "Mesures, essais, réglages, puis prise en main de l'installation avec vous." },
-  { title: "Dossier et suivi", text: "Plans, schémas et documentations remis à la livraison ; nous restons joignables pour l'entretien et les évolutions." },
+  { title: "Étude", text: "Nous écoutons votre besoin, voyons le bâtiment et vous proposons une solution adaptée." },
+  { title: "Installation", text: "Nos équipes installent et raccordent, en coordination avec les autres corps d'état." },
+  { title: "Mise en service", text: "L'installation est réglée et mise en service avec vous." },
 ]);
 
 export type BuildingKind = "villa" | "immeuble" | "tertiaire" | "industrie" | "commerce";
@@ -750,9 +706,9 @@ export const projects: Project[] = [];
 
 export const engagements = withTypo([
   { title: "Un seul interlocuteur", text: "La même équipe étudie, installe et met en service l'électricité, les réseaux, l'audiovisuel, le solaire et la domotique." },
-  { title: "Un devis détaillé avant travaux", text: "Matériel, dimensionnement, quantités et planning sont écrits poste par poste avant tout engagement." },
-  { title: "Des essais consignés", text: "Chaque installation est mesurée, testée et réglée, puis prise en main en votre présence." },
-  { title: "Un dossier à la livraison", text: "Plans, schémas et documentations vous sont remis pour l'entretien et les évolutions futures." },
+  { title: "Cinq métiers coordonnés", text: "Énergie, réseaux, son et image, solaire et domotique sont pensés ensemble dès l'étude." },
+  { title: "De l'étude à la mise en service", text: "Le projet est suivi par la même équipe, du premier échange à la mise en service." },
+  { title: "Partout au Maroc", text: "Nous intervenons sur les chantiers de bâtiments professionnels et de villas dans tout le pays." },
 ]);
 
 export const nav: { href: string; label: string }[] = [

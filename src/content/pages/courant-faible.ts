@@ -111,17 +111,9 @@ export const courantFaiblePages: ContentPage[] = [
       },
       {
         id: "deroulement",
-        title: "Déroulement d'une installation",
+        title: "De l'étude à la mise en service",
         blocks: [
-          {
-            ol: [
-              "Visite : relevé des zones à couvrir, des distances, de l'éclairage de nuit et des passages de câbles possibles.",
-              "Étude : plan d'implantation, objectif de chaque caméra, choix du matériel et de l'enregistrement, devis détaillé.",
-              "Pose : câblage, fixation des caméras, installation de la baie et de l'onduleur.",
-              "Réglage : cadrages, détection, enregistrement, comptes utilisateurs, accès à distance.",
-              "Recette avec vous, de jour et de nuit, puis prise en main de l'application.",
-            ],
-          },
+          "Une installation de vidéosurveillance commence par une visite des lieux, se poursuit par la pose et le réglage des caméras, et se termine par une mise en service avec vous, y compris l'accès sur votre téléphone.",
         ],
       },
     ],
@@ -155,7 +147,7 @@ export const courantFaiblePages: ContentPage[] = [
       "/courant-faible/cablage-informatique",
     ],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-faible/prix-camera-surveillance",
@@ -166,9 +158,9 @@ export const courantFaiblePages: ContentPage[] = [
     keyword: "pack caméra de surveillance maroc prix",
     audience: "Particuliers et professionnels",
     seo: {
-      title: "Prix caméra de surveillance au Maroc : le guide",
+      title: "Prix d'une caméra de surveillance : les facteurs",
       description:
-        "Pack ou installation sur mesure : ce qui fait varier le prix d'un système de caméras de surveillance au Maroc, poste par poste, et comment comparer les devis.",
+        "Pack ou installation sur mesure : ce qui fait varier le prix d'un système de caméras de surveillance au Maroc, et comment comparer les devis.",
     },
     h1: "Prix d'une installation de caméras de surveillance : ce qui fait varier le budget",
     lead:
@@ -237,7 +229,7 @@ export const courantFaiblePages: ContentPage[] = [
               "le câblage inclus : longueurs, passages, fourniture des goulottes ou des fourreaux ;",
               "la présence d'un onduleur ;",
               "la configuration de l'accès à distance et la création des comptes ;",
-              "la recette, la prise en main et la remise des identifiants administrateur.",
+              "la mise en service et l'accès à l'application.",
             ],
           },
         ],
@@ -246,7 +238,7 @@ export const courantFaiblePages: ContentPage[] = [
         id: "devis",
         title: "Obtenir un devis précis",
         blocks: [
-          "Un devis fiable suit une visite : les distances, les passages de câbles et l'éclairage de nuit ne se devinent pas sur une photo. Indiquez-nous les zones à surveiller et ce que vous voulez pouvoir voir ; nous vous remettons un devis détaillé poste par poste. Le système peut ensuite être complété par une [alarme anti-intrusion](/courant-faible/alarme).",
+          "Un devis fiable suit une visite : les distances, les passages de câbles et l'éclairage de nuit ne se devinent pas sur une photo. Indiquez-nous les zones à surveiller et ce que vous voulez pouvoir voir : nous vous proposons un devis adapté. Le système peut ensuite être complété par une [alarme anti-intrusion](/courant-faible/alarme).",
         ],
       },
     ],
@@ -270,7 +262,7 @@ export const courantFaiblePages: ContentPage[] = [
     ],
     related: ["/courant-faible/installation-camera-surveillance", "/guides/camera-surveillance-cndp", "/courant-faible/alarme"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-faible/interphone-visiophone",
@@ -377,7 +369,7 @@ export const courantFaiblePages: ContentPage[] = [
               "le type de verrouillage à commander (gâche, ventouse, portail motorisé).",
             ],
           },
-          "Nous chiffrons après une visite, poste par poste, pour que le devis corresponde à l'installation réelle.",
+          "Le devis est établi après une visite, pour correspondre à l'installation réelle.",
         ],
       },
     ],
@@ -401,7 +393,7 @@ export const courantFaiblePages: ContentPage[] = [
     ],
     related: ["/courant-faible/controle-d-acces", "/courant-faible/installation-camera-surveillance", "/courant-faible/cablage-informatique"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-faible/controle-d-acces",
@@ -519,23 +511,23 @@ export const courantFaiblePages: ContentPage[] = [
     cocon: "courant-faible",
     kind: "prestation",
     name: "Câblage informatique et Wi-Fi",
-    summary: "Câblage structuré cuivre et fibre, baies de brassage, recette des liens et Wi-Fi professionnel.",
+    summary: "Câblage structuré cuivre et fibre, baies de brassage, tests des liens et Wi-Fi professionnel.",
     keyword: "câblage réseau",
     audience: "Entreprises, promoteurs et bâtiments tertiaires",
     serviceType: "Câblage informatique structuré et réseau Wi-Fi",
     seo: {
       title: "Câblage réseau informatique et Wi-Fi d'entreprise",
       description:
-        "Câblage réseau informatique structuré catégorie 6 et 6A, fibre optique, baies de brassage, recette au testeur et Wi-Fi professionnel. Partout au Maroc.",
+        "Câblage réseau informatique structuré catégorie 6 et 6A, fibre optique, baies de brassage, repérage et Wi-Fi professionnel. Partout au Maroc.",
     },
     h1: "Câblage réseau informatique et Wi-Fi",
     lead:
-      "Le câblage informatique structuré relie chaque prise réseau, caméra, borne Wi-Fi et équipement à une baie de brassage, selon une topologie en étoile normalisée. Lyrtech pose, raccorde, repère et teste chaque lien : en catégorie 6A, une liaison cuivre transporte jusqu'à 10 Gbit/s sur 100 mètres.",
+      "Le câblage informatique structuré relie chaque prise réseau, caméra, borne Wi-Fi et équipement à une baie de brassage, selon une topologie en étoile normalisée. Lyrtech pose, raccorde et repère le câblage : en catégorie 6A, une liaison cuivre transporte jusqu'à 10 Gbit/s sur 100 mètres.",
     essentials: [
       "Topologie en étoile : chaque prise a son câble jusqu'à la baie",
       "Cuivre catégorie 6 ou 6A pour les postes, fibre optique entre les baies",
       "Repérage identique sur la prise, le panneau de brassage et le plan",
-      "Recette de chaque lien au testeur et rapport remis à la réception",
+      "Wi-Fi par bornes câblées pour une couverture continue",
     ],
     sections: [
       {
@@ -588,9 +580,9 @@ export const courantFaiblePages: ContentPage[] = [
       },
       {
         id: "recette",
-        title: "Recette et certification des liens",
+        title: "Tester les liens",
         blocks: [
-          "Un lien qui « marche » à l'installation peut ne pas tenir le débit prévu. Chaque liaison est donc mesurée au testeur de certification : schéma de câblage, longueur, affaiblissement, diaphonie. Le rapport de recette, lien par lien, est remis avec les plans à la réception.",
+          "Un lien qui « marche » à l'installation peut ne pas tenir le débit prévu. C'est pourquoi les liaisons se testent à l'aide d'un testeur de câblage, qui mesure notamment la longueur, l'affaiblissement et la diaphonie.",
         ],
       },
       {
@@ -628,10 +620,6 @@ export const courantFaiblePages: ContentPage[] = [
         a: "Cela dépend des usages : ordinateur, téléphone IP, imprimante, écran de salle. Nous le définissons avec vous lors de l'étude, en gardant une réserve pour les réaménagements.",
       },
       {
-        q: "Fournissez-vous un rapport de tests ?",
-        a: "Oui. Chaque lien est mesuré au testeur de certification et le rapport est remis avec les plans de repérage.",
-      },
-      {
         q: "Pouvez-vous reprendre un câblage existant désorganisé ?",
         a: "Oui. Nous identifions les liens, testons ceux qui peuvent être conservés, remettons la baie en ordre et refaisons le repérage.",
       },
@@ -642,7 +630,7 @@ export const courantFaiblePages: ContentPage[] = [
     ],
     related: ["/courant-faible/installation-camera-surveillance", "/courant-faible/controle-d-acces", "/courant-faible/interphone-visiophone"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-faible/alarme",

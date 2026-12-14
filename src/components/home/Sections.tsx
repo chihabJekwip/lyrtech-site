@@ -17,7 +17,7 @@ export function EngagementsSection() {
     <section aria-labelledby="engagements-titre" data-stage="right" className="stage-block">
       <div className="container-site">
         <div className="lg:max-w-[56%]">
-          <SectionHead id="engagements-titre" title="Ce à quoi nous nous engageons." className="deck-head" />
+          <SectionHead id="engagements-titre" title="Pourquoi Lyrtech." className="deck-head" />
           <ul className="deck mt-14 grid gap-4 sm:grid-cols-2">
             {engagements.map((e) => (
               <li key={e.title} className="plate lit p-7">
@@ -73,7 +73,7 @@ export function MethodeSection() {
             className="deck-head"
             id="methode-titre"
             title="De la visite à la mise en service."
-            intro="Les mêmes interlocuteurs du relevé à la réception, des essais consignés et un dossier complet à la livraison."
+            intro="Un seul interlocuteur, de l'étude à la mise en service."
           />
           <ol className="wire deck mt-14">
             {methode.map((s, i) => (
@@ -123,9 +123,9 @@ export function PublicsSection() {
   const groups = [
     {
       title: "Maîtres d'ouvrage, bureaux d'études et entreprises",
-      text: "Lots électricité et courant faible de bâtiments tertiaires, industriels et résidentiels collectifs : exécution sur plans, coordination avec les autres corps d'état, essais et dossier des ouvrages exécutés.",
+      text: "Lots électricité et courant faible de bâtiments tertiaires, industriels et résidentiels collectifs : de l'étude à la mise en service, en coordination avec les autres corps d'état.",
       links: [
-        { href: "/metiers/courant-fort", label: "Courant fort : TGBT, distribution, électricité industrielle" },
+        { href: "/metiers/courant-fort", label: "Courant fort : postes MT/BT, TGBT, électricité industrielle" },
         { href: "/metiers/courant-faible", label: "Courant faible : câblage, vidéosurveillance, contrôle d'accès" },
         { href: "/domotique/gtb-batiments-tertiaires", label: "GTB des bâtiments tertiaires" },
       ],

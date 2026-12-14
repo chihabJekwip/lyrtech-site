@@ -86,7 +86,7 @@ export const audiovisuelPages: ContentPage[] = [
         id: "reglage",
         title: "Le réglage sur place",
         blocks: [
-          "Un système bien câblé mais mal réglé sonne mal. Après l'installation, nous réglons chaque zone dans les conditions réelles : niveaux, égalisation pour compenser l'acoustique, délais lorsque des enceintes sont éloignées les unes des autres, limitation pour protéger les haut-parleurs. Les réglages sont sauvegardés et verrouillés, et le personnel ne garde accès qu'aux commandes utiles.",
+          "Un système bien câblé mais mal réglé sonne mal. Le réglage se fait sur place, zone par zone, dans les conditions réelles : niveaux, égalisation pour compenser l'acoustique, délais lorsque des enceintes sont éloignées les unes des autres. Le personnel ne garde accès qu'aux commandes utiles.",
         ],
       },
       {
@@ -117,7 +117,7 @@ export const audiovisuelPages: ContentPage[] = [
     ],
     related: ["/audiovisuel/salle-de-reunion", "/audiovisuel/home-cinema"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/audiovisuel/salle-de-reunion",
@@ -210,7 +210,7 @@ export const audiovisuelPages: ContentPage[] = [
               "partage d'écran sans fil pour les invités ;",
               "tablette ou bouton de démarrage ;",
               "panneau de réservation à l'entrée de la salle, relié au calendrier ;",
-              "prise en main avec les utilisateurs et notice laissée dans la salle.",
+              "mise en service avec les utilisateurs.",
             ],
           },
         ],
@@ -231,12 +231,12 @@ export const audiovisuelPages: ContentPage[] = [
       },
       {
         q: "Combien de temps faut-il pour lancer une réunion ?",
-        a: "L'objectif est un démarrage en un geste : un appui sur la tablette ou le branchement d'un câble. C'est ce que nous vérifions lors de la prise en main avec vos équipes.",
+        a: "L'objectif est un démarrage en un geste : un appui sur la tablette ou le branchement d'un câble. C'est ce que nous vérifions à la mise en service avec vos équipes.",
       },
     ],
     related: ["/audiovisuel/sonorisation", "/audiovisuel/home-cinema"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/audiovisuel/home-cinema",
@@ -285,7 +285,7 @@ export const audiovisuelPages: ContentPage[] = [
         title: "Le son multicanal",
         blocks: [
           "La notation des configurations indique le nombre d'enceintes : 5.1 signifie cinq enceintes autour de l'auditeur et un caisson de basses ; 7.1 en ajoute deux à l'arrière. Les formats immersifs comme le Dolby Atmos ajoutent des enceintes en hauteur : une configuration 7.1.4 compte quatre enceintes de plafond.",
-          "Les enceintes sont placées selon des angles précis par rapport à la place principale. Un ampli-tuner ou un processeur audio-vidéo décode les formats et pilote l'ensemble ; il est réglé à la fin de l'installation par une mesure au micro dans la pièce.",
+          "Les enceintes sont placées selon des angles précis par rapport à la place principale. Un ampli-tuner ou un processeur audio-vidéo décode les formats et pilote l'ensemble ; il se règle dans la pièce, à l'aide d'une mesure au micro.",
         ],
       },
       {
@@ -320,8 +320,7 @@ export const audiovisuelPages: ContentPage[] = [
               "Plan de câblage : enceintes, caisson, projecteur, sources, réseau, alimentation.",
               "Passage des câbles et des fourreaux avant les plafonds et les enduits.",
               "Pose des enceintes, de l'écran et des équipements après les finitions.",
-              "Réglage, mesure acoustique et programmation de la télécommande.",
-              "Prise en main avec toute la famille.",
+              "Réglage et mise en service.",
             ],
           },
         ],
@@ -347,6 +346,6 @@ export const audiovisuelPages: ContentPage[] = [
     ],
     related: ["/audiovisuel/sonorisation", "/audiovisuel/salle-de-reunion", "/domotique/villa"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
 ];

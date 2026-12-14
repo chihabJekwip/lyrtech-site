@@ -251,45 +251,35 @@ export const solairePages: ContentPage[] = [
     cocon: "solaire",
     kind: "guide-prix",
     name: "Prix d'une installation solaire",
-    summary: "Fourchettes publiées par la presse marocaine, postes d'un devis et règles de l'autoproduction en 2026.",
+    summary: "Ce qui fait varier le prix d'une installation photovoltaïque, le poids de la batterie et le cadre de l'autoproduction.",
     keyword: "panneau solaire maroc prix",
     audience: "Particuliers et professionnels",
     seo: {
-      title: "Panneau solaire au Maroc : prix d'installation 2026",
+      title: "Prix d'une installation solaire : ce qui le fait varier",
       description:
-        "Prix d'une installation de panneaux solaires au Maroc en 2026 : fourchettes publiées, postes d'un devis, batterie, règles de l'autoproduction et rentabilité.",
+        "Panneaux solaires au Maroc : ce qui fait varier le prix d'une installation photovoltaïque (puissance, onduleur, batterie, toiture) et comment obtenir un devis.",
     },
-    h1: "Prix d'une installation de panneaux solaires au Maroc en 2026",
+    h1: "Prix d'une installation de panneaux solaires : ce qui fait varier le budget",
     lead:
-      "D'après des professionnels du secteur cités par TelQuel en juillet 2026, une installation solaire résidentielle de qualité coûte environ 45 000 à 180 000 DH selon la puissance installée, et une installation professionnelle de 100 kWc environ 450 000 DH hors batteries, soit de l'ordre de 4 500 DH par kWc. Ces fourchettes donnent un ordre de grandeur ; le prix d'un projet dépend de sa puissance, du stockage, de la toiture et des équipements retenus.",
+      "Le prix d'une installation solaire dépend d'abord de sa puissance, puis du type d'onduleur, de la présence d'une batterie, de la toiture et de l'état de l'installation électrique existante. Ce guide détaille chacun de ces facteurs pour vous aider à préparer votre projet ; le prix de votre installation est établi sur devis, après étude de votre consommation et de votre toiture.",
     essentials: [
-      "Résidentiel : environ 45 000 à 180 000 DH selon la puissance (TelQuel, juillet 2026)",
-      "Professionnel : environ 4 500 DH par kWc hors batteries pour 100 kWc (même source)",
-      "La batterie, la structure et la mise à niveau du tableau font varier le budget",
-      "Injection sur le réseau plafonnée à 20 % de la production annuelle",
+      "La puissance installée est le premier facteur de prix",
+      "La batterie est un poste à part, à ajouter seulement si elle est utile",
+      "La toiture, la structure et le tableau électrique font varier le budget",
+      "Une installation bien dimensionnée est plus rentable qu'une installation plus grande",
     ],
     sections: [
       {
-        id: "fourchettes",
-        title: "Les fourchettes de prix publiées",
+        id: "puissance",
+        title: "La puissance, premier facteur de prix",
         blocks: [
-          {
-            table: {
-              caption: "Ordres de grandeur publiés dans la presse marocaine (TelQuel, 2 juillet 2026)",
-              head: ["Type d'installation", "Montant indicatif cité", "Précision"],
-              rows: [
-                ["Installation résidentielle de qualité", "Environ 45 000 à 180 000 DH", "Selon la puissance installée"],
-                ["Installation professionnelle de 100 kWc", "Environ 450 000 DH", "Hors batteries, soit environ 4 500 DH par kWc"],
-                ["Retour sur investissement", "Cinq à huit ans", "Sur la seule économie de facture"],
-              ],
-            },
-          },
-          { note: "Ces montants sont des ordres de grandeur du marché rapportés par la presse ; ils ne constituent pas un devis. Seule une étude de votre consommation et de votre toiture permet de chiffrer un projet." },
+          "Une installation photovoltaïque se compare en kilowatts-crête (kWc). Plus la puissance est élevée, plus il faut de panneaux, de structure et de câbles, et plus l'onduleur est puissant. Le prix par kWc baisse en général quand la puissance augmente, car certains postes (étude, raccordement, onduleur) ne sont pas proportionnels.",
+          "La bonne puissance n'est pas la plus grande que le toit permet, mais celle qui correspond à votre consommation de journée. Les règles du dimensionnement sont expliquées sur notre page [panneaux photovoltaïques](/solaire/panneaux-photovoltaiques).",
         ],
       },
       {
         id: "postes",
-        title: "Les postes d'un devis solaire",
+        title: "Ce qui compose le prix d'une installation",
         blocks: [
           {
             table: {
@@ -300,7 +290,7 @@ export const solairePages: ContentPage[] = [
                 ["Onduleur", "Réseau, hybride ou autonome ; monophasé ou triphasé ; puissance ; micro-onduleurs ou optimiseurs en cas d'ombrage"],
                 ["Batterie", "Capacité en kWh, technologie, puissance de secours souhaitée"],
                 ["Structure", "Toiture terrasse, inclinée, bac acier, ombrière ou sol ; exposition au vent"],
-                ["Électricité", "Protections côté continu et alternatif, câbles, distance entre toit et tableau, tableau secouru"],
+                ["Électricité", "Protections côté continu et alternatif, câbles, distance entre le toit et le tableau, tableau secouru"],
                 ["Mise à niveau du tableau", "État de l'installation existante, place disponible, protections à ajouter"],
                 ["Pose", "Accès à la toiture, hauteur, moyens de levage"],
                 ["Suivi", "Application de supervision, compteur de production ou de consommation"],
@@ -314,23 +304,37 @@ export const solairePages: ContentPage[] = [
         id: "batterie",
         title: "Le poids de la batterie",
         blocks: [
-          "Les fourchettes professionnelles citées s'entendent hors batteries. Le stockage ajoute un poste important, proportionnel à la capacité choisie. Avant de l'ajouter, posez-vous deux questions : consommez-vous beaucoup après le coucher du soleil ? Les coupures de courant vous gênent-elles ? Si la réponse est non, une installation sans batterie, dimensionnée sur la consommation de journée, est en général la plus rentable.",
+          "Le stockage est un poste important, proportionnel à la capacité choisie. Avant de l'ajouter, posez-vous deux questions : consommez-vous beaucoup après le coucher du soleil ? Les coupures de courant vous gênent-elles ? Si la réponse est non, une installation sans batterie, dimensionnée sur la consommation de journée, est en général la plus rentable. Une batterie peut aussi être ajoutée plus tard si l'onduleur choisi le permet.",
+        ],
+      },
+      {
+        id: "toiture",
+        title: "Toiture, structure et installation existante",
+        blocks: [
+          {
+            list: [
+              "une toiture terrasse demande des structures inclinées, lestées ou fixées, et une attention particulière à l'étanchéité ;",
+              "une toiture difficile d'accès ou haute peut exiger des moyens de levage ;",
+              "une grande distance entre le toit et le tableau électrique allonge les câbles ;",
+              "un tableau électrique ancien ou saturé peut devoir être mis à niveau pour accueillir la centrale ;",
+              "des ombrages peuvent justifier des optimiseurs ou des micro-onduleurs.",
+            ],
+          },
         ],
       },
       {
         id: "reglementation",
-        title: "Ce que change la réglementation en 2026",
+        title: "Le cadre de l'autoproduction en 2026",
         blocks: [
-          "La loi 82-21 relative à l'autoproduction d'électricité, promulguée en février 2023, est devenue applicable avec la publication de son décret d'application (n° 2-25-100) au Bulletin officiel en mars 2026 et les décisions de l'Autorité nationale de régulation de l'électricité (ANRE) publiées entre janvier et février 2026. Selon la presse économique :",
+          "La loi 82-21 relative à l'autoproduction d'électricité, promulguée en février 2023, est devenue applicable avec la publication de son décret d'application (n° 2-25-100) au Bulletin officiel en mars 2026 et les décisions de l'Autorité nationale de régulation de l'électricité (ANRE) publiées au début de 2026. Selon la presse économique :",
           {
             list: [
               "l'électricité injectée sur le réseau est plafonnée à 20 % de la production annuelle ;",
-              "le rachat de l'excédent est fixé à 0,21 DH par kWh en heures de pointe et 0,18 DH par kWh en heures creuses ;",
-              "aucun frais n'est exigé pour les installations de moins de 11 kW, qui relèvent d'une déclaration ou d'une convention de raccordement avec le distributeur ;",
+              "les installations de moins de 11 kW relèvent d'une déclaration ou d'une convention de raccordement avec le distributeur, sans frais ;",
               "au-delà de 11 kW et jusqu'à 5 MW, une convention de raccordement avec le gestionnaire de réseau est requise.",
             ],
           },
-          "En juillet 2026, TelQuel indiquait que le tarif de rachat pour les clients raccordés en basse tension, c'est-à-dire la plupart des villas, restait à fixer par l'ANRE. Vérifiez les conditions en vigueur auprès de votre distributeur au moment du projet.",
+          "Le plafond d'injection est une raison de plus de dimensionner l'installation sur la consommation. Vérifiez les conditions en vigueur auprès de votre distributeur au moment du projet.",
         ],
       },
       {
@@ -345,41 +349,37 @@ export const solairePages: ContentPage[] = [
               "le prix du kWh que vous n'achetez plus au réseau, selon votre tarif.",
             ],
           },
-          "L'économie annuelle est le produit de l'énergie autoconsommée par le prix du kWh évité, auquel s'ajoute la valorisation éventuelle de l'excédent injecté. Le délai de retour s'obtient en divisant le coût de l'installation par cette économie. C'est pourquoi une installation bien dimensionnée, dont presque toute la production est consommée, est plus rentable qu'une installation plus grande.",
+          "L'économie annuelle est le produit de l'énergie autoconsommée par le prix du kWh évité. Le délai de retour s'obtient en divisant le coût de l'installation par cette économie. C'est pourquoi une installation bien dimensionnée, dont presque toute la production est consommée, est plus rentable qu'une installation plus grande.",
         ],
       },
       {
         id: "devis",
-        title: "Obtenir une étude chiffrée",
+        title: "Obtenir un devis",
         blocks: [
-          "Pour chiffrer votre projet, nous avons besoin de vos factures d'électricité sur une année, de photos ou d'un plan de la toiture et de vos projets (climatisation, piscine, véhicule électrique, extension). Après une visite, vous recevez une note de dimensionnement et un devis détaillé poste par poste. Pour aller plus loin sur l'ensemble du métier, voir notre page [solaire photovoltaïque](/metiers/solaire).",
+          "Pour établir un devis, nous avons besoin de vos factures d'électricité sur une année, de photos ou d'un plan de la toiture et de vos projets (climatisation, piscine, véhicule électrique, extension). Pour l'ensemble du métier, voir notre page [solaire photovoltaïque](/metiers/solaire).",
         ],
       },
     ],
     faq: [
       {
         q: "Combien coûte une installation solaire pour une villa au Maroc ?",
-        a: "Des professionnels cités par TelQuel en juillet 2026 situent une installation résidentielle de qualité entre environ 45 000 et 180 000 DH selon la puissance. Le prix de votre projet dépend de votre consommation, du stockage et de la toiture.",
+        a: "Le prix dépend surtout de la puissance installée, du type d'onduleur, de la batterie éventuelle et de la toiture. Il est établi sur devis, après étude de votre consommation et de votre toit.",
       },
       {
-        q: "Quel est le prix par kWc ?",
-        a: "Pour une installation professionnelle de 100 kWc, le même article cite environ 4 500 DH par kWc hors batteries. Le prix par kWc est en général plus élevé sur les petites installations.",
+        q: "Le prix par kWc est-il le même pour toutes les installations ?",
+        a: "Non. Il baisse en général quand la puissance augmente, car l'étude, le raccordement et une partie de l'électricité ne sont pas proportionnels à la puissance.",
       },
       {
         q: "En combien de temps une installation est-elle rentabilisée ?",
-        a: "Les professionnels cités par TelQuel avancent cinq à huit ans sur la seule économie de facture. Le délai réel dépend surtout de la part de la production que vous consommez.",
+        a: "Cela dépend surtout de la part de la production que vous consommez et de votre tarif d'électricité. Une installation dimensionnée sur la consommation de journée se rentabilise plus vite.",
       },
       {
-        q: "Faut-il payer pour raccorder une petite installation ?",
-        a: "Selon la presse économique, aucun frais n'est exigé pour les installations de moins de 11 kW, qui relèvent d'une déclaration ou d'une convention de raccordement avec le distributeur.",
-      },
-      {
-        q: "La batterie est-elle comprise dans ces prix ?",
-        a: "La fourchette professionnelle citée s'entend hors batteries. Le stockage est un poste à part, proportionnel à la capacité choisie.",
+        q: "La batterie fait-elle beaucoup varier le prix ?",
+        a: "Oui : c'est un poste à part, proportionnel à la capacité. Elle n'est utile que si vous consommez beaucoup le soir ou si les coupures vous gênent.",
       },
     ],
     related: ["/solaire/panneaux-photovoltaiques", "/solaire/onduleur-et-batterie"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
 ];

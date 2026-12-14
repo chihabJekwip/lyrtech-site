@@ -1,7 +1,256 @@
 import type { ContentPage } from "../types.ts";
 
-/** Cocon courant fort : public B2B (promoteurs, industriels, tertiaire, bureaux d'études, entreprises générales) */
+/** Cocon courant fort, moyenne et basse tension : public B2B (promoteurs, industriels, tertiaire, bureaux d'études, entreprises générales) */
 export const courantFortPages: ContentPage[] = [
+  {
+    path: "/courant-fort/postes-de-transformation",
+    cocon: "courant-fort",
+    kind: "prestation",
+    name: "Postes de transformation MT/BT",
+    summary: "Postes de livraison et de transformation MT/BT : cellules, transformateur, liaisons, mise à la terre et mise sous tension.",
+    keyword: "poste de transformation électrique",
+    audience: "Industriels, promoteurs, maîtres d'ouvrage et bureaux d'études",
+    serviceType: "Réalisation de postes de transformation MT/BT",
+    seo: {
+      title: "Poste de transformation électrique MT/BT",
+      description:
+        "Réalisation de postes de transformation MT/BT au Maroc : poste de livraison, cellules moyenne tension, transformateur, raccordement au TGBT et mise sous tension.",
+    },
+    h1: "Poste de transformation électrique MT/BT",
+    lead:
+      "Un poste de transformation abaisse la moyenne tension du réseau de distribution, en général 22 kV au Maroc, à la basse tension utilisée par le bâtiment. Lyrtech réalise les postes MT/BT des sites industriels, tertiaires et résidentiels collectifs : cellules moyenne tension, transformateur, liaisons, mise à la terre et raccordement au TGBT, jusqu'à la mise sous tension avec le distributeur.",
+    essentials: [
+      "Un site passe en moyenne tension quand sa puissance dépasse ce que le réseau basse tension peut lui fournir",
+      "Le poste comprend les cellules MT, le transformateur, les liaisons, la terre et le départ vers le TGBT",
+      "Le projet est soumis au distributeur de la région, qui raccorde et met sous tension",
+      "Exploitation et maintenance réservées à du personnel habilité",
+    ],
+    sections: [
+      {
+        id: "quand",
+        title: "Quand un site a-t-il besoin d'un poste de transformation ?",
+        blocks: [
+          "Un logement ou un petit local est alimenté directement en basse tension par le réseau public. Au-delà d'une certaine puissance, fixée par le gestionnaire du réseau, le site est raccordé en moyenne tension et doit disposer de son propre poste pour abaisser la tension. C'est le cas de la plupart des usines, des entrepôts, des immeubles de bureaux, des hôtels, des établissements de santé et de nombreux ensembles résidentiels.",
+          "Le besoin se déduit de la puissance dont le projet aura besoin, extensions comprises. Cette puissance fixe aussi celle du transformateur et le calibre du [TGBT](/courant-fort/tgbt-distribution) qu'il alimente.",
+        ],
+      },
+      {
+        id: "types",
+        title: "Poste de livraison, poste de transformation, poste préfabriqué",
+        blocks: [
+          {
+            defs: [
+              { term: "Poste de livraison", text: "Point de raccordement du site au réseau moyenne tension public. Il contient les cellules d'arrivée, la protection générale et, selon le contrat, le comptage en moyenne tension." },
+              { term: "Poste de transformation", text: "Il abaisse la moyenne tension en basse tension. Sur un petit site, il est réuni avec le poste de livraison dans un même local ; sur un grand site, plusieurs postes de transformation sont alimentés par un réseau moyenne tension interne." },
+              { term: "Poste maçonné", text: "Local construit dans ou à côté du bâtiment, aménagé selon les prescriptions du distributeur : accès, ventilation, fosse de rétention, cheminement des câbles." },
+              { term: "Poste préfabriqué", text: "Enveloppe livrée assemblée, en béton ou en métal, posée sur une fouille préparée. Les postes préfabriqués relèvent de la norme CEI 62271-202." },
+            ],
+          },
+          "Le choix dépend de la place disponible, des exigences du distributeur, de l'accès pour ses équipes et des contraintes du site (inondabilité, voisinage, esthétique).",
+        ],
+      },
+      {
+        id: "composition",
+        title: "Ce que contient un poste MT/BT",
+        blocks: [
+          {
+            list: [
+              "les cellules moyenne tension : arrivée et départ du réseau, protection du transformateur par disjoncteur avec relais ou par combiné interrupteur-fusibles, comptage le cas échéant (voir notre page [cellules et réseaux moyenne tension](/courant-fort/moyenne-tension)) ;",
+              "le transformateur, immergé dans l'huile ou de type sec enrobé, dimensionné en kVA selon la puissance nécessaire au site ;",
+              "les liaisons : câbles moyenne tension avec leurs extrémités entre cellules et transformateur, liaison basse tension entre transformateur et TGBT ;",
+              "la mise à la terre : terre des masses du poste, terre du neutre basse tension selon le régime retenu, liaisons équipotentielles ;",
+              "les équipements de sécurité et d'exploitation : verrouillages entre appareils, éclairage, schéma et consignes affichés, matériel de manœuvre et de protection individuelle ;",
+              "la ventilation du local et, pour un transformateur à huile, un bac ou une fosse de rétention.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "transformateur",
+        title: "Choisir le transformateur",
+        blocks: [
+          {
+            table: {
+              caption: "Transformateur immergé ou sec",
+              head: ["Critère", "Immergé dans l'huile", "Sec enrobé"],
+              rows: [
+                ["Installation", "Extérieur, poste dédié, local avec rétention d'huile", "Intérieur de bâtiment, proximité des locaux occupés"],
+                ["Entretien", "Surveillance et analyse périodique de l'huile", "Dépoussiérage et contrôle des connexions"],
+                ["Risque incendie", "Liquide combustible : rétention et éloignement à prévoir", "Pas de liquide, comportement au feu meilleur"],
+              ],
+            },
+          },
+          "La puissance se choisit dans les valeurs normalisées des transformateurs de distribution, avec une réserve pour les extensions. Les pertes à vide et en charge, la tension de court-circuit et le couplage sont vérifiés avec le bureau d'études : ils conditionnent les courants de court-circuit en aval et donc le choix des appareils du [TGBT](/guides/tgbt). Les transformateurs de puissance relèvent de la série de normes CEI 60076.",
+        ],
+      },
+      {
+        id: "raccordement",
+        title: "Le raccordement au réseau de distribution",
+        blocks: [
+          "Au Maroc, la loi 83-21 a confié la distribution d'eau et d'électricité à des sociétés régionales multiservices (SRM), mises en place région par région depuis fin 2024 : elles remplacent les régies et les gestionnaires délégués et reprennent l'activité de distribution de l'ONEE, qui exploite le réseau de transport en haute et très haute tension. Le distributeur de la région fixe les conditions du raccordement en moyenne tension : point de raccordement, type de poste de livraison, équipements imposés, comptage, pièces du dossier.",
+          "Dans les grandes lignes, le projet est présenté au distributeur, qui communique ses conditions techniques ; le poste est ensuite réalisé selon ses prescriptions, puis le distributeur raccorde le site et le met sous tension.",
+          { note: "Les prescriptions techniques varient d'un distributeur à l'autre : elles sont demandées et appliquées dès l'étude, avant de commander les équipements." },
+        ],
+      },
+      {
+        id: "exploitation",
+        title: "Exploitation, maintenance et mise à niveau",
+        blocks: [
+          "Un poste de transformation ne s'exploite pas comme un tableau basse tension : les manœuvres en moyenne tension sont réservées à du personnel habilité, avec consignation et matériel de sécurité adaptés. La maintenance périodique comprend en général l'inspection du local, le contrôle des connexions, la thermographie infrarouge, l'essai des protections et, pour un transformateur à huile, l'analyse de l'huile.",
+          "Un poste ancien peut devenir insuffisant à la suite d'une extension, ou présenter des écarts relevés lors d'un contrôle. Le diagnostic et la remise à niveau suivent la démarche de notre page [mise en conformité électrique](/courant-fort/mise-en-conformite). Pour situer le poste dans l'ensemble du lot électricité, voir notre [guide CFO/CFA](/guides/cfo-cfa).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "À partir de quelle puissance faut-il un poste de transformation ?",
+        a: "Le seuil est fixé par le distributeur de la région selon le réseau disponible. Estimer tôt la puissance du projet permet de savoir si le site sera raccordé en basse tension ou en moyenne tension.",
+      },
+      {
+        q: "Quelle est la tension du réseau moyenne tension au Maroc ?",
+        a: "La distribution en moyenne tension se fait en général en 22 kV. La tension exacte du point de raccordement est communiquée par le distributeur avec ses conditions techniques.",
+      },
+      {
+        q: "Qui raccorde le poste au réseau public ?",
+        a: "Le distributeur de la région. Le poste est réalisé selon ses prescriptions, puis le distributeur raccorde le site et le met sous tension.",
+      },
+      {
+        q: "Transformateur à huile ou transformateur sec ?",
+        a: "Le transformateur à huile convient aux postes dédiés et à l'extérieur, avec une rétention d'huile. Le transformateur sec enrobé s'installe plus facilement à l'intérieur d'un bâtiment, près des locaux occupés.",
+      },
+      {
+        q: "Peut-on augmenter la puissance d'un poste existant ?",
+        a: "Oui, après étude : puissance disponible au raccordement, capacité des cellules et des câbles, place dans le local, ventilation. Selon le cas, on remplace le transformateur, on en ajoute un, ou on crée un nouveau poste.",
+      },
+    ],
+    related: ["/courant-fort/moyenne-tension", "/courant-fort/tgbt-distribution", "/guides/tgbt", "/courant-fort/mise-en-conformite"],
+    published: "2026-12-14",
+    updated: "2026-12-14",
+  },
+  {
+    path: "/courant-fort/moyenne-tension",
+    cocon: "courant-fort",
+    kind: "prestation",
+    name: "Cellules et réseaux moyenne tension",
+    summary: "Cellules MT d'arrivée, de protection et de comptage, câbles et boucles moyenne tension, protections et sélectivité.",
+    keyword: "cellule moyenne tension",
+    audience: "Industriels, grands sites tertiaires, bureaux d'études et entreprises générales",
+    serviceType: "Travaux de moyenne tension : cellules et réseaux MT",
+    seo: {
+      title: "Cellules et réseaux moyenne tension (MT)",
+      description:
+        "Travaux de moyenne tension au Maroc : cellules MT d'arrivée, de protection et de comptage, câbles et boucles MT des grands sites, protections et sélectivité.",
+    },
+    h1: "Cellules et réseaux moyenne tension",
+    lead:
+      "La moyenne tension (HTA) couvre les tensions de 1 à 50 kV ; au Maroc, les réseaux de distribution fonctionnent en général en 22 kV. Lyrtech réalise les installations moyenne tension des sites raccordés à ces réseaux : tableaux de cellules MT, câbles et boucles internes qui desservent plusieurs postes de transformation, protections et mise en service.",
+    essentials: [
+      "Cellules MT : arrivée, départ, protection, comptage, assemblées en tableau",
+      "Réseau interne en antenne ou en boucle pour desservir plusieurs postes",
+      "Protections réglées pour la sélectivité avec le réseau public et la basse tension",
+      "Appareillage relevant de la série de normes CEI 62271",
+    ],
+    sections: [
+      {
+        id: "definition",
+        title: "La moyenne tension dans un bâtiment",
+        blocks: [
+          "Dans la classification des tensions alternatives, la moyenne tension, appelée HTA, va de 1 000 V à 50 000 V. Elle se situe entre la basse tension des installations intérieures et la haute tension du réseau de transport (60 kV et plus au Maroc, exploité par l'ONEE). Les domaines de tension sont détaillés dans notre [guide CFO/CFA](/guides/cfo-cfa).",
+          "Un site raccordé en moyenne tension dispose d'installations qui lui appartiennent entre le point de livraison et les transformateurs : c'est ce périmètre que traite cette page. L'abaissement en basse tension est décrit sur notre page [postes de transformation](/courant-fort/postes-de-transformation).",
+        ],
+      },
+      {
+        id: "cellules",
+        title: "Les cellules moyenne tension",
+        blocks: [
+          "Une cellule est une unité d'appareillage sous enveloppe métallique, qui assure une fonction. Les cellules sont assemblées côte à côte en tableau, selon le schéma du poste. L'appareillage sous enveloppe métallique relève de la norme CEI 62271-200.",
+          {
+            table: {
+              caption: "Fonctions courantes des cellules MT",
+              head: ["Cellule", "Rôle"],
+              rows: [
+                ["Arrivée et départ", "Interrupteur qui raccorde le tableau au réseau ou à la boucle, avec sectionneur de mise à la terre"],
+                ["Protection par disjoncteur", "Disjoncteur commandé par un relais de protection, pour les transformateurs de forte puissance ou les départs vers d'autres postes"],
+                ["Protection par interrupteur-fusibles", "Combiné interrupteur et fusibles, solution courante pour protéger un transformateur de puissance modérée"],
+                ["Comptage", "Transformateurs de courant et de tension pour le comptage en moyenne tension"],
+                ["Remontée de barres et couplage", "Liaison entre deux parties de tableau, ou entre deux sources"],
+              ],
+            },
+          },
+          "Le choix porte aussi sur la technologie d'isolation et de coupure (dans l'air, sous gaz ou sous vide), l'indice de service, la tenue à l'arc interne et l'encombrement disponible dans le local.",
+        ],
+      },
+      {
+        id: "architecture",
+        title: "Réseaux MT internes : antenne ou boucle",
+        blocks: [
+          "Sur un grand site (usine, zone logistique, campus, ensemble immobilier), un seul poste de livraison alimente plusieurs postes de transformation répartis au plus près des consommations. Le réseau moyenne tension qui les relie peut être organisé de deux façons :",
+          {
+            table: {
+              caption: "Architectures de réseau MT interne",
+              head: ["Architecture", "Principe", "Conséquence"],
+              rows: [
+                ["Antenne", "Chaque poste est alimenté par un câble unique depuis le poste de livraison", "Simple et économique, mais un défaut sur le câble prive le poste d'alimentation"],
+                ["Boucle", "Les postes sont reliés en anneau ; chaque poste peut être alimenté par l'un ou l'autre côté", "Un tronçon en défaut est isolé et l'alimentation est rétablie par l'autre côté"],
+              ],
+            },
+          },
+          "Distribuer en moyenne tension sur un grand site réduit les sections de câbles et les chutes de tension par rapport à une distribution en basse tension depuis un poste unique. Les tableaux basse tension de chaque poste alimentent ensuite la distribution décrite sur notre page [TGBT et distribution](/courant-fort/tgbt-distribution).",
+        ],
+      },
+      {
+        id: "cables",
+        title: "Câbles, extrémités et jonctions",
+        blocks: [
+          {
+            list: [
+              "câbles à isolant synthétique, choisis pour la tension du réseau, le courant de court-circuit et le mode de pose (enterré, en caniveau, sur chemin de câbles) ;",
+              "tracé et profondeur des tranchées, grillage avertisseur, fourreaux aux traversées de voirie, chambres de tirage ;",
+              "extrémités et jonctions réalisées selon les instructions du fabricant, dans un environnement propre et sec ;",
+              "repérage des câbles le long du tracé.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "protections",
+        title: "Protections et sélectivité",
+        blocks: [
+          "Les relais de protection des cellules à disjoncteur détectent surintensités et défauts à la terre. Leurs réglages sont coordonnés à la fois avec la protection du réseau public, communiquée par le distributeur, et avec les protections basse tension en aval. L'objectif est le même qu'en basse tension : un défaut ne doit couper que la partie concernée de l'installation.",
+          "Les courants de court-circuit calculés à chaque niveau fixent le pouvoir de coupure des appareils et la tenue des jeux de barres, en moyenne comme en basse tension. Ces notions sont expliquées côté basse tension dans notre [guide du TGBT](/guides/tgbt).",
+        ],
+      },
+      {
+        id: "execution",
+        title: "Réalisation et mise en service",
+        blocks: [
+          "Les travaux de moyenne tension se préparent avec le distributeur, dont les conditions techniques s'imposent, et avec le bureau d'études du projet. Le génie civil des locaux et des tranchées se coordonne avec le gros œuvre, et la mise sous tension se fait avec le distributeur.",
+          "Sur une installation existante, l'ajout d'un poste ou d'une cellule se prépare avec des coupures planifiées, comme pour nos travaux de [mise en conformité](/courant-fort/mise-en-conformite).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: "Qu'est-ce qu'une cellule moyenne tension ?",
+        a: "Une unité d'appareillage sous enveloppe métallique qui remplit une fonction : arrivée, départ, protection d'un transformateur, comptage. Les cellules s'assemblent en tableau selon le schéma du poste.",
+      },
+      {
+        q: "Quelle différence entre moyenne tension et HTA ?",
+        a: "Aucune : HTA est le nom normalisé du domaine de tension de 1 à 50 kV, couramment appelé moyenne tension.",
+      },
+      {
+        q: "Faut-il une boucle moyenne tension sur un grand site ?",
+        a: "Ce n'est pas obligatoire, mais une boucle permet de rétablir l'alimentation d'un poste par l'autre côté en cas de défaut sur un câble. Le choix se fait avec le maître d'ouvrage, selon l'exigence de continuité de service.",
+      },
+      {
+        q: "Qui règle les protections moyenne tension ?",
+        a: "Les réglages sont définis à partir des données du distributeur et du bureau d'études, puis appliqués avant la mise sous tension.",
+      },
+    ],
+    related: ["/courant-fort/postes-de-transformation", "/courant-fort/electricite-industrielle-tertiaire", "/guides/cfo-cfa", "/courant-fort/tgbt-distribution"],
+    published: "2026-12-14",
+    updated: "2026-12-14",
+  },
   {
     path: "/courant-fort/tgbt-distribution",
     cocon: "courant-fort",
@@ -14,36 +263,36 @@ export const courantFortPages: ContentPage[] = [
     seo: {
       title: "TGBT électrique et distribution basse tension",
       description:
-        "Réalisation de TGBT, tableaux divisionnaires et distribution électrique basse tension : dimensionnement, sélectivité, montage, essais. Partout au Maroc.",
+        "Réalisation de TGBT, tableaux divisionnaires et distribution électrique basse tension : dimensionnement, sélectivité, montage, raccordement. Partout au Maroc.",
     },
     h1: "TGBT électrique et distribution basse tension",
     lead:
-      "Le TGBT reçoit l'énergie à l'entrée du bâtiment et la répartit vers chaque tableau d'étage, de zone ou de machine. Lyrtech dimensionne, monte, raccorde et essaie le TGBT et la distribution qui en part, des colonnes montantes jusqu'aux tableaux divisionnaires.",
+      "Le TGBT reçoit l'énergie à l'entrée du bâtiment et la répartit vers chaque tableau d'étage, de zone ou de machine. Lyrtech dimensionne, monte et raccorde le TGBT et la distribution qui en part, des colonnes montantes jusqu'aux tableaux divisionnaires.",
     essentials: [
-      "Dimensionnement à partir du bilan de puissance, des courants de court-circuit et de la sélectivité recherchée",
+      "Dimensionnement selon la puissance, les courants de court-circuit et la sélectivité recherchée",
       "Tableaux conçus avec une réserve de place et de puissance pour les extensions",
       "Distribution par câbles ou canalisations préfabriquées, sur chemins de câbles repérés",
-      "Essais et procès-verbaux avant mise sous tension, schémas mis à jour à la réception",
+      "Interventions planifiées sur les sites en activité",
     ],
     sections: [
       {
         id: "role",
         title: "Le rôle du TGBT dans l'installation",
         blocks: [
-          "Le tableau général basse tension est le point de départ de toute l'installation intérieure. Il reçoit l'alimentation du distributeur ou du transformateur du site, protège la liaison qui le précède et distribue l'énergie vers les tableaux divisionnaires, les équipements techniques et les départs directs.",
+          "Le tableau général basse tension est le point de départ de toute l'installation intérieure. Il reçoit l'alimentation du distributeur ou du [poste de transformation](/courant-fort/postes-de-transformation) du site, protège la liaison qui le précède et distribue l'énergie vers les tableaux divisionnaires, les équipements techniques et les départs directs.",
           "Un TGBT bien conçu se reconnaît à trois choses : un défaut sur un départ ne coupe pas tout le bâtiment, chaque départ est identifiable sans ouvrir les gaines, et il reste de la place pour l'extension que personne n'avait prévue. Pour les notions de base (composition, formes, normes), consultez notre [guide complet du TGBT](/guides/tgbt).",
         ],
       },
       {
         id: "dimensionnement",
-        title: "Dimensionnement : ce que nous calculons avant de commander",
+        title: "Les règles de dimensionnement d'un TGBT",
         blocks: [
-          "Le choix des appareils d'un TGBT découle de quelques calculs qui conditionnent la sécurité et la continuité de service. Nous les menons à partir des pièces du bureau d'études, ou nous les établissons lorsque le dossier ne les contient pas.",
+          "Le choix des appareils d'un TGBT découle de quelques notions qui conditionnent la sécurité et la continuité de service.",
           {
             defs: [
               {
-                term: "Bilan de puissance",
-                text: "Puissances installées par départ, coefficients d'utilisation et de simultanéité, puissance appelée et réserve : il fixe le calibre de l'arrivée, du jeu de barres et des départs principaux.",
+                term: "Puissance",
+                text: "La puissance appelée par le bâtiment, avec une réserve pour les extensions, fixe le calibre de l'arrivée, du jeu de barres et des départs principaux.",
               },
               {
                 term: "Courants de court-circuit",
@@ -106,18 +355,8 @@ export const courantFortPages: ContentPage[] = [
       },
       {
         id: "execution",
-        title: "Exécution, essais et réception",
+        title: "Travaux en site occupé",
         blocks: [
-          {
-            ol: [
-              "Analyse du dossier et des plans, questions techniques au bureau d'études.",
-              "Plans d'exécution, schémas des tableaux et synoptique soumis au visa.",
-              "Montage des tableaux, pose des supports et tirage des câbles.",
-              "Raccordements, serrages au couple et repérage des départs.",
-              "Essais hors tension puis sous tension : continuité, isolement, prise de terre, fonctionnement des protections différentielles et des inverseurs.",
-              "Réception, procès-verbaux et dossier des ouvrages exécutés.",
-            ],
-          },
           "Sur un site en activité, le raccordement d'un nouveau TGBT ou le basculement des départs se prépare circuit par circuit, sur des créneaux de coupure convenus avec l'exploitant. Les mêmes principes s'appliquent à nos travaux d'[électricité industrielle et tertiaire](/courant-fort/electricite-industrielle-tertiaire).",
         ],
       },
@@ -136,7 +375,7 @@ export const courantFortPages: ContentPage[] = [
       },
       {
         q: "Pouvez-vous réaliser le TGBT à partir des plans de notre bureau d'études ?",
-        a: "Oui. Nous établissons les schémas et les plans d'exécution à partir du dossier du bureau d'études, nous signalons les incohérences éventuelles et nous soumettons nos documents au visa avant fabrication.",
+        a: "Oui. Nous travaillons à partir du dossier du bureau d'études et lui posons nos questions techniques avant les travaux.",
       },
       {
         q: "Peut-on intégrer un groupe électrogène ?",
@@ -151,9 +390,9 @@ export const courantFortPages: ContentPage[] = [
         a: "Le nouveau tableau est monté et essayé hors tension, puis les départs sont basculés un par un sur des créneaux convenus. Les coupures sont annoncées, courtes et limitées aux zones concernées.",
       },
     ],
-    related: ["/guides/tgbt", "/courant-fort/electricite-industrielle-tertiaire", "/courant-fort/mise-en-conformite", "/guides/cfo-cfa"],
+    related: ["/guides/tgbt", "/courant-fort/postes-de-transformation", "/courant-fort/electricite-industrielle-tertiaire", "/courant-fort/mise-en-conformite", "/guides/cfo-cfa"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-fort/electricite-industrielle-tertiaire",
@@ -210,7 +449,7 @@ export const courantFortPages: ContentPage[] = [
               "mise à la terre des structures et liaisons équipotentielles des masses métalliques.",
             ],
           },
-          "En amont, la qualité de la distribution dépend du TGBT et des tableaux principaux : nous les traitons sur notre page [TGBT et distribution](/courant-fort/tgbt-distribution).",
+          "En amont, la qualité de la distribution dépend du TGBT et des tableaux principaux, traités sur notre page [TGBT et distribution](/courant-fort/tgbt-distribution), et, pour les sites raccordés en moyenne tension, du [poste de transformation](/courant-fort/postes-de-transformation) et du [réseau MT interne](/courant-fort/moyenne-tension) qui alimentent les ateliers.",
         ],
       },
       {
@@ -236,13 +475,6 @@ export const courantFortPages: ContentPage[] = [
           },
         ],
       },
-      {
-        id: "documents",
-        title: "Documents et réception",
-        blocks: [
-          "Chaque chantier se termine par des essais consignés et un dossier des ouvrages exécutés : plans de distribution, schémas des tableaux, procès-verbaux de mesures et documentations des équipements. Sur une installation existante qui présente des écarts, la remise à niveau suit la démarche décrite sur notre page [mise en conformité](/courant-fort/mise-en-conformite).",
-        ],
-      },
     ],
     faq: [
       {
@@ -251,7 +483,7 @@ export const courantFortPages: ContentPage[] = [
       },
       {
         q: "Travaillez-vous sur plans de bureau d'études ?",
-        a: "Oui. Nous exécutons à partir des pièces écrites et des plans, nous établissons les plans d'exécution et nous les soumettons au visa. Lorsqu'il n'y a pas de bureau d'études, nous établissons nous-mêmes le dimensionnement.",
+        a: "Oui. Nous travaillons à partir des pièces écrites et des plans. Lorsqu'il n'y a pas de bureau d'études, nous étudions le projet avec vous.",
       },
       {
         q: "Pouvez-vous alimenter une nouvelle machine dans un atelier existant ?",
@@ -266,9 +498,9 @@ export const courantFortPages: ContentPage[] = [
         a: "En préparant les coupures : nouveaux circuits posés et essayés avant le basculement, coupures courtes sur des créneaux validés, alimentations provisoires pour les équipements critiques.",
       },
     ],
-    related: ["/courant-fort/tgbt-distribution", "/courant-fort/mise-en-conformite", "/guides/cfo-cfa", "/guides/tgbt"],
+    related: ["/courant-fort/tgbt-distribution", "/courant-fort/moyenne-tension", "/courant-fort/mise-en-conformite", "/guides/cfo-cfa", "/guides/tgbt"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/courant-fort/mise-en-conformite",
@@ -291,7 +523,7 @@ export const courantFortPages: ContentPage[] = [
       "Diagnostic sur place : tableaux, protections, terre, câbles, repérage",
       "Traitement des observations d'un rapport de bureau de contrôle",
       "Priorité aux risques pour les personnes, puis à la continuité de service",
-      "Mesures et procès-verbaux après travaux, schémas remis à jour",
+      "Travaux découpés par tableau et par circuit pour limiter les coupures",
     ],
     sections: [
       {
@@ -323,7 +555,7 @@ export const courantFortPages: ContentPage[] = [
               { term: "Documentation", text: "Existence et exactitude des schémas, cohérence entre le tableau et le terrain." },
             ],
           },
-          "Lorsqu'il est utile, un relevé par thermographie infrarouge des tableaux en charge permet de localiser les connexions qui chauffent avant qu'elles ne cèdent.",
+          "Lorsqu'il est utile, un relevé par thermographie infrarouge des tableaux en charge permet de localiser les connexions qui chauffent avant qu'elles ne cèdent. Sur un site raccordé en moyenne tension, le diagnostic s'étend au [poste de transformation](/courant-fort/postes-de-transformation) : état des cellules, du transformateur, des liaisons et de la mise à la terre.",
         ],
       },
       {
@@ -362,13 +594,6 @@ export const courantFortPages: ContentPage[] = [
           "Lorsque le tableau principal doit être remplacé, nous le traitons comme un nouveau TGBT : voir notre page [TGBT et distribution](/courant-fort/tgbt-distribution). Les notions utiles pour comprendre un tableau sont dans notre [guide du TGBT](/guides/tgbt).",
         ],
       },
-      {
-        id: "apres",
-        title: "Après les travaux",
-        blocks: [
-          "Les mesures sont refaites après intervention et consignées : isolement, continuité, prise de terre, déclenchement des différentiels. Vous disposez de procès-verbaux et de schémas à jour à présenter lors de la vérification suivante.",
-        ],
-      },
     ],
     faq: [
       {
@@ -377,7 +602,7 @@ export const courantFortPages: ContentPage[] = [
       },
       {
         q: "Pouvez-vous lever les observations d'un rapport de contrôle ?",
-        a: "Oui. Transmettez-nous le rapport : nous vérifions chaque observation sur place, nous proposons la solution correspondante et nous remettons, après travaux, les éléments qui permettent de justifier la levée.",
+        a: "Oui. Transmettez-nous le rapport : nous vérifions les observations sur place et proposons les travaux correspondants.",
       },
       {
         q: "Les travaux imposent-ils de couper tout le bâtiment ?",
@@ -388,9 +613,9 @@ export const courantFortPages: ContentPage[] = [
         a: "Pas forcément. Une extension, un changement d'usage ou le vieillissement des matériels peuvent la rendre inadaptée. Une vérification périodique permet de le savoir avant l'incident.",
       },
     ],
-    related: ["/courant-fort/tgbt-distribution", "/courant-fort/electricite-industrielle-tertiaire", "/guides/tgbt"],
+    related: ["/courant-fort/tgbt-distribution", "/courant-fort/postes-de-transformation", "/courant-fort/electricite-industrielle-tertiaire", "/guides/tgbt"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/guides/cfo-cfa",
@@ -403,7 +628,7 @@ export const courantFortPages: ContentPage[] = [
     seo: {
       title: "CFO CFA : courants forts et faibles, le guide",
       description:
-        "CFO et CFA : définitions, ce que contient chaque lot, domaines de tension, interfaces entre lots, pièces du marché et réception. Guide pour maîtres d'ouvrage.",
+        "CFO et CFA : définitions, ce que contient chaque lot, domaines de tension, interfaces entre lots et pièces du marché. Guide pour maîtres d'ouvrage.",
     },
     h1: "CFO et CFA : comprendre les lots courants forts et courants faibles",
     lead:
@@ -424,7 +649,7 @@ export const courantFortPages: ContentPage[] = [
             defs: [
               {
                 term: "Courants forts (CFO)",
-                text: "Installations qui transportent de l'énergie pour faire fonctionner des récepteurs : éclairage, prises, moteurs, climatisation. Elles fonctionnent en basse tension (230 V et 400 V dans les bâtiments) et, en amont des grands sites, en moyenne tension.",
+                text: "Installations qui transportent de l'énergie pour faire fonctionner des récepteurs : éclairage, prises, moteurs, climatisation. Elles fonctionnent en basse tension (230/400 V ou 220/380 V selon les réseaux) et, en amont des sites raccordés au réseau de distribution, en moyenne tension, en général 22 kV au Maroc.",
               },
               {
                 term: "Courants faibles (CFA)",
@@ -447,7 +672,7 @@ export const courantFortPages: ContentPage[] = [
               rows: [
                 ["Très basse tension (TBT)", "Jusqu'à 50 V", "Réseaux courant faible, alimentation des caméras par PoE, bus domotiques, sécurité"],
                 ["Basse tension (BT)", "De 50 V à 1 000 V", "TGBT, distribution, éclairage, prises, moteurs (230 / 400 V)"],
-                ["Haute tension A (HTA, dite moyenne tension)", "De 1 000 V à 50 000 V", "Arrivée des grands sites, cellules et postes de transformation"],
+                ["Haute tension A (HTA, dite moyenne tension)", "De 1 000 V à 50 000 V", "Réseau de distribution, en général 22 kV au Maroc ; [cellules MT](/courant-fort/moyenne-tension) et [postes de transformation](/courant-fort/postes-de-transformation)"],
               ],
             },
           },
@@ -460,7 +685,8 @@ export const courantFortPages: ContentPage[] = [
           { h3: "Lot courants forts (CFO)" },
           {
             list: [
-              "liaison depuis le point de livraison ou le transformateur, TGBT et tableaux divisionnaires (voir notre [guide du TGBT](/guides/tgbt)) ;",
+              "poste de livraison et [poste de transformation MT/BT](/courant-fort/postes-de-transformation) lorsque le site est raccordé en moyenne tension ;",
+              "TGBT et tableaux divisionnaires (voir notre [guide du TGBT](/guides/tgbt)) ;",
               "colonnes montantes, chemins de câbles et distribution ;",
               "éclairage normal, éclairage extérieur et éclairage de sécurité ;",
               "prises de courant et prises de force ;",
@@ -509,28 +735,16 @@ export const courantFortPages: ContentPage[] = [
             list: [
               "le cahier des prescriptions spéciales (CPS) ou le cahier des clauses techniques particulières (CCTP), qui décrit les exigences et la frontière entre lots ;",
               "le bordereau des prix et le détail estimatif (BPDE) ou la décomposition du prix global et forfaitaire (DPGF), qui liste les ouvrages et les quantités ;",
-              "les plans d'implantation par niveau, les synoptiques de distribution courant fort et courant faible, les schémas des tableaux ;",
-              "les notes de calcul (bilan de puissance, sections, éclairement) lorsqu'elles sont exigées.",
+              "les plans d'implantation par niveau, les synoptiques de distribution courant fort et courant faible, les schémas des tableaux.",
             ],
           },
-          "En phase travaux, l'entreprise établit les plans d'exécution soumis au visa ; à la réception, elle remet le dossier des ouvrages exécutés (DOE) et les procès-verbaux d'essais.",
         ],
       },
       {
-        id: "reception",
-        title: "Essais et réception des deux lots",
+        id: "verifications",
+        title: "Vérifications avant mise en service",
         blocks: [
-          {
-            table: {
-              caption: "Essais usuels à la réception",
-              head: ["Lot", "Essais et vérifications"],
-              rows: [
-                ["Courants forts", "Continuité des conducteurs de protection, résistance d'isolement, mesure de la prise de terre, déclenchement des différentiels, fonctionnement des inverseurs et de l'éclairage de sécurité"],
-                ["Courants faibles", "Recette du câblage informatique au testeur (longueur, affaiblissement, diaphonie), essais fonctionnels de la vidéosurveillance, du contrôle d'accès, de l'interphonie et de l'alarme"],
-              ],
-            },
-          },
-          "Pour le détail du câblage informatique et de sa recette, voir notre page [câblage informatique](/courant-faible/cablage-informatique).",
+          "Chaque lot est vérifié avant la mise en service : mesures électriques pour le courant fort, tests du câblage et essais de fonctionnement des systèmes pour le courant faible. Pour le câblage informatique, voir notre page [câblage informatique](/courant-faible/cablage-informatique).",
         ],
       },
     ],
@@ -552,9 +766,9 @@ export const courantFortPages: ContentPage[] = [
         a: "Ce n'est pas obligatoire, mais cela réduit les interfaces à coordonner : alimentations, cheminements, locaux techniques et asservissements sont traités par la même équipe.",
       },
     ],
-    related: ["/guides/tgbt", "/courant-fort/tgbt-distribution", "/courant-fort/electricite-industrielle-tertiaire"],
+    related: ["/guides/tgbt", "/courant-fort/postes-de-transformation", "/courant-fort/tgbt-distribution", "/courant-fort/electricite-industrielle-tertiaire"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
   {
     path: "/guides/tgbt",
@@ -584,7 +798,7 @@ export const courantFortPages: ContentPage[] = [
         title: "Qu'est-ce qu'un TGBT ?",
         blocks: [
           "Dans une maison, un seul tableau suffit. Dans un immeuble, un bâtiment tertiaire ou un site industriel, l'installation est organisée en arborescence : un tableau général en tête, des tableaux divisionnaires par étage, par zone ou par équipement, puis les circuits terminaux.",
-          "Le TGBT est ce tableau de tête. Il se trouve dans un local technique, en aval du point de livraison du distributeur ou, sur les sites alimentés en moyenne tension, du transformateur. Tout le bâtiment en dépend : sa conception conditionne la sécurité, la continuité de service et la capacité d'évolution.",
+          "Le TGBT est ce tableau de tête. Il se trouve dans un local technique, en aval du point de livraison du distributeur ou, sur les sites alimentés en moyenne tension, du transformateur du [poste MT/BT](/courant-fort/postes-de-transformation). Tout le bâtiment en dépend : sa conception conditionne la sécurité, la continuité de service et la capacité d'évolution.",
         ],
       },
       {
@@ -699,8 +913,8 @@ export const courantFortPages: ContentPage[] = [
         a: "Oui. Les serrages, la propreté, les échauffements et le fonctionnement des protections se vérifient périodiquement. La thermographie infrarouge permet de détecter une connexion défaillante avant la panne.",
       },
     ],
-    related: ["/courant-fort/tgbt-distribution", "/guides/cfo-cfa", "/courant-fort/mise-en-conformite"],
+    related: ["/courant-fort/tgbt-distribution", "/courant-fort/postes-de-transformation", "/guides/cfo-cfa", "/courant-fort/mise-en-conformite"],
     published: "2026-12-13",
-    updated: "2026-12-13",
+    updated: "2026-12-14",
   },
 ];

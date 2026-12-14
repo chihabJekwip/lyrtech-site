@@ -116,17 +116,6 @@ export default async function MetierPage({ params }: PageProps<"/metiers/[slug]"
               </li>
             ))}
           </ul>
-          <div className="mt-16 max-w-3xl border-l-2 border-ambre bg-beton-2 px-6 py-6">
-            <h3 className="text-heading">Ce qui vous est remis</h3>
-            <ul className="mt-4 grid gap-2 text-encre-2">
-              {metier.deliverables.map((d) => (
-                <li key={d} className="flex gap-3">
-                  <span className="mt-[0.8em] h-[2px] w-3 shrink-0 bg-ambre" aria-hidden="true" />
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </section>
 

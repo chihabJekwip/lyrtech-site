@@ -38,9 +38,9 @@ const toSend = [
 ];
 
 const next = [
-  { title: "Nous vous rappelons", text: "pour préciser le besoin, le bâtiment et les contraintes du chantier." },
-  { title: "Nous venons sur place", text: "pour relever l'existant, les distances et les passages possibles." },
-  { title: "Vous recevez un devis détaillé", text: "poste par poste : matériel, quantités, travaux et planning." },
+  { title: "Nous vous rappelons", text: "pour préciser votre besoin." },
+  { title: "Nous étudions votre projet", text: "et vous proposons une solution adaptée." },
+  { title: "Vous recevez notre devis.", text: "" },
 ];
 
 export default function ContactPage() {

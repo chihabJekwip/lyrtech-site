@@ -16,7 +16,7 @@ function Intro() {
       <h1 className="text-hero">Une seule équipe pour toute la technique du bâtiment.</h1>
       <p className="mt-6 text-[1.0625rem] leading-relaxed text-encre-2 lg:text-lg">
         Lyrtech réalise le courant fort, le courant faible, l&apos;audiovisuel, le solaire photovoltaïque et la domotique des
-        bâtiments professionnels et des villas, partout au Maroc : de l&apos;étude d&apos;exécution aux essais de mise en service.
+        bâtiments professionnels et des villas, partout au Maroc, de l&apos;étude à la mise en service.
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
         <ButtonLink href="/contact">Demander un devis</ButtonLink>

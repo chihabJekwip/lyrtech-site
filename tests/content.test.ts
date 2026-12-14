@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 import { contentPages, pillarPath } from "../src/content/pages/index.ts";
-import { metiers, projects } from "../src/content/site.ts";
+import { company, engagements, methode, metiers, projects } from "../src/content/site.ts";
 import type { Block, ContentPage, MetierSlug } from "../src/content/types.ts";
 
 /*
@@ -41,7 +43,7 @@ function pageTexts(p: ContentPage): string[] {
 }
 
 function pillarTexts(m: (typeof metiers)[number]): string[] {
-  return [m.title, m.intro, m.summary, m.audience, m.seo.title, m.seo.description, ...m.prestations.flatMap((p) => [p.title, p.text]), ...m.publics.flatMap((p) => [p.title, p.text]), m.approach.title, m.approach.intro, ...m.approach.points.flatMap((p) => [p.title, p.text]), ...m.deliverables, ...m.faq.flatMap((f) => [f.q, f.a])];
+  return [m.title, m.intro, m.summary, m.audience, m.seo.title, m.seo.description, ...m.prestations.flatMap((p) => [p.title, p.text]), ...m.publics.flatMap((p) => [p.title, p.text]), m.approach.title, m.approach.intro, ...m.approach.points.flatMap((p) => [p.title, p.text]), ...m.faq.flatMap((f) => [f.q, f.a])];
 }
 
 const cocon = (path: string): MetierSlug | undefined =>
@@ -106,11 +108,41 @@ describe("métadonnées", () => {
 });
 
 describe("contenu", () => {
-  const texts = [...contentPages.flatMap(pageTexts), ...metiers.flatMap(pillarTexts)];
+  const texts = [
+    ...contentPages.flatMap(pageTexts),
+    ...metiers.flatMap(pillarTexts),
+    ...[...methode, ...engagements].flatMap((e) => [e.title, e.text]),
+    company.description,
+  ];
 
   it("aucun texte provisoire, aucune zone géographique limitative, aucune mention d'assureur", () => {
     const forbidden = [/lorem/i, /à fournir/i, /placeholder/i, /\[(?![^\]]+\]\()/, /à compléter/i, /Casablanca/, /assur(eur|ance)/i, /\bTODO\b/];
     for (const t of texts) for (const f of forbidden) assert.ok(!f.test(t), `texte interdit ${f} : ${t.slice(0, 80)}`);
+  });
+
+  it("aucun montant ni prix en dirhams sur le site public", () => {
+    const money = [/\b(?:DH|MAD)\b/, /dirhams?/i];
+    for (const t of texts) for (const f of money) assert.ok(!f.test(t), `montant interdit ${f} : ${t.slice(0, 80)}`);
+    // Textes écrits directement dans les composants et les pages publiques
+    const roots = ["src/app/(site)", "src/components/home", "src/components/content", "src/components/layout", "src/components/contact", "src/components/ui"];
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(name)) files.push(full);
+      }
+    };
+    roots.forEach(walk);
+    for (const file of files) {
+      const src = readFileSync(file, "utf8");
+      for (const f of money) assert.ok(!f.test(src), `${file} : montant interdit ${f}`);
+    }
+  });
+
+  it("aucun engagement de méthode détaillé (le client a demandé une formulation courte)", () => {
+    const method = [/\bvisa\b/i, /ouvrages exécutés/i, /\bDOE\b/, /procès-verbaux d'essais/i, /fichier ETS/i, /note de dimensionnement/i, /essais consignés/i];
+    for (const t of texts) for (const f of method) assert.ok(!f.test(t), `formulation de méthode ${f} : ${t.slice(0, 80)}`);
   });
 
   it("chaque page a une FAQ et un sommaire", () => {
